@@ -1,0 +1,74 @@
+           $3,582.00
+          5.000 AAPL
+           54,50 EUR  Assets
+           $3,632.00    Bank:Checking
+          5.000 AAPL    Brokerage
+             $-50.00    Budget:Gifts
+           54,50 EUR    Cash EUR
+           $1,348.00
+          245,50 EUR  Expenses
+              $98.00
+           45,50 EUR    Food
+           45,50 EUR      Dining
+              $98.00      Groceries
+              $50.00    Gifts
+           $1,200.00    Rent
+          200,00 EUR    Travel
+          $-6,075.00  Income
+             $-75.00    Gains
+          $-6,000.00    Salary
+--------------------
+          $-1,145.00
+          5.000 AAPL
+          300,00 EUR
+---
+          5.000 AAPL  Assets:Brokerage
+          $-6,075.00  Income
+             $-75.00    Gains
+          $-6,000.00    Salary
+--------------------
+          $-6,075.00
+          5.000 AAPL
+---
+             -5.000 AAPL {$150.00}
+10.000 AAPL {$150.00} [2024/01/05]  Assets:Brokerage
+---
+           $4,447.00
+          -45,50 EUR  Assets
+           $3,632.00    Bank:Checking
+             $750.00    Brokerage
+             $-50.00    Budget:Gifts
+             $115.00
+          -45,50 EUR    Cash EUR
+           $1,578.00
+           45,50 EUR  Expenses
+              $98.00
+           45,50 EUR    Food
+           45,50 EUR      Dining
+              $98.00      Groceries
+              $50.00    Gifts
+           $1,200.00    Rent
+             $230.00    Travel
+          $-6,075.00  Income
+             $-75.00    Gains
+          $-6,000.00    Salary
+--------------------
+             $-50.00
+---
+           $4,494.67  Assets
+           $3,632.00    Bank:Checking
+             $850.00    Brokerage
+             $-50.00    Budget:Gifts
+              $62.68    Cash EUR
+           $1,630.33  Expenses
+             $150.33    Food
+              $52.32      Dining
+              $98.00      Groceries
+              $50.00    Gifts
+           $1,200.00    Rent
+             $230.00    Travel
+          $-6,075.00  Income
+             $-75.00    Gains
+          $-6,000.00    Salary
+--------------------
+              $50.00

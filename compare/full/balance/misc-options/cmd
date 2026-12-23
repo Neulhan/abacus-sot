@@ -1,0 +1,9 @@
+"$ABACUS" -f a.dat bal --actual
+echo ---
+"$ABACUS" -f a.dat bal -I
+echo ---
+"$ABACUS" -f a.dat bal -n
+echo ---
+"$ABACUS" -f a.dat bal --prepend-width 4 --prepend-format X
+echo ---
+"$ABACUS" -f a.dat bal -d 'account=~/Food/'

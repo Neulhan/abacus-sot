@@ -51,7 +51,7 @@ fn row_parts(ctx: &Ctx, r: &RP) -> (String, String, String, String, State, bool)
         (false, true) => p.note.clone(),
         (true, _) => x.note.clone(),
     };
-    (x.payee.clone(), acct, x.code.clone(), note, p.state.unwrap_or(x.state), true)
+    (crate::scope::post_payee_of(ctx.j, p), acct, x.code.clone(), note, p.state.unwrap_or(x.state), true)
 }
 
 pub fn run(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {

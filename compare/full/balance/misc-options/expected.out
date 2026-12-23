@@ -1,0 +1,63 @@
+            $264.995
+          EUR 400.00  Assets:Bank
+            $264.995    Checking
+          EUR 400.00    Savings
+           $-800.000  Budget:Rent
+         $-1,000.000  Equity:Open
+            $850.005  Expenses
+             $50.005    Food
+              $7.505      Dining
+             $42.500      Groceries
+            $800.000    Rent
+--------------------
+           $-685.000
+          EUR 400.00
+---
+            $149.995
+          EUR 500.00  Assets:Bank
+            $264.995    Checking
+           $-115.000
+          EUR 500.00    Savings
+           $-800.000  Budget:Rent
+         $-1,000.000
+         EUR -500.00  Equity:Open
+            $850.005  Expenses
+             $50.005    Food
+              $7.505      Dining
+             $42.500      Groceries
+            $800.000    Rent
+--------------------
+           $-800.000
+---
+            $264.995
+          EUR 400.00  Assets
+           $-800.000  Budget
+         $-1,000.000
+         EUR -500.00  Equity
+            $850.005  Expenses
+--------------------
+           $-685.000
+         EUR -100.00
+---
+   X            $264.995
+              EUR 400.00  Assets:Bank
+   X            $264.995    Checking
+   X          EUR 400.00    Savings
+   X           $-800.000  Budget:Rent
+   X         $-1,000.000
+             EUR -500.00  Equity:Open
+   X            $850.005  Expenses
+   X             $50.005    Food
+   X              $7.505      Dining
+   X             $42.500      Groceries
+   X            $800.000    Rent
+    --------------------
+   X           $-685.000
+             EUR -100.00
+---
+             $50.005  Expenses:Food
+              $7.505    Dining
+             $42.500    Groceries
+--------------------
+           $-685.000
+         EUR -100.00

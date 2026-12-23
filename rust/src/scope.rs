@@ -281,6 +281,18 @@ fn amount_or_zero(a: &Option<Amount>) -> Value {
     }
 }
 
+/// post_t::payee(): a `Payee` tag (own or inherited from the xact) or else the xact payee.
+pub fn post_payee(j: &Journal, pid: usize) -> String {
+    post_payee_of(j, &j.posts[pid])
+}
+
+pub fn post_payee_of(j: &Journal, p: &Post) -> String {
+    match tag_lookup(&tags_of_post(j, p), "Payee") {
+        Some(s) if !s.is_empty() => s,
+        _ => j.xacts[p.xact].payee.clone(),
+    }
+}
+
 fn tags_of_post<'a>(j: &'a Journal, p: &'a Post) -> Tags<'a> {
     vec![sorted_layer(&p.tags), sorted_layer(&j.xacts[p.xact].tags)]
 }
@@ -318,7 +330,7 @@ impl<'a> PostScope2<'a> {
 
     fn payee(&self) -> String {
         let p = &self.j.posts[self.post];
-        match tag_lookup(&tags_of_post(self.j, p)[..1].to_vec(), "Payee") {
+        match tag_lookup(&tags_of_post(self.j, p), "Payee") {
             Some(s) if !s.is_empty() => s,
             _ => self.j.xacts[p.xact].payee.clone(),
         }

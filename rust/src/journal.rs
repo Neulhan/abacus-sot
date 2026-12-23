@@ -671,7 +671,8 @@ impl Journal {
             for (ln, mut keys) in items {
                 keys.sort_by(|a, b| a.to_ascii_lowercase().cmp(&b.to_ascii_lowercase()));
                 for k in keys {
-                    if !self.tag_decls.iter().any(|d| *d == k) {
+                    // journal_t::journal_t pre-registers these built-in tags
+                    if !self.tag_decls.iter().any(|d| *d == k) && !["Payee", "payee", "UUID", "Value", "Hash"].contains(&k.as_str()) {
                         if self.pedantic {
                             return Err(Pe::msg(&format!("Unknown metadata tag '{}'", k)));
                         }
@@ -2172,6 +2173,29 @@ impl Journal {
                             unit.roundto(rp);
                         }
                         add_price(a.comm, DateTime { date: p.date.unwrap_or(date), secs: 0 }, unit);
+                    }
+                }
+                // xact.cc phase 6: a sale against a lot price books the gain/loss
+                // (lot basis - final cost) into the balance and the posting's cost
+                if let Some(lot) = a.annotation().and_then(|an| an.price) {
+                    if lot.comm == c.comm {
+                        let mut basis = lot.mul(a);
+                        basis.set_comm(lot.comm);
+                        let basis = basis.unrounded();
+                        if let Ok(mut gain) = basis.sub(c) {
+                            if !gain.is_zero() {
+                                if gain.has_commodity() {
+                                    gain.roundto(comm_precision(gain.comm) as i32 + a.prec as i32);
+                                }
+                                let gain = gain.rounded();
+                                if p.virt != 1 {
+                                    balance.add_amount(&gain.reduced()).ok();
+                                }
+                                if let Ok(nc) = c.add(&gain) {
+                                    self.posts[pid].cost = Some(nc);
+                                }
+                            }
+                        }
                     }
                 }
             }

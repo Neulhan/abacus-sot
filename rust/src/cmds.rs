@@ -44,7 +44,9 @@ pub fn cmd_commodities(ctx: &Ctx) -> Out<String> {
 }
 
 pub fn cmd_payees(ctx: &Ctx) -> Out<String> {
-    let mut v: Vec<String> = ctx.j.xacts.iter().map(|x| x.payee.clone()).collect();
+    // payees_report: post_t::payee() of every posting
+    let mut v: Vec<String> = (0..ctx.j.posts.len()).map(|i| crate::scope::post_payee(ctx.j, i)).collect();
+    v.extend(ctx.j.xacts.iter().filter(|x| x.posts.is_empty()).map(|x| x.payee.clone()));
     v.extend(ctx.j.payees_declared.iter().cloned());
     v.sort();
     v.dedup();
@@ -305,10 +307,12 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     }
     pdates.sort();
     pdates.dedup();
+    // -X COMM: value into COMM instead of the primary commodity
+    let target = ctx.o.get("exchange").filter(|s| !s.is_empty()).map(|s| find_or_create_comm(s.split('=').next().unwrap()));
     let val = |b: &Balance, at: Date| -> Balance {
         let mut r = Balance::new();
         for a in &b.amounts {
-            let _ = r.add_amount(&market_value(a, None, Some(at)));
+            let _ = r.add_amount(&market_value(a, target, Some(at)));
         }
         r
     };
@@ -343,7 +347,7 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
                 last_val = now;
             }
         }
-        let v = market_value(&raw, None, Some(r.date));
+        let v = market_value(&raw, target, Some(r.date));
         let mut r2 = r.clone();
         r2.amount = Value::Amount(v.clone());
         out.push(r2);
@@ -357,7 +361,7 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
 pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
     let j = ctx.j;
     let o = ctx.o;
-    if o.has("market") && !o.has("exchange") && !o.has("period") {
+    if (o.has("market") || o.has("exchange")) && !o.has("period") {
         rps = revalue_rows(ctx, rps);
     }
     if o.has("dow") || o.has("by_payee") {
@@ -368,6 +372,8 @@ pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
             let k = if dow {
                 let d = r.date.dow();
                 format!("{}", d)
+            } else if r.post < j.posts.len() {
+                crate::scope::post_payee(j, r.post)
             } else {
                 j.xacts[r.xact].payee.clone()
             };
@@ -461,7 +467,8 @@ pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
                 let mut r = sorted[i].clone();
                 r.account = a;
                 r.amount = v;
-                r.acct_name = Some(j.accounts[a].full.clone());
+                // collapse_posts makes a new xact with the xact's payee (the posting's Payee tag is gone)
+                r.acct_name = Some(format!("{}\0{}", j.accounts[a].full, j.xacts[r.xact].payee));
                 out.push(r);
             }
             i = k;
@@ -738,7 +745,7 @@ fn render_register_inner(ctx: &Ctx, rps: Vec<RP>, j: &Journal, o: &crate::opts::
                 Some((s, e)) => (strftime(&fmt, s, 0), format!("- {}", strftime(&fmt, e, 0))),
                 None => match r.acct_name.as_ref().and_then(|a| a.split_once('\0')) {
                     Some((_, payee)) => (strftime(&fmt, r.date, 0), payee.to_string()),
-                    None => (strftime(&fmt, r.date, 0), j.xacts[r.xact].payee.clone()),
+                    None => (strftime(&fmt, r.date, 0), if r.post < j.posts.len() { crate::scope::post_payee(j, r.post) } else { j.xacts[r.xact].payee.clone() }),
                 },
             }
         } else {
@@ -1142,7 +1149,7 @@ impl<'a> expr::Scope for RegScope<'a> {
     fn lookup(&self, name: &str) -> Option<Value> {
         match name {
             "amount" => Some(self.r.amount.clone()),
-            "payee" => Some(Value::Str(self.j.xacts[self.p.xact].payee.clone())),
+            "payee" => Some(Value::Str(crate::scope::post_payee_of(self.j, self.p))),
             "account" => Some(Value::Str(self.j.accounts[self.p.account].full.clone())),
             "date" => Some(Value::Date(self.r.date)),
             "code" => Some(Value::Str(self.j.xacts[self.p.xact].code.clone())),

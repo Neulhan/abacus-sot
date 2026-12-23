@@ -93,7 +93,8 @@ impl<'a> expr::Scope for PostScope<'a> {
         match name {
             "amount" => Some(Value::Amount(p.amount.clone().unwrap_or_else(Amount::zero))),
             "account" => Some(Value::Str(self.j.accounts[p.account].full.clone())),
-            "payee" | "desc" => Some(Value::Str(self.j.xacts[p.xact].payee.clone())),
+            "payee" => Some(Value::Str(crate::scope::post_payee_of(self.j, p))),
+            "desc" => Some(Value::Str(self.j.xacts[p.xact].payee.clone())),
             "date" => Some(Value::Date(self.date)),
             "depth" => self.depth.map(Value::Int),
             "cleared" => Some(Value::Bool(p.state.unwrap_or(self.j.xacts[p.xact].state) == State::Cleared)),

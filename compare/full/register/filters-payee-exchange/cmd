@@ -7,3 +7,15 @@ echo ---
 "$ABACUS" -f a.dat reg --only 'account=~/Food/'
 echo ---
 "$ABACUS" -f a.dat reg -d 'amount>5'
+echo ---
+"$ABACUS" -f b.dat reg
+echo ---
+"$ABACUS" -f b.dat reg -S payee
+echo ---
+"$ABACUS" -f b.dat reg --depth 2
+echo ---
+"$ABACUS" -f b.dat reg -X '$'
+echo ---
+"$ABACUS" -f b.dat payees
+echo ---
+"$ABACUS" -f b.dat csv

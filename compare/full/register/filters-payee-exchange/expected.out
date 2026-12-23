@@ -1,0 +1,261 @@
+24-Jan-01 Opening               Assets:Bank:Savings      EUR 500.00   EUR 500.00
+                                Equity:Open             EUR -500.00            0
+                                Assets:Bank:Checking     $1,000.000   $1,000.000
+                                Equity:Open             $-1,000.000            0
+24-Jan-15 Grocer                Expense:Food:Groceries      $42.500      $42.500
+                                Expenses:Food:Dining         $7.505      $50.005
+                                Assets:Bank:Checking       $-50.005            0
+24-Feb-10 Landlord              Expenses:Rent              $800.000     $800.000
+                                Assets:Bank:Checking      $-800.000            0
+                                (Budget:Rent)             $-800.000    $-800.000
+24-Mar-05 Exchange              Assets:Bank:Savings     EUR -100.00    $-800.000
+                                                                     EUR -100.00
+                                Assets:Bank:Checking       $115.000    $-685.000
+                                                                     EUR -100.00
+---
+24-Jan-01 Opening               Assets:Bank:Checking     $1,000.000   $1,000.000
+                                Assets:Bank:Savings      EUR 500.00   $1,000.000
+                                                                      EUR 500.00
+                                Equity:Open             $-1,000.000   EUR 500.00
+                                Equity:Open             EUR -500.00            0
+24-Mar-05 Exchange              Assets:Bank:Savings     EUR -100.00    $-800.000
+                                                                     EUR -100.00
+                                Assets:Bank:Checking       $115.000    $-685.000
+                                                                     EUR -100.00
+---
+24-Mar-05 Exchange              Assets:Bank:Savings     EUR -100.00    $-800.000
+                                                                     EUR -100.00
+                                Assets:Bank:Checking       $115.000    $-685.000
+                                                                     EUR -100.00
+---
+24-Jan-15 Grocer                Expense:Food:Groceries      $42.500      $42.500
+                                Expenses:Food:Dining         $7.505      $50.005
+---
+24-Jan-01 Opening               Assets:Bank:Checking     $1,000.000   $1,000.000
+                                Assets:Bank:Savings      EUR 500.00   $1,000.000
+                                                                      EUR 500.00
+24-Jan-15 Grocer                Expense:Food:Groceries      $42.500      $42.500
+                                Expenses:Food:Dining         $7.505      $50.005
+24-Feb-10 Landlord              Expenses:Rent              $800.000     $800.000
+24-Mar-05 Exchange              Assets:Bank:Checking       $115.000    $-685.000
+                                                                     EUR -100.00
+---
+24-Jan-02 Employer | January .. Assets:Bank:Checking      $3,000.00    $3,000.00
+                                Income:Salary            $-3,000.00            0
+24-Jan-05 Buy stock             Assets:Brokerage        10.000 AAPL  10.000 AAPL
+                                Assets:Bank:Checking     $-1,500.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Jan-10 Supermarket ; trip:.. Expense:Food:Groceries       $85.30   $-1,414.70
+                                                                     10.000 AAPL
+                                Expense:Food:Groceries       $12.70   $-1,402.00
+                                                                     10.000 AAPL
+                                Assets:Bank:Checking        $-98.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Jan-15 Restaurant            Expenses:Food:Dining      45,50 EUR   $-1,500.00
+                                                                     10.000 AAPL
+                                                                       45,50 EUR
+                                Assets:Cash EUR          -45,50 EUR   $-1,500.00
+                                                                     10.000 AAPL
+24-Feb-01 Employer              Assets:Bank:Checking      $3,000.00    $1,500.00
+                                                                     10.000 AAPL
+                                Income:Salary            $-3,000.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Feb-10 Sell stock            Assets:Brokerage        -5.000 AAPL   $-1,500.00
+                                                                      5.000 AAPL
+                                Assets:Bank:Checking        $825.00     $-675.00
+                                                                      5.000 AAPL
+                                Income:Gains                $-75.00     $-750.00
+                                                                      5.000 AAPL
+24-Feb-14 Someone               Expenses:Gifts               $50.00     $-700.00
+                                                                      5.000 AAPL
+                                (Assets:Budget:Gifts)       $-50.00     $-750.00
+                                                                      5.000 AAPL
+                                Assets:Bank:Checking        $-50.00     $-800.00
+                                                                      5.000 AAPL
+24-Mar-01 Rent                  Expenses:Rent             $1,200.00      $400.00
+                                                                      5.000 AAPL
+                                Assets:Bank:Checking     $-1,200.00     $-800.00
+                                                                      5.000 AAPL
+24-Mar-15 Exchange              Assets:Cash EUR          100,00 EUR     $-800.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+                                Assets:Bank:Checking       $-115.00     $-915.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+24-Mar-20 Travel                Expenses:Travel          200,00 EUR     $-915.00
+                                                                      5.000 AAPL
+                                                                      300,00 EUR
+                                Assets:Bank:Checking       $-230.00   $-1,145.00
+                                                                      5.000 AAPL
+                                                                      300,00 EUR
+---
+24-Jan-05 Buy stock             Assets:Brokerage        10.000 AAPL  10.000 AAPL
+                                Assets:Bank:Checking     $-1,500.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Feb-01 Employer              Assets:Bank:Checking      $3,000.00    $1,500.00
+                                                                     10.000 AAPL
+                                Income:Salary            $-3,000.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Jan-02 Employer | January .. Assets:Bank:Checking      $3,000.00    $1,500.00
+                                                                     10.000 AAPL
+                                Income:Salary            $-3,000.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Mar-15 Exchange              Assets:Cash EUR          100,00 EUR   $-1,500.00
+                                                                     10.000 AAPL
+                                                                      100,00 EUR
+                                Assets:Bank:Checking       $-115.00   $-1,615.00
+                                                                     10.000 AAPL
+                                                                      100,00 EUR
+24-Mar-01 Rent                  Expenses:Rent             $1,200.00     $-415.00
+                                                                     10.000 AAPL
+                                                                      100,00 EUR
+                                Assets:Bank:Checking     $-1,200.00   $-1,615.00
+                                                                     10.000 AAPL
+                                                                      100,00 EUR
+24-Jan-15 Restaurant            Expenses:Food:Dining      45,50 EUR   $-1,615.00
+                                                                     10.000 AAPL
+                                                                      145,50 EUR
+                                Assets:Cash EUR          -45,50 EUR   $-1,615.00
+                                                                     10.000 AAPL
+                                                                      100,00 EUR
+24-Feb-10 Sell stock            Assets:Brokerage        -5.000 AAPL   $-1,615.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+                                Assets:Bank:Checking        $825.00     $-790.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+                                Income:Gains                $-75.00     $-865.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+24-Feb-14 Someone               Expenses:Gifts               $50.00     $-815.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+                                (Assets:Budget:Gifts)       $-50.00     $-865.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+                                Assets:Bank:Checking        $-50.00     $-915.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+24-Jan-10 Supermarket ; trip:.. Expense:Food:Groceries       $85.30     $-829.70
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+                                Expense:Food:Groceries       $12.70     $-817.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+                                Assets:Bank:Checking        $-98.00     $-915.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+24-Mar-20 Travel                Expenses:Travel          200,00 EUR     $-915.00
+                                                                      5.000 AAPL
+                                                                      300,00 EUR
+                                Assets:Bank:Checking       $-230.00   $-1,145.00
+                                                                      5.000 AAPL
+                                                                      300,00 EUR
+---
+24-Jan-02 Employer | January .. Income:Salary            $-3,000.00   $-3,000.00
+                                Assets:Bank               $3,000.00            0
+24-Jan-05 Buy stock             Assets:Brokerage        10.000 AAPL  10.000 AAPL
+                                Assets:Bank              $-1,500.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Jan-10 Supermarket ; trip:.. Expenses:Food                $98.00   $-1,402.00
+                                                                     10.000 AAPL
+                                Assets:Bank                 $-98.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Jan-15 Restaurant            Expenses:Food             45,50 EUR   $-1,500.00
+                                                                     10.000 AAPL
+                                                                       45,50 EUR
+                                Assets:Cash EUR          -45,50 EUR   $-1,500.00
+                                                                     10.000 AAPL
+24-Feb-01 Employer              Income:Salary            $-3,000.00   $-4,500.00
+                                                                     10.000 AAPL
+                                Assets:Bank               $3,000.00   $-1,500.00
+                                                                     10.000 AAPL
+24-Feb-10 Sell stock            Assets:Brokerage        -5.000 AAPL   $-1,500.00
+                                                                      5.000 AAPL
+                                Assets:Bank                 $825.00     $-675.00
+                                                                      5.000 AAPL
+                                Income:Gains                $-75.00     $-750.00
+                                                                      5.000 AAPL
+24-Feb-14 Gift                  Assets:Bank                 $-50.00     $-800.00
+                                                                      5.000 AAPL
+                                Expenses:Gifts               $50.00     $-750.00
+                                                                      5.000 AAPL
+                                Assets:Budget               $-50.00     $-800.00
+                                                                      5.000 AAPL
+24-Mar-01 Rent                  Assets:Bank              $-1,200.00   $-2,000.00
+                                                                      5.000 AAPL
+                                Expenses:Rent             $1,200.00     $-800.00
+                                                                      5.000 AAPL
+24-Mar-15 Exchange              Assets:Bank                $-115.00     $-915.00
+                                                                      5.000 AAPL
+                                Assets:Cash EUR          100,00 EUR     $-915.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+24-Mar-20 Travel                Assets:Bank                $-230.00   $-1,145.00
+                                                                      5.000 AAPL
+                                                                      100,00 EUR
+                                Expenses:Travel          200,00 EUR   $-1,145.00
+                                                                      5.000 AAPL
+                                                                      300,00 EUR
+---
+24-Jan-02 Employer | January .. Assets:Bank:Checking      $3,000.00    $3,000.00
+                                Income:Salary            $-3,000.00            0
+24-Jan-05 Buy stock             Assets:Brokerage          $1,500.00    $1,500.00
+                                Assets:Bank:Checking     $-1,500.00            0
+24-Jan-10 Supermarket ; trip:.. Expense:Food:Groceries       $85.30       $85.30
+                                Expense:Food:Groceries       $12.70       $98.00
+                                Assets:Bank:Checking        $-98.00            0
+24-Jan-15 Restaurant            Expenses:Food:Dining         $50.05       $50.05
+                                Assets:Cash EUR             $-50.05            0
+24-Feb-01 Commodities revalued  <Revalued>                  $100.00      $100.00
+24-Feb-01 Employer              Assets:Bank:Checking      $3,000.00    $3,100.00
+                                Income:Salary            $-3,000.00      $100.00
+24-Feb-10 Commodities revalued  <Revalued>                   $50.00      $150.00
+24-Feb-10 Sell stock            Assets:Brokerage           $-825.00     $-675.00
+                                Assets:Bank:Checking        $825.00      $150.00
+                                Income:Gains                $-75.00       $75.00
+24-Feb-14 Someone               Expenses:Gifts               $50.00      $125.00
+                                (Assets:Budget:Gifts)       $-50.00       $75.00
+                                Assets:Bank:Checking        $-50.00       $25.00
+24-Mar-01 Commodities revalued  <Revalued>                   $25.00       $50.00
+24-Mar-01 Rent                  Expenses:Rent             $1,200.00    $1,250.00
+                                Assets:Bank:Checking     $-1,200.00       $50.00
+24-Mar-15 Exchange              Assets:Cash EUR             $115.00      $165.00
+                                Assets:Bank:Checking       $-115.00       $50.00
+24-Mar-20 Travel                Expenses:Travel             $230.00      $280.00
+                                Assets:Bank:Checking       $-230.00       $50.00
+---
+Buy stock
+Employer
+Employer | January salary
+Exchange
+Rent
+Restaurant
+Sell stock
+Someone
+Supermarket ; trip: weekly
+Travel
+---
+"2024/01/02","100","Employer | January salary","Assets:Bank:Checking","$","3000","*"," :pay:"
+"2024/01/02","100","Employer | January salary","Income:Salary","$","-3000","*"," :pay:"
+"2024/01/05","","Buy stock","Assets:Brokerage","AAPL","10","!",""
+"2024/01/05","","Buy stock","Assets:Bank:Checking","$","-1500","!",""
+"2024/01/10","","Supermarket ; trip: weekly","Expenses:Food:Groceries","$","85.3",""," note: milk"
+"2024/01/10","","Supermarket ; trip: weekly","Expenses:Food:Groceries","$","12.7","",""
+"2024/01/10","","Supermarket ; trip: weekly","Assets:Bank:Checking","$","-98","",""
+"2024/01/15","","Restaurant","Expenses:Food:Dining","EUR","45.5","*"," :dinner:"
+"2024/01/15","","Restaurant","Assets:Cash EUR","EUR","-45.5","*"," :dinner:"
+"2024/02/01","","Employer","Assets:Bank:Checking","$","3000","*",""
+"2024/02/01","","Employer","Income:Salary","$","-3000","*",""
+"2024/02/10","","Sell stock","Assets:Brokerage","AAPL","-5","",""
+"2024/02/10","","Sell stock","Assets:Bank:Checking","$","825","",""
+"2024/02/10","","Sell stock","Income:Gains","$","-75","",""
+"2024/02/14","","Someone","Expenses:Gifts","$","50","*"," Payee: Someone"
+"2024/02/14","","Someone","(Assets:Budget:Gifts)","$","-50","*"," Payee: Someone"
+"2024/02/14","","Someone","Assets:Bank:Checking","$","-50","*"," Payee: Someone"
+"2024/03/01","","Rent","Expenses:Rent","$","1200","*",""
+"2024/03/01","","Rent","Assets:Bank:Checking","$","-1200","*",""
+"2024/03/15","","Exchange","Assets:Cash EUR","EUR","100","*",""
+"2024/03/15","","Exchange","Assets:Bank:Checking","$","-115","*",""
+"2024/03/20","","Travel","Expenses:Travel","EUR","200","*",""
+"2024/03/20","","Travel","Assets:Bank:Checking","$","-230","*",""

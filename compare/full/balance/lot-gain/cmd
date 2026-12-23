@@ -1,0 +1,9 @@
+"$ABACUS" -f b.dat bal
+echo ---
+"$ABACUS" -f b.dat bal Income Brokerage
+echo ---
+"$ABACUS" -f b.dat bal --lots Brokerage
+echo ---
+"$ABACUS" -f b.dat bal -B
+echo ---
+"$ABACUS" -f b.dat bal -V
