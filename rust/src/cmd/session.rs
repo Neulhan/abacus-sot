@@ -227,7 +227,7 @@ pub fn is_precommand(verb: &str) -> bool {
     PRECOMMANDS.contains(&verb)
 }
 
-const POP_ASSERT: &str = "Error: Assertion failed in \"/work/src/global.h\", line 125:void abacus::global_scope_t::pop_report():\n";
+const POP_ASSERT: &str = "Error: Assertion failed in \"/work/src/global.h\", line 125:void abacus::global_scope_t::pop_report(): !report_stack.empty()\n";
 
 /// History expansion as libedit's history_expand would do for a non-interactive line:
 /// returns Err(()) when a `!` event cannot be resolved.

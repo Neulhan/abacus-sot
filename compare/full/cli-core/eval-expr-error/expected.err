@@ -1,0 +1,4 @@
+While parsing value expression:
+  1 +
+
+Error: + operator not followed by argument

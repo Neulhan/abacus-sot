@@ -1,0 +1,9 @@
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+24-Jan-01 Salary                Assets:Bank                 $100.00      $100.00
+                                Income:Pay                 $-100.00            0
+24-Jan-05 Shop                  Expenses:Food                $20.00       $20.00
+                                Assets:Bank                 $-20.00            0
