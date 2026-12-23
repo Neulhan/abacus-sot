@@ -339,13 +339,21 @@ pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     let mut prev: Option<Date> = None;
     let mut counter = 0usize;
     for r in rps {
-        let p = &j.posts[r.post];
-        let raw0 = p.amount.clone().unwrap_or_else(Amount::zero);
-        let fixated = raw0.annotation().map_or(false, |an| an.price.is_some() && an.flags & A_PRICE_FIXATED != 0);
-        let raw = if fixated { raw0 } else { raw0.strip_annotations() };
+        // a subtotal row of an interval report (-M): raw holdings valued at the period's last day
+        let grouped = r.post >= j.posts.len() && r.label.is_some();
+        let vdate = if grouped { r.label.unwrap().1 } else { r.date };
+        let raws: Vec<Amount> = if grouped {
+            amt_of(&r.amount).amounts.clone()
+        } else {
+            let p = &j.posts[r.post];
+            let raw0 = p.amount.clone().unwrap_or_else(Amount::zero);
+            let fixated = raw0.annotation().map_or(false, |an| an.price.is_some() && an.flags & A_PRICE_FIXATED != 0);
+            vec![if fixated { raw0 } else { raw0.strip_annotations() }]
+        };
+        let raw = raws.get(0).cloned().unwrap_or_else(Amount::zero);
         if let Some(pd) = prev {
             let pdates = dates_for(&seen);
-            for &pt in pdates.iter().filter(|&&x| x > pd && x <= r.date) {
+            for &pt in pdates.iter().filter(|&&x| x > pd && x <= vdate) {
                 let now = val(&holdings, pt, &costs);
                 let mut diff = now.clone();
                 let _ = diff.sub_balance(&last_val);
@@ -369,11 +377,20 @@ pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
                 last_val = now;
             }
         }
-        let v = market_value(&raw, target, Some(r.date));
+        let v = market_value(&raw, target, Some(vdate));
         let mut r2 = r.clone();
         let mut vb = Balance::new();
-        let _ = vb.add_amount(&v);
-        if gain {
+        if grouped {
+            for a in &raws {
+                let _ = vb.add_amount(&market_value(a, target, Some(vdate)));
+            }
+            r2.amount = Value::Balance(vb.clone());
+        } else {
+            let _ = vb.add_amount(&v);
+        }
+        if grouped {
+        } else if gain {
+            let p = &j.posts[r.post];
             let c = p.cost.clone().unwrap_or_else(|| raw.clone());
             let _ = vb.add_amount(&c.neg());
             let _ = costs.add_amount(&c);
@@ -382,16 +399,55 @@ pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
             r2.amount = Value::Amount(v.clone());
         }
         out.push(r2);
-        let _ = holdings.add_amount(&raw);
+        for a in &raws {
+            let _ = holdings.add_amount(a);
+        }
         {
-            let t = val(&holdings, r.date, &costs);
-            TRUE_TOTALS.with(|m| m.borrow_mut().insert(r.post, t.clone()));
+            let t = val(&holdings, vdate, &costs);
+            let key = if grouped { group_key(&r) } else { r.post };
+            TRUE_TOTALS.with(|m| m.borrow_mut().insert(key, t.clone()));
             last_val = t;
         }
         for a in &vb.amounts {
             seen.push(comm_base(a.comm));
         }
-        prev = Some(r.date);
+        prev = Some(vdate);
+    }
+    // flush(): revalue up to the report's terminus (--end, the period's end, or today)
+    let mut terminus = today();
+    if let Some(e) = ctx.o.get("end") {
+        if let Some(d) = parse_period(e).ok().and_then(|iv| iv.begin()) {
+            terminus = d;
+        }
+    }
+    if let Some(pd) = prev {
+        if pd <= terminus {
+            let pdates = dates_for(&seen);
+            let mut pts: Vec<Date> = pdates.iter().copied().filter(|&x| x > pd && x <= terminus).collect();
+            if pts.last() != Some(&terminus) && terminus > pd {
+                pts.push(terminus);
+            }
+            for pt in pts {
+                let now = val(&holdings, pt, &costs);
+                let mut diff = now.clone();
+                let _ = diff.sub_balance(&last_val);
+                if !diff.is_zero() {
+                    counter += 1;
+                    TRUE_TOTALS.with(|m| m.borrow_mut().insert(usize::MAX - 10 - counter, now.clone()));
+                    out.push(RP {
+                        post: usize::MAX,
+                        xact: usize::MAX - 10 - counter,
+                        account: 0,
+                        date: pt,
+                        amount: Value::Balance(diff),
+                        total: Value::Void,
+                        label: None,
+                        acct_name: Some("<Revalued>\0Commodities revalued".to_string()),
+                    });
+                }
+                last_val = now;
+            }
+        }
     }
     out
 }
@@ -399,7 +455,7 @@ pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
 pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
     let j = ctx.j;
     let o = ctx.o;
-    if (o.has("market") || o.has("exchange") || o.has("gain")) && !o.has("period") {
+    if (o.has("market") || o.has("exchange") || o.has("gain")) && !o.get("period").map_or(false, |p| has_duration(p)) && !o.has("subtotal") {
         rps = revalue_rows(ctx, rps);
     }
     if o.has("dow") || o.has("by_payee") {
@@ -445,6 +501,17 @@ pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
     if has_dur || o.has("subtotal") {
         // interval grouping
         rps.sort_by(|a, b| a.date.cmp(&b.date));
+        let valuing = has_dur && (o.has("market") || o.has("exchange")) && !o.has("gain");
+        if valuing {
+            // the subtotals hold raw amounts; they are valued at the period's last day below
+            for r in rps.iter_mut() {
+                if r.post < j.posts.len() {
+                    let raw0 = j.posts[r.post].amount.clone().unwrap_or_else(Amount::zero);
+                    let fixated = raw0.annotation().map_or(false, |an| an.price.is_some() && an.flags & A_PRICE_FIXATED != 0);
+                    r.amount = Value::Amount(if fixated { raw0 } else { raw0.strip_annotations() });
+                }
+            }
+        }
         let mut iv = if has_dur {
             match parse_period(o.get("period").unwrap()) {
                 Ok(i) => Some(i),
@@ -483,6 +550,7 @@ pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
                 out.push(RP { post: usize::MAX, xact: usize::MAX - 1, account: acct, date: key.0, amount: amt, total: Value::Void, label: Some(key), acct_name: Some(name) });
             }
         }
+        let out = if valuing { revalue_rows(ctx, out) } else { out };
         return finish_register(ctx, out);
     }
     if let Some(d) = o.get("depth").and_then(|d| d.trim().parse::<usize>().ok()) {
@@ -740,6 +808,13 @@ fn finish_register_tail(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
 }
 
 fn render_register_inner(ctx: &Ctx, rps: Vec<RP>, j: &Journal, o: &crate::opts::Opts) -> Out<String> {
+    crate::balance::set_print_empty(o.has("empty"));
+    let r = render_register_inner2(ctx, rps, j, o);
+    crate::balance::set_print_empty(false);
+    r
+}
+
+fn render_register_inner2(ctx: &Ctx, rps: Vec<RP>, j: &Journal, o: &crate::opts::Opts) -> Out<String> {
     let w = widths(ctx);
     let fmt = date_format(ctx);
     let abbrev = opt_i32(ctx, "abbrev_len").unwrap_or(2) as usize;
@@ -853,7 +928,7 @@ fn render_register(ctx: &Ctx, mut rps: Vec<RP>) -> Out<String> {
                 }
             }
             r.total = Value::Balance(avg);
-        } else if let Some(t) = TRUE_TOTALS.with(|m| m.borrow().get(if r.post == usize::MAX { &r.xact } else { &r.post }).cloned()) {
+        } else if let Some(t) = TRUE_TOTALS.with(|m| m.borrow().get(&if r.post == usize::MAX && r.label.is_some() { group_key(r) } else if r.post == usize::MAX { r.xact } else { r.post }).cloned()) {
             r.total = Value::Balance(t);
         } else {
             r.total = Value::Balance(run.clone());
@@ -1255,6 +1330,13 @@ fn rounding_enabled(o: &crate::opts::Opts) -> bool {
     !["average", "deviation", "total", "display_total", "display_amount", "amount", "price", "basis", "by_payee", "dow", "percent", "gain"].iter().any(|k| o.has(k))
 }
 
+/// TRUE_TOTALS key of a subtotal row: unique per (period end, account)
+fn group_key(r: &RP) -> usize {
+    let e = r.label.map(|l| l.1).unwrap_or(r.date);
+    let d: usize = strftime("%Y%m%d", e, 0).parse().unwrap_or(0);
+    (1usize << 62) + d * 1_000_000 + r.account
+}
+
 fn display_rounded(b: &Balance) -> Balance {
     let mut r = Balance::new();
     for a in &b.amounts {
@@ -1280,7 +1362,7 @@ fn add_rounding(j: &Journal, rps: Vec<RP>) -> Vec<RP> {
             out.push(r);
             continue;
         }
-        if r.post >= j.posts.len() || !matches!(r.amount, Value::Amount(_) | Value::Balance(_)) {
+        if (r.post >= j.posts.len() && r.label.is_none()) || !matches!(r.amount, Value::Amount(_) | Value::Balance(_)) {
             out.push(r);
             continue;
         }
@@ -1291,7 +1373,7 @@ fn add_rounding(j: &Journal, rps: Vec<RP>) -> Vec<RP> {
                 let _ = precise.sub_balance(&display_rounded(&repriced));
                 let mut diff = precise.clone();
                 let _ = diff.sub_balance(l);
-                if !diff.is_realzero() {
+                if !diff.is_zero() {
                     out.push(RP {
                         post: usize::MAX,
                         xact: r.xact,
@@ -1299,8 +1381,8 @@ fn add_rounding(j: &Journal, rps: Vec<RP>) -> Vec<RP> {
                         date: r.date,
                         amount: Value::Balance(diff),
                         total: Value::Balance(precise),
-                        label: None,
-                        acct_name: Some(format!("<Adjustment>\0{}", crate::scope::post_payee(j, r.post))),
+                        label: r.label,
+                        acct_name: if r.post < j.posts.len() { Some(format!("<Adjustment>\0{}", crate::scope::post_payee(j, r.post))) } else { Some("<Adjustment>".to_string()) },
                     });
                 }
             }

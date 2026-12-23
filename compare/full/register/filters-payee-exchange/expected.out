@@ -381,3 +381,173 @@ Travel
 --------------------
             $-230.00
           200,00 EUR
+---
+24-Jan-03 Buy stock             Assets:Brokerage           $1800.00     $1800.00
+                                Assets:Bank:Checking      $-1800.00            0
+24-Jan-10 Travel to Paris       Expenses:Travel             $275.00      $275.00
+                                Assets:Bank:Checking       $-275.00            0
+24-Jan-20 Pound purchase        Assets:Cash                 $423.33      $423.33
+                                Assets:Bank:Checking       $-423.33            0
+24-Feb-01 Commodities revalued  <Revalued>                   $-5.00       $-5.00
+24-Feb-12 Exchange              Assets:Cash                 $108.00      $103.00
+                                Assets:Bank:Checking       $-108.00       $-5.00
+24-Feb-15 Commodities revalued  <Revalued>                   $-6.67      $-11.67
+24-Feb-20 Commodities revalued  <Revalued>                  $-80.00      $-91.67
+24-Feb-20 Sell stock            Assets:Bank:Checking        $860.00      $768.33
+                                Assets:Brokerage           $-860.00      $-91.67
+24-Mar-01 Commodities revalued  <Revalued>                   $11.50      $-80.17
+24-Mar-05 Dinner in Rome        Expenses:Food:Dining         $54.32      $-25.85
+                                Assets:Cash                 $-54.32      $-80.17
+24-Mar-15 Salary                Assets:Bank:Checking       $2500.00     $2419.83
+                                Income:Salary             $-2500.00      $-80.17
+24-Mar-20 Commodities revalued  <Revalued>                   $20.00      $-60.17
+24-Mar-25 London                Expenses:Travel             $158.21       $98.04
+                                Assets:Cash                $-158.21      $-60.17
+24-Apr-01 Commodities revalued  <Revalued>                  $-17.50      $-77.67
+24-Apr-10 Rent                  Expenses:Rent              $1200.00     $1122.33
+                                Assets:Bank:Checking      $-1200.00      $-77.67
+---
+24-Jan-03 Buy stock             Assets:Brokerage        EUR 1636.36  EUR 1636.36
+                                Assets:Bank:Checking   EUR -1636.36            0
+24-Jan-10 Travel to Paris       Expenses:Travel          EUR 250.00   EUR 250.00
+                                Assets:Bank:Checking    EUR -250.00            0
+24-Jan-20 Pound purchase        Assets:Cash              EUR 384.85   EUR 384.85
+                                Assets:Bank:Checking    EUR -384.85            0
+24-Feb-01 Commodities revalued  <Revalued>                EUR -4.63    EUR -4.63
+24-Feb-12 Exchange              Assets:Cash              EUR 100.00    EUR 95.37
+                                Assets:Bank:Checking    EUR -100.00    EUR -4.63
+24-Feb-20 Sell stock            <Adjustment>             EUR -80.25   EUR -84.88
+                                Assets:Bank:Checking     EUR 796.30   EUR 711.42
+                                Assets:Brokerage        EUR -796.30   EUR -84.88
+24-Mar-01 Commodities revalued  <Revalued>                EUR 13.30   EUR -71.58
+24-Mar-05 Dinner in Rome        Expenses:Food:Dining      EUR 48.50   EUR -23.08
+                                Assets:Cash              EUR -48.50   EUR -71.58
+24-Mar-15 Salary                Assets:Bank:Checking    EUR 2232.14  EUR 2160.56
+                                Income:Salary          EUR -2232.14   EUR -71.58
+24-Mar-25 London                <Adjustment>              EUR 17.86   EUR -53.72
+                                Expenses:Travel          EUR 141.26    EUR 87.54
+                                Assets:Cash             EUR -141.26   EUR -53.72
+24-Apr-01 Commodities revalued  <Revalued>               EUR -18.87   EUR -72.59
+24-Apr-10 Rent                  Expenses:Rent           EUR 1121.50  EUR 1048.91
+                                Assets:Bank:Checking   EUR -1121.50   EUR -72.59
+---
+24-Jan-10 Travel to Paris       Expenses:Travel          EUR 250.00   EUR 250.00
+24-Mar-05 Dinner in Rome        Expenses:Food:Dining      EUR 48.50   EUR 298.50
+24-Mar-25 London                Expenses:Travel          EUR 141.26   EUR 439.76
+24-Apr-01 Commodities revalued  <Revalued>                 EUR 6.60   EUR 446.36
+24-Apr-10 Rent                  <Adjustment>              EUR -0.01   EUR 446.35
+                                Expenses:Rent           EUR 1121.50  EUR 1567.85
+---
+24-Jan-01 - 24-Jan-31  Assets:Bank:Checking        $-2498.33    $-2498.33
+                       Assets:Brokerage             $1800.00     $-698.33
+                       Assets:Cash                   $423.33     $-275.00
+                       Expenses:Travel               $275.00            0
+24-Feb-01 Commoditie.. <Revalued>                     $-5.00       $-5.00
+24-Feb-15 Commoditie.. <Revalued>                     $-6.67      $-11.67
+24-Feb-20 Commoditie.. <Revalued>                    $-80.00      $-91.67
+24-Feb-01 - 24-Feb-29  Assets:Bank:Checking          $752.00      $660.33
+                       Assets:Brokerage             $-860.00     $-199.67
+                       Assets:Cash                   $108.00      $-91.67
+24-Mar-01 Commoditie.. <Revalued>                     $11.50      $-80.17
+24-Mar-20 Commoditie.. <Revalued>                     $20.00      $-60.17
+24-Mar-01 - 24-Mar-31  Assets:Bank:Checking         $2500.00     $2439.83
+                       Assets:Cash                  $-212.53     $2227.30
+                       Expenses:Food:Dining           $54.32     $2281.62
+                       Expenses:Travel               $158.21     $2439.83
+                       Income:Salary               $-2500.00      $-60.17
+24-Apr-01 Commoditie.. <Revalued>                    $-17.50      $-77.67
+24-Apr-01 - 24-Apr-30  Assets:Bank:Checking        $-1200.00    $-1277.67
+                       Expenses:Rent                $1200.00      $-77.67
+---
+24-Jan-03 - 24-Jan-03  Assets:Bank:Checking     EUR -1636.36 EUR -1636.36
+                       Assets:Brokerage          EUR 1636.36            0
+24-Jan-10 - 24-Jan-10  Assets:Bank:Checking      EUR -250.00  EUR -250.00
+                       Expenses:Travel            EUR 250.00            0
+24-Jan-20 - 24-Jan-20  Assets:Bank:Checking      EUR -384.85  EUR -384.85
+                       Assets:Cash                EUR 384.85            0
+24-Feb-01 Commoditie.. <Revalued>                  EUR -4.63    EUR -4.63
+24-Feb-12 - 24-Feb-12  Assets:Bank:Checking      EUR -100.00  EUR -104.63
+                       Assets:Cash                EUR 100.00    EUR -4.63
+24-Feb-20 - 24-Feb-20  <Adjustment>               EUR -80.25   EUR -84.88
+                       Assets:Bank:Checking       EUR 796.30   EUR 711.42
+                       Assets:Brokerage          EUR -796.30   EUR -84.88
+24-Mar-01 Commoditie.. <Revalued>                  EUR 13.30   EUR -71.58
+24-Mar-05 - 24-Mar-05  Assets:Cash                EUR -48.50  EUR -120.08
+                       Expenses:Food:Dining        EUR 48.50   EUR -71.58
+24-Mar-15 - 24-Mar-15  Assets:Bank:Checking      EUR 2232.14  EUR 2160.56
+                       Income:Salary            EUR -2232.14   EUR -71.58
+24-Mar-25 - 24-Mar-25  <Adjustment>                EUR 17.86   EUR -53.72
+                       Assets:Cash               EUR -141.26  EUR -194.98
+                       Expenses:Travel            EUR 141.26   EUR -53.72
+24-Apr-01 Commoditie.. <Revalued>                 EUR -18.87   EUR -72.59
+24-Apr-10 - 24-Apr-10  <Adjustment>                 EUR 0.01   EUR -72.58
+                       Assets:Bank:Checking     EUR -1121.50 EUR -1194.08
+                       <Adjustment>                EUR -0.01 EUR -1194.09
+                       Expenses:Rent             EUR 1121.50   EUR -72.59
+---
+24-Feb-12 Exchange              Assets:Cash                 $108.00      $108.00
+                                Assets:Bank:Checking       $-108.00            0
+24-Feb-20 Sell stock            Assets:Bank:Checking        $860.00      $860.00
+                                Assets:Brokerage           $-860.00            0
+                                Income:Gains                      0            0
+24-Mar-01 Commodities revalued  <Revalued>                    $6.50        $6.50
+24-Apr-01 Commodities revalued  <Revalued>                   $-5.00        $1.50
+---
+24-Jan-03 Buy stock             Assets:Brokerage        EUR 1636.36  EUR 1636.36
+                                Assets:Bank:Checking   EUR -1636.36            0
+24-Jan-10 Travel to Paris       Expenses:Travel          EUR 250.00   EUR 250.00
+                                Assets:Bank:Checking    EUR -250.00            0
+24-Jan-20 Pound purchase        Assets:Cash              EUR 384.85   EUR 384.85
+                                Assets:Bank:Checking    EUR -384.85            0
+24-Feb-01 Commodities revalued  <Revalued>                EUR -4.63    EUR -4.63
+24-Feb-12 Exchange              Assets:Cash              EUR 100.00    EUR 95.37
+                                Assets:Bank:Checking    EUR -100.00    EUR -4.63
+24-Feb-20 Sell stock            <Adjustment>             EUR -80.25   EUR -84.88
+                                Assets:Bank:Checking     EUR 796.30   EUR 711.42
+                                Assets:Brokerage        EUR -796.30   EUR -84.88
+24-Mar-01 Commodities revalued  <Revalued>                EUR 13.30   EUR -71.58
+24-Mar-05 Dinner in Rome        Expenses:Food:Dining      EUR 48.50   EUR -23.08
+                                Assets:Cash              EUR -48.50   EUR -71.58
+---
+2024/01/03 * Buy stock
+    Assets:Brokerage                         10 AAPL @ $180.00
+    Assets:Bank:Checking
+
+2024/01/10 * Travel to Paris
+    Expenses:Travel                       EUR 250.00
+    Assets:Bank:Checking                    $-275.00
+
+2024/01/20 Pound purchase
+    Assets:Cash                           GBP 333.33
+    Assets:Bank:Checking                    $-423.33
+
+2024/02/01 Commodities revalued
+
+2024/02/12 * Exchange
+    Assets:Cash                           EUR 100.00
+    Assets:Bank:Checking                    $-108.00
+
+2024/02/20 * Sell stock
+    Assets:Bank:Checking                     $860.00
+    Assets:Brokerage                         -5 AAPL @ $172.00
+    Income:Gains
+
+2024/03/01 Commodities revalued
+
+2024/03/05 * Dinner in Rome
+    Expenses:Food:Dining                   EUR 48.50
+    Assets:Cash
+
+2024/03/15 * Salary
+    Assets:Bank:Checking                    $2500.00
+    Income:Salary
+
+2024/03/25 * London
+    Expenses:Travel                       GBP 120.77
+    Assets:Cash
+
+2024/04/01 Commodities revalued
+
+2024/04/10 * Rent
+    Expenses:Rent                           $1200.00
+    Assets:Bank:Checking

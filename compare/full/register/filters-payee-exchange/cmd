@@ -25,3 +25,19 @@ echo ---
 "$ABACUS" -f b.dat reg --group-by 'tag("trip")' --no-titles
 echo ---
 "$ABACUS" -f b.dat bal --group-by payee
+echo ---
+"$ABACUS" -f m1.dat reg -V
+echo ---
+"$ABACUS" -f m1.dat reg -X EUR
+echo ---
+"$ABACUS" -f m1.dat reg -X EUR Expenses -e 2024/04/15
+echo ---
+"$ABACUS" -f m1.dat reg -V -M
+echo ---
+"$ABACUS" -f m1.dat reg -X EUR --daily
+echo ---
+"$ABACUS" -f m1.dat reg -V --empty -p 2024/02
+echo ---
+"$ABACUS" -f m1.dat reg -X EUR -e 2024/03/15
+echo ---
+"$ABACUS" -f m1.dat print -X EUR

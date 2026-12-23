@@ -1,6 +1,6 @@
 # PROGRESS
 
-기준: 시작 때 compare/cases 158/160 (found-noargs 는 D01 로 제외, register-multi_28 실패), sot/cases 53/78.
+기준: 시작 때 compare/cases 159/160 (found-noargs 는 D01 로 제외, register-multi_28 실패), sot/cases 53/78.
 지금: compare/cases 158/160, sot/cases 75/78 (남은 것: format-precmd, generate-seed, reg-sort-amount).
 비교 항목은 compare/full/<명령>/<항목>/ 에 둔다. 작업용 스크립트는 `.scratch/` (커밋 안 함).
 `./dev bash /work/.scratch/xxx_cases.sh` 꼴로 원본을 돌려 expected 를 만든다 (mk.sh, gen.sh).
@@ -14,10 +14,11 @@
 | `-G/--gain` (bal, reg) | 옮김 (compare/full/balance/lot-gain) | 시세 환산 − 비용. bal 은 최신 시세, reg 는 게시물 날짜 + 재평가 행 |
 | print -V/-M/-W/-D/--pivot | 옮김 (compare/full/print/rich) | -V 는 "Commodities revalued" 머리글만, 기간·--subtotal 은 `날짜 - 끝날짜` 머리글만, --pivot 은 게시물마다 머리글만 찍음 (임시 거래에 게시물이 없음) |
 | `--group-by EXPR` (reg, bal) | 옮김 (compare/full/register/filters-payee-exchange) | 값 순서로 묶어 묶음마다 제목 + 따로 누계. `-V` 재평가 행의 묶음 배치와 `--group-by-cumulative` 는 안 함 |
+| register -V/-X 환산 (재평가 행·<Adjustment>) | 옮김 (compare/full/register/filters-payee-exchange) | 재평가 행 날짜는 *환산된 총계에 든 상품*의 시세 변동일(그 상품의 시세와 그 상품으로 매겨진 시세)이고, 끝에서 오늘까지 한 번 더 본다. 환산 총계와 행 합계의 차이는 `<Adjustment>` 행으로 나온다. `-M` 은 기간 소계를 기간 끝 날로 환산 |
 | 로트 가격 매도의 손익 | 옮김 (compare/full/balance/lot-gain) | `{$150} @ $165` 매도가 손익만큼 빈 금액 게시물(`Income:Gains`)을 채우고 비용을 로트 기준으로 바꿈 |
 | `Payee:` 태그 | 옮김 | 게시물 수취인이 됨 (register 열, `-S payee`, `--by-payee`, `payees`, `csv`) |
 | cleared | 옮김 (compare/full/cleared 12개) | `-E` 의 0 금액 칸은 원본과 다름 |
-| register | 일부 | `--average`(기간 묶음 없을 때), `--by-payee`, `--dow`, `--format` 글자, `--sort total`, `--head/--tail`(합집합·음수), `-d/--only`(누계 뒤 거름), `--sort-xacts`, `-X` 날짜별 환산 옮김 (compare/full/register 20개). 안 한 것: `-A` 와 두 상품 자동 균형 게시물 / `-M`, `--sort -amount` (상품이 섞이고 주석 붙은 금액이 있을 때 정렬 순서), `register-multi_28`(-X 환산의 `<Adjustment>` 행), `-t/-T` 식, `--pivot`, `--percent` |
+| register | 일부 | `--average`(기간 묶음 없을 때), `--by-payee`, `--dow`, `--format` 글자, `--sort total`, `--head/--tail`(합집합·음수), `-d/--only`(누계 뒤 거름), `--sort-xacts`, `-X` 날짜별 환산 옮김 (compare/full/register 20개). 안 한 것: `-A` 와 두 상품 자동 균형 게시물 / `-M`, `--sort -amount` (상품이 섞이고 주석 붙은 금액이 있을 때 정렬 순서), `-t/-T` 식, `--pivot`, `--percent` |
 | equity | 옮김 (compare/full/equity 17개) | 안 한 것: `--depth`, `-M` 같은 묶음 옵션 |
 | csv | 옮김 (compare/full/csv 18개) | 사용자 지정 `--format` 은 쓰는 함수가 functions.rs 에 있는 것만 됨 |
 | stats | 옮김 (compare/full/stats 18개) | `--verbose` 로그는 시간이 찍혀 재현 불가 (D04) |

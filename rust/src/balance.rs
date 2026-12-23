@@ -213,7 +213,7 @@ impl Balance {
         if first_width > 0 && right && fit {
             let mut widest = 0;
             for a in self.sorted() {
-                if a.is_zero() {
+                if skip_zero(a) {
                     continue;
                 }
                 let w = crate::width::display_width(&strip_ansi(&a.to_string())) as i32;
@@ -227,7 +227,7 @@ impl Balance {
         }
         let mut first = true;
         for a in self.sorted() {
-            if a.is_zero() {
+            if skip_zero(a) {
                 continue;
             }
             let width;
@@ -243,6 +243,23 @@ impl Balance {
         if first {
             justify_into(out, "0", ef, right);
         }
+    }
+}
+
+thread_local! {
+    static PRINT_EMPTY: std::cell::Cell<bool> = std::cell::Cell::new(false);
+}
+
+/// `--empty`: amounts that merely round to zero are still printed (only real zeros are dropped)
+pub fn set_print_empty(on: bool) {
+    PRINT_EMPTY.with(|c| c.set(on));
+}
+
+fn skip_zero(a: &Amount) -> bool {
+    if PRINT_EMPTY.with(|c| c.get()) {
+        a.is_realzero()
+    } else {
+        a.is_zero()
     }
 }
 
