@@ -1,0 +1,1 @@
+printf "2024/01/01 NoNL\n    A  \$1\n    B" | "$ABACUS" -f - bal

@@ -1,0 +1,9 @@
+2024/01/01 Tagged  ; :tag1:tag2: key: value
+    A  $1  ; :tag1: other
+    B
+2024/01/02 Dated
+    A  $1  ; [2024/02/03]
+    B
+2024/01/03 Moved  ; [2024/01/10]
+    A  $1
+    B

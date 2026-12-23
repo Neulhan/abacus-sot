@@ -1,0 +1,11 @@
+; comment
+# another
+% third
+| fourth
+* fifth
+2024/01/01 Tabs
+	Assets:A	$1
+	Assets:B
+2024/01/02 Spaces in names
+    Assets:My Account    $1
+    Assets:Other One

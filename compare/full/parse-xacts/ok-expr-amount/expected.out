@@ -1,0 +1,13 @@
+                $-18
+              2 AAPL  Assets
+              2 AAPL    Broker
+                $-18    Cash
+                  $6  Expenses:Food
+--------------------
+                $-12
+              2 AAPL
+24-Jan-01 Expr                  Expenses:Food                    $6           $6
+                                Assets:Cash                     $-6            0
+24-Jan-02 Expr cost             Assets:Broker                2 AAPL       2 AAPL
+                                Assets:Cash                    $-12         $-12
+                                                                          2 AAPL

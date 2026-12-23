@@ -1,0 +1,16 @@
+While parsing file "", line 2:
+While parsing posting:
+  A  $1 zz
+     ^^^^^
+Error: Unexpected char 'z' (Note: inline math requires parentheses)
+While parsing file "", line 9:
+While balancing transaction from streamed input:
+Unbalanced remainder is:
+                 $-1
+Amount to balance against:
+                  $1
+Error: Transaction does not balance
+While parsing file "", line 12:
+Error: Only one posting with null amount allowed per transaction
+While parsing file "", line 13:
+Error: Unrecognized source line 'unknown directive here'

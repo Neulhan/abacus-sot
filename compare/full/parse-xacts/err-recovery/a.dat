@@ -1,0 +1,16 @@
+2024/01/01 One
+    A  $1 zz
+    B
+    C  $-1
+
+ indented after error is skipped
+2024/01/02 Two
+    A  $1
+    B  $-2
+2024/01/03 Three
+    A
+    B
+unknown directive here
+2024/01/04 Four
+    A  $1
+    B

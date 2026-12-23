@@ -1,0 +1,1 @@
+cat a.dat | "$ABACUS" --strict -f - bal; cat a.dat | "$ABACUS" --pedantic -f - bal

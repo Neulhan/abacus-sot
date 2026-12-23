@@ -1,0 +1,15 @@
+While parsing file "", line 2:
+While parsing posting:
+  A  1 AAPL @ $-5
+              ^^^
+Error: A posting's cost may not be negative
+While parsing file "", line 5:
+While parsing posting:
+  A  1 AAPL @
+     ^^^^^^^^
+Error: Expected a cost amount
+While parsing file "", line 8:
+While parsing posting:
+  A  1 AAPL @ =
+     ^^^^^^^^^^
+Error: Posting is missing a cost amount

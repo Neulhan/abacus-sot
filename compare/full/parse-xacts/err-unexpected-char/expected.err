@@ -1,0 +1,5 @@
+While parsing file "", line 2:
+While parsing posting:
+  A  $1 zz
+     ^^^^^
+Error: Unexpected char 'z' (Note: inline math requires parentheses)

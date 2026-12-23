@@ -1,0 +1,1 @@
+printf "2024/01/01 CRLF\r\n    A  \$1\r\n    B\r\n\r\n2024/01/02 Two\r\n    A  \$2\r\n    B\r\n" | "$ABACUS" -f - reg

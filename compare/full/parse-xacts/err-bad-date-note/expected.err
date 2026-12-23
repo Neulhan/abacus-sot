@@ -1,0 +1,5 @@
+While parsing file "", line 2:
+While parsing posting:
+  A  $1  ; [2024/02/30]
+     ^^^^^^^^^^^^^^^^^^
+Error: Day of month is not valid for year

@@ -54,9 +54,6 @@ pub struct PostExt {
     pub cost_in_full: bool,
     /// the note came from its own line after the posting (ITEM_NOTE_ON_NEXT_LINE)
     pub note_on_next_line: bool,
-    /// The note exactly as written after the `;` (leading blanks kept; several lines joined by
-    /// `\n`). `Post::note` has each line's leading blanks trimmed; `print` of the original keeps them.
-    pub note_raw: String,
     /// The amount was written as a parenthesised value expression: its text (including the parens).
     /// In an automated/periodic xact the expression is kept unevaluated and `amount` is None.
     pub amount_expr: Option<String>,
@@ -88,8 +85,6 @@ pub struct XactExt {
     pub pos: Option<SourcePos>,
     /// `Y`/`apply` context in effect when parsed: apply account prefix, tag, etc.
     pub applied_account: Option<String>,
-    /// note exactly as written (see `PostExt::note_raw`)
-    pub note_raw: String,
     /// tag keys not written in a note (added by `apply tag`)
     pub plain_tags: Vec<String>,
     pub sequence: usize,
@@ -518,12 +513,10 @@ impl Journal {
 
     /// `item_t::append_note` for the transaction `x`.
     fn xact_append_note(x: &mut Xact, p: &str, overwrite: bool) -> Result<(), String> {
-        if !x.note.is_empty() || !x.ext.note_raw.is_empty() {
+        if !x.note.is_empty() {
             x.note.push('\n');
-            x.ext.note_raw.push('\n');
         }
-        x.note.push_str(p.trim_start());
-        x.ext.note_raw.push_str(p);
+        x.note.push_str(p);
         let (d, a) = Journal::item_parse_tags(p, overwrite, &mut x.tags)?;
         if let Some(a) = a {
             x.aux = Some(a);
@@ -535,12 +528,10 @@ impl Journal {
     }
 
     fn post_append_note(po: &mut Post, p: &str, overwrite: bool) -> Result<(), String> {
-        if !po.note.is_empty() || !po.ext.note_raw.is_empty() {
+        if !po.note.is_empty() {
             po.note.push('\n');
-            po.ext.note_raw.push('\n');
         }
-        po.note.push_str(p.trim_start());
-        po.ext.note_raw.push_str(p);
+        po.note.push_str(p);
         let (d, a) = Journal::item_parse_tags(p, overwrite, &mut po.tags)?;
         if let Some(a) = a {
             po.aux = Some(a);

@@ -1,0 +1,6 @@
+2024/01/01 Lot
+    Assets:Broker    10 AAPL {$5.00} [2024/01/01]
+    Assets:Cash      $-50
+2024/01/02 Lot2
+    Assets:Broker    5 AAPL {$6.00}
+    Assets:Cash      $-30

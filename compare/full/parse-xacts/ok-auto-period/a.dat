@@ -1,0 +1,14 @@
+~ Monthly
+    Expenses:Rent               $900.00
+    Assets:Checking
+
+= expr account =~ /Expenses:Food/
+    (Budget:Food)               -1.0
+
+= expr account =~ /Nothing/
+    ; note on an automated xact
+    (Budget:Food)   $1
+
+2024/01/03 Shop
+    Expenses:Food                $60.00
+    Assets:Checking

@@ -448,15 +448,14 @@ fn print_note(out: &mut String, note: &str, next_line: bool, columns: usize, pri
     } else {
         out.push_str("  ;");
     }
-    // the stored note has its leading blank trimmed; the original keeps it
-    out.push(' ');
+    // the stored note keeps the blanks after the `;` exactly as written (as in the original)
     let mut sep = false;
     for c in note.chars() {
         if c == '\n' {
             sep = true;
         } else {
             if sep {
-                out.push_str("\n    ; ");
+                out.push_str("\n    ;");
                 sep = false;
             }
             out.push(c);

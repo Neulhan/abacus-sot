@@ -1,0 +1,12 @@
+2024/01/01 Start
+    Assets:Cash    $10
+    Equity
+2024/01/02 Assign
+    Assets:Cash    = $25
+    Equity
+2024/01/03 Assign zero
+    Assets:Cash    = $25
+    Equity
+2024/01/04 Assign other commodity
+    Assets:Cash    = 7 EUR
+    Equity
