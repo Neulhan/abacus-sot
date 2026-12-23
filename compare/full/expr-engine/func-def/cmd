@@ -1,0 +1,1 @@
+"$ABACUS" eval "sq(n)=n*n; sq(7)"

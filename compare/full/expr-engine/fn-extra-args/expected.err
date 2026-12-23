@@ -1,0 +1,5 @@
+While evaluating value expression:
+  (null; foo(1, 2, 3))
+         ^^^^^^^^^^^^
+While calling function 'foo (1, <#EXPR {2}>, <#EXPR {3}>)':
+Error: Too few arguments in function call (saw 3, wanted 1)

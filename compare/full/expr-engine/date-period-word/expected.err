@@ -1,0 +1,4 @@
+While parsing value expression:
+  [foo]
+
+Error: Unexpected date period token 'foo'

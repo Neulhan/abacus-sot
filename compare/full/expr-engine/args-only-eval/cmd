@@ -1,0 +1,1 @@
+"$ABACUS" --args-only eval "7 * 6"

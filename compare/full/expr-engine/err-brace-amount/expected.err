@@ -1,0 +1,4 @@
+While parsing value expression:
+  {$5 x
+     ^
+Error: Invalid char ' ' (wanted '}')
