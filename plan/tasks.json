@@ -1,0 +1,200 @@
+[
+  {
+    "id": "cli-core",
+    "title": "진입점·옵션 표·REPL·전위 명령·세션",
+    "kind": "port",
+    "src": ["src/main.cc", "src/global.cc", "src/global.h", "src/option.cc", "src/option.h", "src/session.cc", "src/session.h", "src/precmd.cc", "src/precmd.h", "doc/abacus.1"],
+    "rust": ["rust/src/main.rs", "rust/src/opts.rs", "rust/src/cmd/precmd.rs", "rust/src/cmd/session.rs"],
+    "what": "모든 전역·세션·보고서 옵션(약칭, =값, 환경 변수 ABACUS_*, 초기화 파일 --init-file, --args-only, --now, --columns)을 원본과 같이 받고 오류 문구를 맞춘다. 저널을 먼저 읽고 명령을 찾는 순서(D02), 명령 없을 때 REPL(D01), 오류 수 종료 코드(D03), 표준 입력 저널 `-f -`, reload/source/script, args/echo/eval/expr/format/parse/period/query/template 전위 명령이 원본과 글자 단위로 같게 나온다.",
+    "after": []
+  },
+  {
+    "id": "amount",
+    "title": "금액: 정밀 십진수·파싱·반올림·출력",
+    "kind": "port",
+    "src": ["src/amount.cc", "src/amount.h", "src/utils.h", "src/utils.cc"],
+    "rust": ["rust/src/amount.rs", "rust/src/bigint.rs"],
+    "what": "Amount 의 사칙·비교·반올림(roundto, 0.005 경계 O04)·정밀도·천 단위 구분·기호 위치·소수점 쉼표·따옴표 상품·주석(lot) 문법 파싱과 print 가 원본과 같다. 큰 수와 나눗셈 확장 정밀도가 틀리지 않는다. 기존 pub 함수는 유지하고 빠진 연산(예: exact, sign, 정수 변환, 비교 오류 문구)을 채운다.",
+    "after": []
+  },
+  {
+    "id": "commodity-pool",
+    "title": "상품·lot 주석·가격 이력·prices 계열 명령",
+    "kind": "port",
+    "src": ["src/commodity.cc", "src/commodity.h", "src/annotate.cc", "src/annotate.h", "src/pool.cc", "src/pool.h", "src/history.cc", "src/history.h", "src/quotes.cc", "src/quotes.h"],
+    "rust": ["rust/src/commodity.rs", "rust/src/pool.rs", "rust/src/cmd/prices.rs"],
+    "what": "pool.rs 의 price_at/exchange/load_price_db/all_prices, commodity.rs 의 commodity 지시문 하위 항목·기본 상품·lot 맞춤이 원본과 같다(최신 가격 D09, P 지시문 D07, 가격 그래프 경로 탐색 포함). prices, pricedb(pricesdb), pricemap 명령 출력이 같다. --price-db, --download 는 외부 명령을 실행하지 않고 원본이 실패하는 방식대로 끝낸다.",
+    "after": []
+  },
+  {
+    "id": "value",
+    "title": "동적 값 Value: 변환·연산·비교·출력",
+    "kind": "port",
+    "src": ["src/value.cc", "src/value.h"],
+    "rust": ["rust/src/value.rs"],
+    "what": "Value 의 모든 종류(불리언·날짜·시각·정수·금액·잔액·문자열·마스크·시퀀스·void) 사이의 변환, 사칙, 비교, 부정, abs, 반올림, strip, 시퀀스 연산, print/dump 가 원본과 같고 오류 문구(Cannot ... 형태)가 같다. 기존 pub 서명은 유지한다.",
+    "after": []
+  },
+  {
+    "id": "balance-type",
+    "title": "Balance 타입, 정렬 비교, stats·generate 명령",
+    "kind": "port",
+    "src": ["src/balance.cc", "src/balance.h", "src/compare.cc", "src/compare.h", "src/stats.cc", "src/stats.h", "src/generate.cc", "src/generate.h", "src/temps.cc", "src/temps.h"],
+    "rust": ["rust/src/balance.rs", "rust/src/compare.rs", "rust/src/cmd/stats.rs", "rust/src/cmd/generate.rs"],
+    "what": "Balance 의 연산·비교·주석 있는 금액 합산·print 열 맞춤이 원본과 같다. compare.rs 의 compare_keys 가 --sort 의 순서를 원본과 같게 만든다. stats 명령(--now 와 시간 의존 줄 포함)과 generate 명령(O01 난수 규칙, --seed)이 원본과 같은 출력을 낸다.",
+    "after": []
+  },
+  {
+    "id": "expr-engine",
+    "title": "값 식: 토큰·파서·연산자 트리·평가",
+    "kind": "port",
+    "src": ["src/token.cc", "src/token.h", "src/parser.cc", "src/parser.h", "src/op.cc", "src/op.h", "src/expr.cc", "src/expr.h", "src/exprbase.h", "src/scope.cc", "src/scope.h"],
+    "rust": ["rust/src/expr.rs"],
+    "what": "식 문법 전체(연산자 우선순위, 람다, 정의 `x=…`, 호출, 인덱스, 세미콜론, 함수 정의, 정규식 `/re/`·`=~`, 인용 리터럴, 날짜·금액 리터럴)가 파싱·평가되고 구문·평가 오류의 문구와 `^` 문맥 줄(D05, D13)이 같다. 기존 Scope 트레이트 서명은 유지하고, eval 의 --debug/--verbose 식 덤프도 같다.",
+    "after": []
+  },
+  {
+    "id": "expr-functions",
+    "title": "식 함수 라이브러리와 post/xact/account 범위 이름 찾기",
+    "kind": "port",
+    "src": ["src/report.cc", "src/report.h", "src/lookup.cc", "src/lookup.h", "src/item.cc", "src/post.cc", "src/xact.cc", "src/account.cc", "src/scope.cc"],
+    "rust": ["rust/src/functions.rs", "rust/src/scope.rs"],
+    "what": "report.cc 의 lookup 표(abs, round, roundto, format_date, justify, join, quoted, commodity, market, to_*, percent, truncate, scrub, ansify_if 등 모든 함수)와 옵션 이름 조회(`options`, `--foo` 값)를 functions.rs 에, post/xact/account 이름(amount, total, payee, account, date, tag, has_tag, meta 등 모든 멤버)을 scope.rs 의 PostScope2/XactScope/AccountScope 에 채운다. 함수별 인자 수·형 오류 문구가 같다. report.rs 의 generic_call 은 functions::call_builtin 으로 이미 이어져 있다.",
+    "after": []
+  },
+  {
+    "id": "times",
+    "title": "날짜·시각·기간 식·strptime",
+    "kind": "port",
+    "src": ["src/times.cc", "src/times.h", "src/strptime.cc", "src/strptime.h"],
+    "rust": ["rust/src/times.rs"],
+    "what": "날짜·시각 파싱(입력 형식 --input-date-format, 연도 생략, 시간대 TZ, --now), strftime 서식, 기간 식 전체(every/in/from/to/until/since, 분기·주 시작, N일/주/달 간격, 구간 sort D12), Interval 의 시작·끝·다음 구간 계산, 오류 문구가 원본과 같다. period 명령에 쓰는 설명 출력(dump)도 같다.",
+    "after": []
+  },
+  {
+    "id": "query-select",
+    "title": "질의어·마스크·정규식·select 명령",
+    "kind": "port",
+    "src": ["src/query.cc", "src/query.h", "src/mask.cc", "src/mask.h", "src/predicate.h", "src/select.cc", "src/select.h"],
+    "rust": ["rust/src/query.rs", "rust/src/regex.rs", "rust/src/cmd/select.rs"],
+    "what": "질의어(account/payee/note/code/tag/expr 키워드, and/or/not, 괄호, @ % # = 접두, `\\$` D06, limit/only/bold 분리)의 분석과 post 일치가 원본과 같고, regex.rs 가 원본 정규식 방언(대소문자 규칙, 한글 포함 UTF-8, 앵커, 반복, 그룹, 클래스, 오류 문구)을 같게 처리한다. select 명령(SQL 비슷한 문법, from posts/accounts/xacts, where, group by, order by, limit 의 출력)이 같다. Q/build_query/q_match 의 pub 서명은 유지한다.",
+    "after": []
+  },
+  {
+    "id": "parse-xacts",
+    "title": "장부 파서: 거래·게시물·메모·보조 날짜·자동/주기 거래 읽기",
+    "kind": "port",
+    "src": ["src/textual.cc", "src/textual_xacts.cc", "src/textual_internal.h", "src/parser.h"],
+    "rust": ["rust/src/journal.rs"],
+    "what": "journal.rs 의 파서가 거래 줄 전체 문법(상태 `*`/`!`, 코드, 보조 날짜 D13/auxdate, 메모, 태그·메타, 가상 게시물 `()`/`[]`, 금액 생략·할당 `=`·단언, 비용 `@`/`@@`, lot 주석, 자동 거래 `=`, 주기 거래 `~`)를 읽는다. SourcePos/PostExt/XactExt/AutoXact/PeriodXact 를 채우고, 오류 문구·문맥 줄 순서·오류 수 규칙(D03, D13)과 한 줄 읽기 오류 뒤에 이어 읽기가 원본과 같다. 지시문 처리는 directives.rs(다른 작업), 균형 맞추기는 xact.rs(다른 작업)의 함수를 부른다.",
+    "after": []
+  },
+  {
+    "id": "directives",
+    "title": "장부 지시문과 timelog",
+    "kind": "port",
+    "src": ["src/textual_directives.cc", "src/textual_internal.h", "src/timelog.cc", "src/timelog.h"],
+    "rust": ["rust/src/directives.rs", "rust/src/timelog.rs"],
+    "what": "Journal::handle_directive 가 account(하위 항목 alias/payee/note/default/assert/check/eval), alias, payee, commodity(하위 format 등), tag, apply(account/tag/year 등)·end, define/def, include(상대 경로·순환·오류), Y/year, P, D/N/A/C 약어, bucket, comment 블록, check/assert/expr/eval, python/import 거부(범위 밖은 원본 오류 문구)를 원본과 같게 처리한다. i/o/h/b/O 타임로그 줄이 거래로 바뀐다. 오류 문구가 같다.",
+    "after": []
+  },
+  {
+    "id": "xact-post",
+    "title": "거래 마무리(균형·추정 금액)·자동/주기 거래·게시물 금액",
+    "kind": "port",
+    "src": ["src/xact.cc", "src/xact.h", "src/post.cc", "src/post.h"],
+    "rust": ["rust/src/xact.rs", "rust/src/post.rs"],
+    "what": "finalize_xact 가 금액 하나 생략 추정, 비용 계산(@/@@, 주석 가격), 균형 검사와 'Transaction does not balance' 계열 오류 문구·문맥, 반올림 잔차 처리, 가상 게시물 균형을 원본과 같게 한다. apply_automated/period_occurrences, post.rs 의 report_amount(-B/-V/-X, --lots, --amount-data)·account_with_marks 가 같다. 파서(parse-xacts)가 부르는 서명은 유지한다.",
+    "after": []
+  },
+  {
+    "id": "item-account",
+    "title": "항목 태그·날짜·상태, 계정 트리 합계, 저널 검증",
+    "kind": "port",
+    "src": ["src/item.cc", "src/item.h", "src/metadata.cc", "src/metadata.h", "src/account.cc", "src/account.h", "src/journal.cc", "src/journal.h"],
+    "rust": ["rust/src/item.rs", "rust/src/account.rs", "rust/src/check.rs"],
+    "what": "item.rs(태그·메타 파싱 `:a:b:`/`key: value`, 상속, 보조 날짜, 상태), account.rs(own/total 금액, 깊이, 표시 이름, running_balance, --master-account, 별칭), check.rs(--strict/--pedantic 의 미선언 계정·상품·payee·태그 검사, check/assert 식 평가, 경고 문구와 종료 코드)가 원본과 같다. 기존 pub 함수의 서명은 유지한다.",
+    "after": []
+  },
+  {
+    "id": "format-output",
+    "title": "서식 문자열 엔진과 출력 싱크",
+    "kind": "port",
+    "src": ["src/format.cc", "src/format.h", "src/output.cc", "src/output.h", "src/pstream.h", "src/stream.cc", "src/stream.h", "src/wcwidth.cc", "src/unistring.h"],
+    "rust": ["rust/src/format.rs", "rust/src/output.rs", "rust/src/width.rs"],
+    "what": "Format::parse/calc 가 `%-20(account)` `%(ansify_if(…))` `%/` 분리자·`%|`·`%[`날짜`]`·최소/최대 폭·정렬·이스케이프 전체를 원본과 같이 처리하고 서식 오류 문구가 같다(D11 계정 줄임 포함). output.rs 의 format_posts/format_accounts/report_accounts/report_payees/report_tags/report_commodities 싱크가 같은 줄을 낸다. width.rs 의 폭 표(wcwidth)가 원본과 같다.",
+    "after": []
+  },
+  {
+    "id": "filters-basic",
+    "title": "필터 1: 정렬·절단·거르기·접기·related·display·anon·calc",
+    "kind": "port",
+    "src": ["src/filters.cc", "src/filters.h"],
+    "rust": ["rust/src/filters/basic.rs"],
+    "what": "filters.h 의 truncate_xacts, sort_posts, sort_xacts, filter_posts, anonymize_posts, calc_posts, collapse_posts, related_posts, display_filter_posts(및 post_splitter·collect·pass_down 보조)가 원본과 같은 동작을 한다: --head/--tail, --sort/--sort-all/--sort-xacts, --limit/--only, --anon, --collapse, --related(-all), --display, 누계 total·amount 계산. 서명은 이미 filters/basic.rs 에 있다.",
+    "after": []
+  },
+  {
+    "id": "filters-subtotal",
+    "title": "필터 2: 재평가(-V/-X)·소계·기간 묶음·equity·by-payee·pivot·dow",
+    "kind": "port",
+    "src": ["src/filters.cc", "src/filters.h"],
+    "rust": ["rust/src/filters/subtotal.rs"],
+    "what": "changed_value_posts(-V -X -B -G --unrealized, 재평가 줄 `<Revalued>`), subtotal_posts, interval_posts(-M -W -Y --period --daily 등, --empty, 구간 D12), posts_as_equity, by_payee_posts, transfer_details(--pivot), day_of_week_posts 가 원본과 같다. 서명은 이미 filters/subtotal.rs 에 있다.",
+    "after": []
+  },
+  {
+    "id": "filters-chain",
+    "title": "필터 3: 예산·예측·자동 거래 적용과 체인 조립·반복자",
+    "kind": "port",
+    "src": ["src/filters.cc", "src/filters.h", "src/chain.cc", "src/chain.h", "src/iterators.cc", "src/iterators.h"],
+    "rust": ["rust/src/filters/generate.rs", "rust/src/filters/chain.rs", "rust/src/filters/iterators.rs"],
+    "what": "budget_posts, forecast_posts(--forecast, --forecast-while, --forecast-years), inject_posts, rewrite_posts(자동 거래 적용), chain_pre_post_handlers/chain_post_handlers(원본과 같은 순서로 옵션별 핸들러를 쌓음), journal_posts/xact_posts/sorted_accounts 가 원본과 같다. 다른 필터 구현은 filters/basic.rs·subtotal.rs 의 서명을 부른다.",
+    "after": []
+  },
+  {
+    "id": "report-core",
+    "title": "보고서 뼈대: 옵션 정규화·수집·평가·accounts 명령",
+    "kind": "clean",
+    "src": ["src/report.cc", "src/report.h", "src/output.cc"],
+    "rust": ["rust/src/report.rs"],
+    "what": "report.rs 의 Ctx/RP/collect/market_value/parse_sort 를 report.cc 의 normalize_options·posts_report·accounts_report 의 순서에 맞게 정리하고 필터 체인(filters::chain)으로 이어 쓰도록 바꾼다(체인이 아직 not_yet 이면 기존 경로를 유지). accounts 명령(--tree/--flat/패턴/--empty 등)이 원본과 같다. 기존 pub 서명과 이미 통과하던 compare/cases 는 유지한다. RP 에는 필드만 더한다.",
+    "after": []
+  },
+  {
+    "id": "balance-cmd",
+    "title": "balance·cleared·budget 명령",
+    "kind": "clean",
+    "src": ["src/report.cc", "src/output.cc", "src/balance.cc", "src/account.cc"],
+    "rust": ["rust/src/cmd/balance.rs"],
+    "what": "balance 의 모든 옵션(--flat --tree --depth --empty --no-total --percent --related -s --collapse --lots -V -X -B -G --by-payee --format 등 balance 에 의미 있는 것)이 원본과 같은 표를 낸다(D08 D09 D10). cleared 와 budget 명령(budget 은 --budget 플래그, 예산 대비 열)이 같다. 이미 통과하던 balance-* 항목은 유지한다.",
+    "after": []
+  },
+  {
+    "id": "register-cmd",
+    "title": "register 명령과 commodities·payees·eval 보조",
+    "kind": "clean",
+    "src": ["src/report.cc", "src/output.cc", "src/post.cc", "src/times.cc"],
+    "rust": ["rust/src/cmds.rs"],
+    "what": "register 의 모든 옵션(-w/--columns, --format, -M/-W/-Y/--period, --subtotal, --collapse, --related, -V/-X, --sort, --head/--tail, --average, --deviation, --wide, --date-format, --prepend-format 등)이 원본과 같은 출력을 낸다(D10 D11 D12). `reg -X EUR`(compare/cases/register-multi_28)이 통과한다. commodities, payees 명령도 같다. 이미 통과하던 register-* 는 유지한다.",
+    "after": []
+  },
+  {
+    "id": "print-draft-convert",
+    "title": "print·draft/entry/xact·convert 명령",
+    "kind": "port",
+    "src": ["src/print.cc", "src/print.h", "src/draft.cc", "src/draft.h", "src/convert.cc", "src/convert.h", "src/csv.cc", "src/csv.h"],
+    "rust": ["rust/src/cmd/print.rs", "rust/src/cmd/draft.rs", "rust/src/cmd/convert.rs"],
+    "what": "print(원 서식 보존, --raw, 상태·코드·메모·태그·보조 날짜·가상 게시물·주석 있는 금액 정렬 규칙, 금액 열 폭)가 장부를 다시 읽을 수 있는 같은 글자로 나온다. draft/entry/xact 는 날짜·payee 일치로 템플릿을 찾아 새 거래를 만들고, convert 는 CSV(따옴표·헤더·열 규칙)를 읽어 같은 거래 글자를 낸다. 오류 문구도 같다.",
+    "after": []
+  },
+  {
+    "id": "export-cmds",
+    "title": "equity·csv·xml·emacs/lisp·tags 명령",
+    "kind": "port",
+    "src": ["src/report.cc", "src/output.cc", "src/ptree.cc", "src/ptree.h", "src/emacs.cc", "src/emacs.h"],
+    "rust": ["rust/src/cmd/equity.rs", "rust/src/cmd/csv.rs", "rust/src/cmd/xml.rs", "rust/src/cmd/emacs.rs", "rust/src/cmd/tags.rs"],
+    "what": "equity(기초 잔액 거래, --lots), csv(인용·이스케이프·열 순서), xml(ptree 의 태그 구조와 들여쓰기), emacs/lisp(S식 출력과 이스케이프), tags(--values, 패턴) 명령의 출력이 원본과 같다. O02 처럼 주소가 찍히는 부분은 sot/open 의 허용 범위를 따른다.",
+    "after": []
+  }
+]
