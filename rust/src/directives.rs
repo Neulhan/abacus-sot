@@ -70,11 +70,16 @@ impl Journal {
                         let id = find_or_create_comm(&sym);
                         for s in subs {
                             let t = s.trim();
-                            if let Some(f) = t.strip_prefix("format ") {
-                                if let Ok((a, _)) = Amount::parse(f.trim(), 0) {
-                                    add_comm_flags(comm_base(a.comm), F_NO_MIGRATE);
-                                    let _ = id;
-                                }
+                            if t.is_empty() {
+                                break;
+                            }
+                            let (kw, a) = match t.find(|c: char| c == ' ' || c == '\t') {
+                                Some(p) => (&t[..p], t[p..].trim_start()),
+                                None => (t, ""),
+                            };
+                            if let Err(crate::err::Failure::Msg(m)) = crate::commodity::apply_commodity_subdirective(id, kw, a) {
+                                err = Some(m.trim_start_matches("Error: ").trim_end().to_string());
+                                break;
                             }
                         }
                         self.commodities_declared.push(sym);
@@ -117,6 +122,14 @@ impl Journal {
                     }
                 }
                 "end" | "apply" | "tag" | "bucket" | "check" | "assert" | "N" | "D" | "comment" | "test" | "value" | "expr" | "eval" | "python" | "import" | "exchange" => {
+                    if word == "D" && c == 'D' {
+                        match Amount::parse(arg, 0) {
+                            Ok((a, _)) => {
+                                let _ = crate::commodity::set_default_commodity(&a);
+                            }
+                            Err(m) => err = Some(m),
+                        }
+                    }
                     if word == "comment" {
                         // skip to "end comment"
                         let mut k = i + 1;

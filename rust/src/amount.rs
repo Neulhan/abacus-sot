@@ -159,13 +159,30 @@ pub fn find_or_create_annotated(base: CommId, ann: &Annotation) -> CommId {
         return comm_base(base);
     }
     let base = comm_base(base);
-    with_pool(|p| {
-        for &id in &p.annotated {
-            let c = &p.comms[id];
-            if c.base == base && ann_equal(c.ann.as_ref().unwrap(), ann) {
-                return id;
+    let exact = with_pool(|p| p.annotated.iter().copied().find(|&id| p.comms[id].base == base && ann_equal(p.comms[id].ann.as_ref().unwrap(), ann)));
+    if let Some(id) = exact {
+        return id;
+    }
+    // commodity_pool_t::find_annotation_fuzzy: a unique near-identical lot annotation is reused
+    let cands: Vec<(CommId, Annotation)> =
+        with_pool(|p| p.annotated.iter().copied().filter(|&id| p.comms[id].base == base).map(|id| (id, p.comms[id].ann.clone().unwrap())).collect());
+    let mut found: Option<CommId> = None;
+    let mut ambiguous = false;
+    for (id, a) in &cands {
+        if crate::commodity::annotation_matches(a, ann) {
+            if found.is_some() {
+                ambiguous = true;
+                break;
             }
+            found = Some(*id);
         }
+    }
+    if !ambiguous {
+        if let Some(id) = found {
+            return id;
+        }
+    }
+    with_pool(|p| {
         let id = p.comms.len();
         let mut c = p.comms[base].clone();
         c.base = base;
