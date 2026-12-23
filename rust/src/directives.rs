@@ -68,7 +68,7 @@ impl Journal {
                         }
                         let sym = sym.trim_matches('"').to_string();
                         let id = find_or_create_comm(&sym);
-                        for s in subs {
+                        for (k, s) in subs.iter().enumerate() {
                             let t = s.trim();
                             if t.is_empty() {
                                 break;
@@ -78,7 +78,9 @@ impl Journal {
                                 None => (t, ""),
                             };
                             if let Err(crate::err::Failure::Msg(m)) = crate::commodity::apply_commodity_subdirective(id, kw, a) {
-                                err = Some(m.trim_start_matches("Error: ").trim_end().to_string());
+                                // the error belongs to the sub-directive's own line
+                                let msg = m.trim_start_matches("Error: ").trim_end().to_string();
+                                self.errors.push(format!("While parsing file \"{}\", line {}:\nError: {}\n", path, i + 2 + k, msg));
                                 break;
                             }
                         }
