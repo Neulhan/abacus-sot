@@ -1,0 +1,21 @@
+2024/01/10 Opening Balances
+    A                                         $10.00
+    A                                       20.0 EUR
+    [Assets:A]                                 $5.00
+    [Assets:B]                                $-5.00
+    Assets:Bank                              $500.00
+    Assets:Broker                            15 AAPL
+    (Assets:C)                                 $7.00
+    Assets:Cash                              $-23.50
+    Assets:Euro                             10.5 EUR
+    Assets:X                                   $7.00
+    Assets:Y                                  $-7.00
+    B                                        $-30.00
+    B                                       -5.0 EUR
+    Equity:Adj                            $-1,714.50
+    Equity:Open                           $-1,000.00
+    Expenses:Food                             $20.50
+    Expenses:Misc                              $3.00
+    Equity:Opening Balances                $2,234.50
+    Equity:Opening Balances                 -15 AAPL
+    Equity:Opening Balances                -25.5 EUR

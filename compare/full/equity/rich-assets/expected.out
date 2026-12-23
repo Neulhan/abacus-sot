@@ -1,0 +1,13 @@
+2024/01/06 Opening Balances
+    [Assets:A]                                 $5.00
+    [Assets:B]                                $-5.00
+    Assets:Bank                              $500.00
+    Assets:Broker                            15 AAPL
+    (Assets:C)                                 $7.00
+    Assets:Cash                              $-23.50
+    Assets:Euro                             10.5 EUR
+    Assets:X                                   $7.00
+    Assets:Y                                  $-7.00
+    Equity:Opening Balances                 $-476.50
+    Equity:Opening Balances                 -15 AAPL
+    Equity:Opening Balances                -10.5 EUR

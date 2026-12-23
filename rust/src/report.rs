@@ -411,6 +411,10 @@ pub fn value_of_post_with(ctx: &Ctx, p: &Post, keep: Option<(bool, bool, bool)>)
                     if let Ok(unit) = c.abs().div(&a.abs()) {
                         let mut unit = unit;
                         unit.set_comm(c.comm);
+                        let max_prec = a.prec + comm_precision(c.comm) + EXTEND;
+                        if unit.prec > max_prec {
+                            unit.prec = max_prec;
+                        }
                         let ann = Annotation {
                             price: Some(Box::new(unit)),
                             date: Some(ctx.j.xacts[p.xact].date),

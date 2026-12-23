@@ -139,6 +139,11 @@ fn opt_usize(ctx: &Ctx, n: &str, default: usize) -> Out<usize> {
 }
 
 fn print_xact(ctx: &Ctx, xi: usize, out: &mut String) -> Out<()> {
+    print_xact_with(ctx, xi, out, false)
+}
+
+/// print_xact; `force_generated` is the `--generated` option switched on by the command (equity).
+pub fn print_xact_with(ctx: &Ctx, xi: usize, out: &mut String, force_generated: bool) -> Out<()> {
     let j = ctx.j;
     let o = ctx.o;
     let x = &j.xacts[xi];
@@ -181,7 +186,7 @@ fn print_xact(ctx: &Ctx, xi: usize, out: &mut String) -> Out<()> {
         }
     }
     let amount_width = opt_usize(ctx, "amount_width", 12)?;
-    let generated_opt = o.has("generated");
+    let generated_opt = o.has("generated") || force_generated;
     let first = x.posts.first().map(|&p| &j.posts[p]);
     for (i, &pid) in x.posts.iter().enumerate() {
         let index = i + 1;
@@ -220,7 +225,17 @@ fn print_xact(ctx: &Ctx, xi: usize, out: &mut String) -> Out<()> {
                 // second amount of a plain two-post transaction is left out
             } else {
                 let suppress = !generated_opt && !p.ext.amount_user_annotated;
-                let s = pamt.print_flags(suppress);
+                let s = if generated_opt {
+                    // computed lot annotations (cost -> {price} [date]) are shown
+                    let mut o2 = o.clone();
+                    for k in ["market", "exchange", "historical", "invert", "basis"] {
+                        o2.map.remove(k);
+                    }
+                    let vctx = Ctx { j, o: &o2 };
+                    crate::report::value_of_post_with(&vctx, p, Some((true, true, true))).print_flags(false)
+                } else {
+                    pamt.print_flags(suppress)
+                };
                 amt = just(&s, amount_width as i32, true);
             }
             let trimmed = amt.trim_start_matches(' ');
