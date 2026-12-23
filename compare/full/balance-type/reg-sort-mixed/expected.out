@@ -1,0 +1,18 @@
+24-Mar-20 Gold                  Assets:Cash               $-4000.00    $-4000.00
+24-Jan-02 Buy shares            Assets:Cash               $-1200.00    $-5200.00
+24-Feb-15 Buy more              Assets:Cash                $-652.50    $-5852.50
+24-Mar-01 Buy older lot         Assets:Cash                $-300.00    $-6152.50
+                                Assets:Broker                3 AAPL    $-6152.50
+                                                                          3 AAPL
+24-Jan-02 Buy shares            Assets:Broker               10 AAPL    $-6152.50
+                                                                         13 AAPL
+24-Feb-15 Buy more              Assets:Broker                5 AAPL    $-6152.50
+                                                                         18 AAPL
+24-Mar-10 Euro trip             Assets:Euro              -50.25 EUR    $-6152.50
+                                                                         18 AAPL
+                                                                      -50.25 EUR
+                                Expenses:Travel           50.25 EUR    $-6152.50
+                                                                         18 AAPL
+24-Mar-20 Gold                  Assets:Vault                  2 XAU    $-6152.50
+                                                                         18 AAPL
+                                                                           2 XAU

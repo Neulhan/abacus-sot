@@ -72,22 +72,27 @@ impl Mt {
     }
 }
 
-/// `%g` with 6 significant digits (the default ostream format for a double).
 fn fmt_double(v: f64) -> String {
+    fmt_g(v, 6)
+}
+
+/// `%g` with `p` significant digits (an ostream double with precision p; 6 by default).
+pub fn fmt_g(v: f64, p: usize) -> String {
     if v == 0.0 {
         return "0".to_string();
     }
-    let e = format!("{:.5e}", v);
+    let p = p.max(1);
+    let e = format!("{:.*e}", p - 1, v);
     let (mant, exp) = match e.split_once('e') {
         Some((m, x)) => (m.to_string(), x.parse::<i32>().unwrap_or(0)),
         None => (e.clone(), 0),
     };
-    if !(-4..6).contains(&exp) {
+    if exp < -4 || exp >= p as i32 {
         let m = if mant.contains('.') { mant.trim_end_matches('0').trim_end_matches('.').to_string() } else { mant };
         let sign = if exp < 0 { '-' } else { '+' };
         return format!("{}e{}{:02}", m, sign, exp.abs());
     }
-    let prec = (5 - exp).max(0) as usize;
+    let prec = (p as i32 - 1 - exp).max(0) as usize;
     let s = format!("{:.*}", prec, v);
     if s.contains('.') {
         s.trim_end_matches('0').trim_end_matches('.').to_string()

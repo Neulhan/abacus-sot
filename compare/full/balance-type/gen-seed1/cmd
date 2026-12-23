@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat generate --seed 1 --head 3

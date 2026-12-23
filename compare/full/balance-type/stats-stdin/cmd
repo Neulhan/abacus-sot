@@ -1,0 +1,1 @@
+cat a.dat | "$ABACUS" -f - --now 2026/12/23 stat
