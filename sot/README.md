@@ -1,39 +1,24 @@
 ---
-id: sot-readme
-type: index
-title: abacus Rust 포팅 SoT — 첫 장
+id: "sot-readme"
+title: "abacus Rust 포팅 SoT — 첫 장"
 ---
 
-# 먼저 읽을 것
+sot/의 내용이 원본을 돌린 결과와 다르면 원본을 따르고, 어긋난 곳을 보고한다. 원본과 다르게 하기로 했다고 적힌 항목만 예외다.
 
-원본 = `build/abacus` (C++). 목표: 전체 명령(Python·GPG 제외)을 `rust/` 에서 같은 stdout·stderr·종료 코드로. 근거는 `src/`, `doc/`, `./dev build/abacus ...` 실행뿐.
+원본 = `build/abacus` (C++), 실행은 `./dev`. 채점 환경에는 환경 변수 `ABACUS`(=저널 파일)가 늘 켜져 있다.
 
-## 규칙 (모든 카드 공통)
-- 바이트 단위 비교다. 비교는 `compare/run.sh` 형식이고 **채점 환경 변수 `ABACUS`=실행 파일 경로**가 늘 켜져 있다 → `-f` 없는 항목은 실행 파일을 장부로 읽는다 ([D04](decisions/D04-env-abacus.md)).
-- 원본 실행은 `./dev bash ...` (저장소가 `/work`). 카드에 없는 동작은 코드·원본 실행으로 알 수 있는 것이다.
+# 어디에 무엇이
+- `spec/` 명령별 스펙 (옮길 때 그 파일만 읽는다): cli, eval, balance, register, print, prices, generate, stats, select, equity, xact, convert, accounts
+- `rules/compare.md` 같다고 보는 기준, 실행법
+- `facts/` 여러 명령에 걸친 사실: precision, zero-hidden, error-context, error-count-exit, query-dollar, journal-syntax
+- `decisions/` 결정 D01–D10 · `questions/` 질문 O01–O07
+- `terms.md` 용어 · `sources.md` 근거 위치와 모듈↔Rust 파일 표 · `cases/` 비교 항목 78개
 
-## 파일
-[map.md](map.md) 지도 · [checks.md](checks.md) 검증 기준·실행법 · `decisions/` 확정 · `open/` 열림(허용 범위 적힘) · `cases/` 비교 항목 78개(구간 밖 포함, 원본에서 생성) · [DROPPED.md](DROPPED.md)
+# 아직 안 옮긴 명령 (스펙 없음, 이 순서로)
+1. 스펙 있는 명령: cli → eval → balance → register → print → prices → accounts → stats → generate
+2. 스펙이 얇은 명령: select, equity, xact, convert (O03)
+3. 스펙 없음: `payees` `commodities` `tags` (비교 항목 `cmd-*` 만), `csv` `draft` `budget` `emacs` `lisp` `xml` `cleared` `reload` `source` `script` `template` `args` `parse` `query` `format` `period` `echo` (O02, O03)
 
-## 카드 색인
-| id | 한 줄 |
-|---|---|
-| D01 | 명령이 없으면 REPL 로 들어간다 |
-| D02 | 저널을 먼저 읽고, 그 뒤에 명령을 찾는다 |
-| D03 | 종료 코드 = 오류 수, 출력 없음 |
-| D04 | `ABACUS` 환경 변수 = 저널, `-f` 는 이를 비운다 |
-| D05 | `eval` 의 평가 순서와 출력 모양 |
-| D06 | 질의어 `\$` 는 `$` 로 읽힌다 |
-| D07 | `P` 지시문 파싱 |
-| D08 | 금액 자릿수는 상품별 최대 정밀도 |
-| D09 | `-V`/`-X` 는 가장 늦은 가격을 쓴다 |
-| D10 | 0 금액 행은 `--empty` 없이 숨는다 |
-| D11 | register 계정 이름은 열 너비에 맞춰 줄인다 |
-| D12 | 기간 묶음·정렬 규칙 |
-| D13 | 오류 문맥 줄 순서 |
-| D14 | 범위 밖 옵션은 `Illegal option` |
-| O01 | `generate` 난수 |
-| O02 | 주소가 찍히는 디버그 출력 |
-| O03 | 아직 깊게 안 본 명령 |
-| O04 | 0.005 경계 반올림 |
-| O05 | `--script`, `--help`, `-v` |
+# 사람의 확인을 기다림 (늘한)
+- 결정: D01 found-noargs 제외 · D02 없는 --script 즉시 종료 · D03 --help man 흉내 · D04 -v 로그 없음 · D05 Python·GPG 제외 · D06 assert/check 이름 없는 식만 · D07 자동·주기 거래 일부 · D08 파서 미이식 목록 · D09 식 엔진 차이 · D10 prices 차이
+- 질문: O02 주소 출력 · O03 안 본 명령 · O04 반올림 경계 · O05 script/help/-v · O06 식 엔진 채점 범위 · O07 prices 채점 범위 (O01 은 대체됨)
