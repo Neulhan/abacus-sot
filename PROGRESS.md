@@ -16,7 +16,7 @@
 | budget | 옮김 (compare/full/budget 20개) | `budget`, `bal --budget/--add-budget/--unbudgeted`, `reg --budget`. 안 한 것: `--forecast`, `-E` 와 두 상품 0 칸, `budget --add-budget` 의 빈 예산 칸(VOID), 합성 거래에 질의가 계정 말고 걸릴 때 |
 | tags | 옮김 (compare/full/tags 16개) | |
 | prices / pricedb / pricemap | 있음 | 확인 필요 |
-| xml | 안 함 | |
+| xml | 안 함 | 계정 id 가 원본 힙 주소(예 000055555561a100)라 글자 단위로 재현할 수 없음 |
 | select | 안 함 | w/query-select 에 큰 작업이 있음 |
 | draft / entry / xact | 안 함 | |
 | convert | 안 함 | |
