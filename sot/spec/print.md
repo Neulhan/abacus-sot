@@ -24,3 +24,10 @@ checks: ["cmd-print", "cmd-print-raw", "cmd-print-zero-hidden", "usd-suffix", "a
 - `--raw` 는 입력 글자 그대로.
 - 상품 표기(접미/접두, `,` 구분)는 상품의 속성이라 `USD 2.5` 도 `2.50 USD` 로 찍힌다.
 - 0 금액 거래는 `--empty` 없이는 안 찍힌다 ([facts/zero-hidden.md](../facts/zero-hidden.md)).
+
+# 추가로 확인한 것
+- `print --generated`(와 equity)는 계산된 `{단가} [날짜]` 표기를 보인다 ([facts/exchange-price-rounding.md](../facts/exchange-price-rounding.md)).
+- `=` 뒤의 잔액 단언(`$1,000.00 = $1,000.00`)은 `print` 가 `= 금액` 으로 그대로 다시 쓴다.
+- `--only 식` 은 게시물 단위 필터이고 하나라도 통과하면 그 거래 전체가 나온다.
+- `print --raw` 는 거래가 있던 줄들을 파일에서 다시 읽어 낸다. 마지막 개행은 지우고 `\n` 하나를 붙인다.
+- 아직 안 한 것: `-M/-D/--subtotal/--collapse/--depth`(합성 거래로 출력), `--anon`, `--pivot`(게시물마다 거래가 갈라진다), `-V`(`Commodities revalued` 거래가 끼어든다), `--sort-xacts`.

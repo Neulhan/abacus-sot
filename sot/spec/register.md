@@ -38,3 +38,9 @@ checks: ["reg-abbrev-columns", "reg-average", "reg-by-payee", "reg-dow", "reg-fo
 - `--sort amount`: 상품이 같으면 수치, 다르면 `compare_by_commodity`(상품 기호순). 오류로 처리하지 않는다.
 - `-V` 는 각 행의 날짜까지의 가장 늦은 가격으로 환산한다 (balance 의 `-V` 는 전체에서 가장 늦은 가격).
 - 0 금액 행 숨김은 [facts/zero-hidden.md](../facts/zero-hidden.md).
+
+# 추가로 확인한 것 (compare/full/register)
+- `--format` 글자: `%d` 는 `--date-format`(기본 `%y-%b-%d`) 형식의 날짜(보조 날짜가 있으면 `날짜=날짜`), `%D` 는 `2024/01/15` 꼴, `%S` 파일 경로, `%b`/`%e` 게시물의 시작/끝 줄 번호. 모르는 글자는 `Error: Unrecognized formatting character: n`.
+- `--sort total` 은 정렬할 때 게시물의 total 이 그 게시물의 amount 와 같다 (누계는 정렬 뒤에 계산).
+- `--by-payee`: 수취인(바이트 순)마다 묶음 하나. 묶음 날짜는 가장 이른 게시물 날짜, 묶음 안은 계정 이름순 소계(가상은 괄호). 누계는 이어서 계속된다. `--dow`: 일요일부터 `Sundays`…`Saturdays` 묶음, 비는 요일은 안 나온다.
+- `-A/--average`(기간 묶음 없을 때): total 칸이 누계 / (게시물 순번). `--empty` 가 같이 켜진다. 같은 거래에서 균형 때문에 갈라진 두 상품 게시물이 이어지면 순번이 올라가지 않는다 (아직 못 옮김).

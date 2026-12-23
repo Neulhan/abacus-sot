@@ -29,3 +29,8 @@ checks: ["bal-empty-zero", "bal-flat", "bal-lots", "bal-value-latest-price", "ba
 - `-E`: 0 금액 행도 보인다.
 - 패턴 인자는 [facts/query-dollar.md](../facts/query-dollar.md).
 - `cleared`, `budget`: 한 번씩만 돌려 봤다 ([questions/O03-unprobed-commands.md](../questions/O03-unprobed-commands.md)).
+
+# 추가로 확인한 것 (compare/full/balance, compare/full/cleared)
+- `-%`/`--percent`: 각 행은 `percent(scrub(total), scrub(상위 계정의 total))` 이다. 상위는 **실제 상위 계정**이고, 최상위 계정의 상위는 보고 전체 합계다. `100.00%` 모양(소수 2자리, 천 단위 없음). 상위 합계가 0 이면 `0`. 두 값 중 하나가 여러 상품이면 `While converting … to an amount:` / `While calling function 'percent (<#EXPR scrub(total)>, …)':` / `Error: Cannot convert a balance with multiple commodities to an amount` 로 끝나고 종료 코드 1. `--flat` 이면 퍼센트로 바뀌지 않고 금액 그대로. 합계줄은 안 나온다.
+- `--pivot 태그`: 모든 게시물이 `태그:값:원래계정` 으로 옮겨져 트리가 새로 만들어진다. 태그가 없거나 값이 비면 이름이 같은 속성(`payee`, `code`, `note`, `a`/`amount`)으로 대신한다. 값이 `:` 로 끝나면(수취인에 `... :tag:` 가 붙은 경우) 옮기지 않고 그대로 둔다. 질의는 옮겨진 이름에 걸린다.
+- `cleared`: 열 세 개 `전체`(너비 16), `정산됨`(너비 18, 없으면 `0`), `마지막 정산 날짜`(계정 자신의 게시물 중 정산된 것의 가장 늦은 날짜, 없으면 빈칸). 합계줄 위 구분선은 `----------------  ------------------    ---------`. 여러 상품이면 첫 칸 줄이 먼저 나오고 다음 칸이 이어서 같은 줄에 붙는다(문자열 이어 붙이기).
