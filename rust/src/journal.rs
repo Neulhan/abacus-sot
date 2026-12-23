@@ -2124,7 +2124,13 @@ impl Journal {
                 }
                 if !a.is_realzero() && a.has_commodity() {
                     if let Ok(unit) = c.div(a) {
-                        let unit = unit.abs();
+                        let mut unit = unit.abs();
+                        // pool.cc exchange: a per-unit price that keeps its precision is rounded to
+                        // quantity precision + cost commodity precision + extend_by_digits
+                        if unit.keep && unit.has_commodity() {
+                            let rp = a.prec as i32 + comm_precision(unit.comm) as i32 + EXTEND as i32;
+                            unit.roundto(rp);
+                        }
                         add_price(a.comm, DateTime { date: p.date.unwrap_or(date), secs: 0 }, unit);
                     }
                 }

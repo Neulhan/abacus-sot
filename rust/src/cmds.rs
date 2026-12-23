@@ -353,7 +353,7 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     out
 }
 
-fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
+pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
     let j = ctx.j;
     let o = ctx.o;
     if o.has("market") && !o.has("exchange") && !o.has("period") {
