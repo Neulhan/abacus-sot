@@ -12,6 +12,9 @@ pub fn cmd_eval(text: &str) -> Out<String> {
         Ok(v) => v,
         Err(e) => return fail_expr(e),
     };
+    if v.is_null() {
+        return Ok(String::new());
+    }
     let mut s = v.print(-1, -1, false);
     s.push('\n');
     Ok(s)

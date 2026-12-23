@@ -1,0 +1,4 @@
+While evaluating value expression:
+  (null; (1 + foo(2)))
+While calling function 'foo 2':
+Error: Unknown identifier 'abc'

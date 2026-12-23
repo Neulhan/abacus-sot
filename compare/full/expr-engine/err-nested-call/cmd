@@ -1,0 +1,1 @@
+"$ABACUS" eval "foo(x)=x+abc; 1 + foo(2)"
