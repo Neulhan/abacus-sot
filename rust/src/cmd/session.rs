@@ -608,6 +608,9 @@ impl Shell {
         if o.has("decimal_comma") {
             crate::amount::with_pool(|p| p.decimal_comma_default = true);
         }
+        if o.has("time_colon") {
+            crate::amount::with_pool(|p| p.time_colon_default = true);
+        }
         if let Some(p) = price_db {
             if let Ok(b) = std::fs::read(&p) {
                 let t = String::from_utf8_lossy(&b).to_string();

@@ -61,6 +61,7 @@ pub struct Pool {
     pub annotated: Vec<CommId>,
     pub default_comm: Option<CommId>,
     pub decimal_comma_default: bool,
+    pub time_colon_default: bool,
 }
 
 thread_local! {
@@ -70,7 +71,7 @@ thread_local! {
 impl Pool {
     fn new() -> Pool {
         let null = Commodity { symbol: String::new(), precision: 0, flags: F_BUILTIN, base: 0, ann: None, prices: vec![], nomarket: false };
-        Pool { comms: vec![null], by_name: BTreeMap::new(), annotated: vec![], default_comm: None, decimal_comma_default: false }
+        Pool { comms: vec![null], by_name: BTreeMap::new(), annotated: vec![], default_comm: None, decimal_comma_default: false, time_colon_default: false }
     }
 }
 
@@ -693,11 +694,27 @@ fn stream_out(num: &BigInt, den: &BigInt, precision: usize, zeros_prec: i32, com
             }
         }
     }
-    let _ = symbol;
+    let time_colon = (symbol == "h" || symbol == "m") && with_pool(|p| p.time_colon_default);
     let mut out = String::new();
-    for c in buf.chars() {
+    let bytes = buf.as_bytes();
+    for (k, c) in buf.chars().enumerate() {
         if c == '.' {
-            if decimal_comma {
+            if time_colon {
+                out.push(':');
+                let (mut fv, mut dv, mut nd) = (0i64, 1i64, 0usize);
+                for &b in &bytes[k + 1..] {
+                    if !b.is_ascii_digit() {
+                        break;
+                    }
+                    fv = fv.wrapping_mul(10).wrapping_add((b - b'0') as i64);
+                    dv = dv.wrapping_mul(10);
+                    nd += 1;
+                }
+                let minutes = if dv == 0 { 0 } else { fv.wrapping_mul(60).wrapping_add(dv / 2) / dv };
+                let mw = if minutes >= 10 { 2 } else { 1 };
+                out.push_str(&format!("{:0>w$}", minutes, w = nd.max(mw)));
+                break;
+            } else if decimal_comma {
                 out.push(',');
             } else {
                 out.push('.');
@@ -709,7 +726,9 @@ fn stream_out(num: &BigInt, den: &BigInt, precision: usize, zeros_prec: i32, com
             if integer_digits > 3 {
                 integer_digits -= 1;
                 if integer_digits % 3 == 0 {
-                    if flags & F_APOSTROPHE != 0 {
+                    if time_colon {
+                        out.push(':');
+                    } else if flags & F_APOSTROPHE != 0 {
                         out.push('\'');
                     } else if decimal_comma {
                         out.push('.');

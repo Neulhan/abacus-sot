@@ -17,3 +17,5 @@ checks: ["compare/full/timelog"]
 - `print`, `csv`, `equity`, `select`, `eval`, `xact` 는 큰 단위로 바꾸지 않는다.
 - `pricemap` 은 h, m, s 를 꼭짓점으로 치지 않는다 (번호도 건너뜀).
 - 알려진 차이: 타임로그 장부에 `bal -E` 를 쓰면 원본은 부모 계정 아래 자식 금액을 `1.51h` / `0s` 두 줄로 나눠 찍는다. 이쪽은 한 줄이다 (원인 모름).
+
+- `--time-colon`: h/m 수량의 소수부가 `:분` 으로 보임 (`1.50h` → `1:30h`, 천 단위 구분자는 `:`). 분 = (소수 x 60 + 분모/2) / 분모, 소수 자릿수만큼 0 채움. compare/full/balance/time-colon-*.
