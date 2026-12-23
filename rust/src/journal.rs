@@ -110,6 +110,8 @@ pub struct AutoXact {
     /// indented `assert`/`check`/`expr`/`eval` lines: (expression text, 'a' | 'c' | 'e')
     pub check_exprs: Vec<(String, char)>,
     pub note_on_next_line: bool,
+    /// note lines (deferred tags): (template post the line followed, or None for the header, text)
+    pub deferred: Vec<(Option<usize>, String)>,
 }
 
 /// `~ PERIOD` periodic transaction (used by --budget and --forecast).
@@ -653,11 +655,7 @@ impl Journal {
         let line0 = line_idx + 1;
         self.fin(rd, xi, line_idx)?;
         if !self.auto_xacts.is_empty() {
-            match crate::xact::apply_automated(self, xi) {
-                Ok(_) => {}
-                Err(m) if m.starts_with("아직 안 됨") => {}
-                Err(m) => return Err(Pe::msg(&m)),
-            }
+            self.extend_xact_auto(xi)?;
         }
         // check_all_metadata: unknown tags under --strict / --pedantic
         if self.strict || self.pedantic {
@@ -685,6 +683,155 @@ impl Journal {
         for pid in pids {
             let ai = self.posts[pid].account;
             self.accounts[ai].posts.push(pid);
+        }
+        Ok(())
+    }
+
+    /// `journal_t::extend_xact`: posting-generating automated xacts first, then assertion-only ones.
+    fn extend_xact_auto(&mut self, xi: usize) -> Result<(), Pe> {
+        let autos = self.auto_xacts.clone();
+        for generating in [true, false] {
+            for ae in &autos {
+                if ae.posts.is_empty() == generating {
+                    continue;
+                }
+                self.extend_one_auto(ae, xi)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// `auto_xact_t::extend_xact`
+    fn extend_one_auto(&mut self, ae: &AutoXact, xi: usize) -> Result<(), Pe> {
+        if ae.disabled {
+            return Ok(());
+        }
+        let q = match crate::query::build_query(&[ae.predicate.clone()]) {
+            Ok(Some(q)) => q,
+            _ => return Ok(()),
+        };
+        let expr_err = |e: crate::expr::ExprError| Pe { ctx: e.context, msg: e.msg };
+        let assertion_only = ae.posts.is_empty();
+        let initial: Vec<usize> = self.xacts[xi].posts.clone();
+        let xstate = self.xacts[xi].state;
+        let mut new_posts: Vec<Post> = vec![];
+        // header-level note lines are appended to every matched posting
+        let mut note_updates: Vec<(usize, String)> = vec![];
+        for &ip in &initial {
+            let ipost = self.posts[ip].clone();
+            if ipost.generated && !ipost.ext.calculated && !assertion_only {
+                continue;
+            }
+            let matched = crate::query::q_eval(&q, self, &self.posts[ip]).map_err(expr_err)?;
+            if !matched {
+                continue;
+            }
+            for (k, text) in &ae.deferred {
+                if k.is_none() {
+                    note_updates.push((ip, text.clone()));
+                }
+            }
+            let date = ipost.date.unwrap_or(self.xacts[xi].date);
+            for (text, kind) in &ae.check_exprs {
+                let node = crate::expr::parse(text).map_err(expr_err)?;
+                let sc = crate::report::PostScope { j: self, p: &self.posts[ip], date, depth: None };
+                let v = crate::expr::evaluate(&node, &sc).map_err(expr_err)?;
+                if *kind == 'e' {
+                    continue;
+                }
+                if !v.to_bool().unwrap_or(false) {
+                    if *kind == 'a' {
+                        return Err(Pe::msg(&format!("Transaction assertion failed: {}", text)));
+                    }
+                    let (xp, xl) = match &self.xacts[xi].ext.pos {
+                        Some(p) => (p.path.clone(), p.line),
+                        None => (String::new(), 0),
+                    };
+                    let tail = match &ae.pos {
+                        Some(p) => format!("\n  (check expression at \"{}\", line {})", p.path, p.line),
+                        None => String::new(),
+                    };
+                    self.warn_at(&xp, xl, &format!("Transaction check failed: {}{}", text, tail));
+                }
+            }
+            for (ti, tpost) in ae.posts.iter().enumerate() {
+                let post_amount: Amount = match &tpost.amount {
+                    Some(a) => a.clone(),
+                    None => {
+                        let text = match &tpost.ext.amount_expr {
+                            Some(t) => t.clone(),
+                            None => return Err(Pe::msg("Automated transaction's posting has no amount")),
+                        };
+                        let node = crate::expr::parse(&text).map_err(expr_err)?;
+                        let sc = crate::report::PostScope { j: self, p: &self.posts[ip], date, depth: None };
+                        match crate::expr::evaluate(&node, &sc).map_err(expr_err)? {
+                            Value::Int(n) => Amount::from_i64(n),
+                            Value::Amount(a) => a,
+                            _ => return Err(Pe::msg("Amount expressions must result in a simple amount")),
+                        }
+                    }
+                };
+                let amt = if post_amount.comm == 0 {
+                    ipost.amount.clone().unwrap_or_else(Amount::zero).mul(&post_amount)
+                } else {
+                    post_amount
+                };
+                let mut np = tpost.clone();
+                np.xact = xi;
+                np.amount = Some(amt.clone());
+                if np.date.is_none() && ipost.date.is_some() {
+                    np.date = ipost.date;
+                }
+                if np.aux.is_none() && ipost.aux.is_some() {
+                    np.aux = ipost.aux;
+                }
+                if np.cost.is_none() && ipost.cost.is_some() {
+                    if let Some(price) = amt.annotation().and_then(|an| an.price) {
+                        let mut c = price.unrounded();
+                        let per_unit = amt.annotation().map_or(true, |an| an.flags & A_PRICE_NOT_PER_UNIT == 0);
+                        if per_unit {
+                            let cc = c.comm;
+                            c = c.mul(&amt);
+                            c.set_comm(cc);
+                        } else if amt.sign() < 0 {
+                            c = c.neg();
+                        }
+                        np.cost = Some(c);
+                        np.cost_calculated = true;
+                    }
+                }
+                match xstate {
+                    State::Cleared => np.state = Some(State::Cleared),
+                    State::Pending => np.state = Some(State::Pending),
+                    State::Uncleared => {}
+                }
+                np.generated = true;
+                np.ext.from_auto = true;
+                np.ext.amount_expr = None;
+                for (k, text) in &ae.deferred {
+                    if *k == Some(ti) {
+                        let _ = Journal::item_parse_tags(text, true, &mut np.tags);
+                    }
+                }
+                new_posts.push(np);
+            }
+        }
+        for (ip, text) in note_updates {
+            let p = &mut self.posts[ip];
+            if p.note.is_empty() {
+                p.note = text.clone();
+            } else {
+                p.note.push('\n');
+                p.note.push_str(&text);
+            }
+            let mut tags = std::mem::take(&mut p.tags);
+            let _ = Journal::item_parse_tags(&text, true, &mut tags);
+            self.posts[ip].tags = tags;
+        }
+        for np in new_posts {
+            let id = self.posts.len();
+            self.posts.push(np);
+            self.xacts[xi].posts.push(id);
         }
         Ok(())
     }
@@ -1868,6 +2015,7 @@ impl Journal {
                     ae.note.push('\n');
                 }
                 ae.note.push_str(body.trim_start());
+                ae.deferred.push((last_post, body.trim_start().to_string()));
                 match Journal::item_parse_tags(body, true, &mut ae.tags) {
                     Ok(_) => {}
                     Err(m) => return Err(tmp_err(self, rd, m)),
@@ -1903,11 +2051,6 @@ impl Journal {
         }
         if let Some(ps) = ae.pos.as_mut() {
             ps.end_line = rd.next;
-        }
-        // Until xact::apply_automated really adds the generated postings (which is what makes
-        // these accounts show up in the original), treat the template accounts as declared.
-        for p in &ae.posts {
-            self.accounts[p.account].declared = true;
         }
         self.auto_xacts.push(ae);
         Ok(())

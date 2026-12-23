@@ -1,0 +1,11 @@
+"$ABACUS" -f c.dat bal
+echo ---
+"$ABACUS" -f c.dat bal --flat
+echo ---
+"$ABACUS" -f c.dat bal --real
+echo ---
+"$ABACUS" -f c.dat bal Budget Misc
+echo ---
+"$ABACUS" -f c.dat bal -M
+echo ---
+"$ABACUS" -f c.dat bal --depth 1
