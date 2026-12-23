@@ -1,0 +1,65 @@
+== query/and-not: rc=0
+24-Jan-10 Electric Company      Expenses:Utilities           $80.00       $80.00
+24-Feb-01 Landlord              Expenses:Rent               $900.00      $980.00
+== query/or: rc=0
+             $980.00  Expenses
+             $900.00    Rent
+              $80.00    Utilities
+--------------------
+             $980.00
+== query/amp-pipe: rc=0
+24-Jan-05 Grocery Store         Expenses:Food                $45.20       $45.20
+24-Jan-20 Grocery Store         Expenses:Food                $52.75       $97.95
+24-Feb-01 Landlord              Expenses:Rent               $900.00      $997.95
+24-Feb-10 Cafe Nero             Expenses:Food:Dining          $6.50    $1,004.45
+== query/parens: rc=0
+== query/payee-at: rc=0
+24-Jan-05 Grocery Store         Expenses:Food                $45.20       $45.20
+                                Assets:Bank:Checking        $-45.20            0
+24-Jan-20 Grocery Store         Expenses:Food                $52.75       $52.75
+                                Assets:Bank:Checking        $-52.75            0
+== query/payee-word: rc=0
+24-Feb-01 Landlord              Expenses:Rent               $900.00      $900.00
+                                Assets:Bank:Checking       $-900.00            0
+== query/code-hash: rc=0
+24-Jan-10 Electric Company      Expenses:Utilities           $80.00       $80.00
+                                Assets:Bank:Checking        $-80.00            0
+== query/code-word: rc=0
+2024/01/01 * (A1) Opening Balance
+    Assets:Bank:Checking                   $1,000.00
+    Equity:Opening
+== query/note-eq: rc=0
+24-Jan-05 Grocery Store         Expenses:Food                $45.20       $45.20
+                                Assets:Bank:Checking        $-45.20            0
+== query/tag-pct: rc=0
+24-Jan-05 Grocery Store         Expenses:Food                $45.20       $45.20
+24-Jan-10 Electric Company      Expenses:Utilities           $80.00      $125.20
+24-Jan-20 Grocery Store         Expenses:Food                $52.75      $177.95
+== query/tag-value: rc=0
+24-Jan-05 Grocery Store         Expenses:Food                $45.20       $45.20
+== query/tag-eqeq: rc=1
+Error: note operator not followed by argument
+== query/expr-amount: rc=0
+24-Jan-01 Opening Balance       Assets:Bank:Checking      $1,000.00    $1,000.00
+24-Jan-10 Electric Company      Expenses:Utilities           $80.00    $1,080.00
+24-Jan-20 Grocery Store         Expenses:Food                $52.75    $1,132.75
+24-Feb-01 Landlord              Expenses:Rent               $900.00    $2,032.75
+== query/expr-account: rc=0
+             $104.45  Expenses:Food
+               $6.50    Dining
+--------------------
+             $104.45
+== query/regex-slash: rc=0
+24-Jan-05 Grocery Store         Expenses:Food                $45.20       $45.20
+24-Jan-20 Grocery Store         Expenses:Food                $52.75       $97.95
+== query/quoted: rc=0
+== query/accounts-query: rc=0
+Assets:Cash
+Expenses:Food
+Expenses:Food:Dining
+== query/unbalanced-paren: rc=1
+Error: Missing ')'
+== query/bad-regex: rc=1
+Error: Missing ')'
+== query/not-dangling: rc=1
+Error: not operator not followed by argument

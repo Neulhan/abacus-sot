@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+M="bash /work/.scratch/mk.sh"
+S=/work/.scratch
+$M xact basic $S/a.dat '"$ABACUS" -f a.dat xact 2024/04/01 Test Assets:Bank:Checking 5 Expenses:Misc'
+$M xact draft-match $S/a.dat '"$ABACUS" -f a.dat draft 2024/04/01 Grocer'
+$M xact entry-fuzzy $S/b.dat '"$ABACUS" -f b.dat entry 2024/03/01 groc'
+$M xact no-match $S/a.dat '"$ABACUS" -f a.dat xact 2024/04/01 Zzz'
+$M xact from-to $S/a.dat '"$ABACUS" -f a.dat xact 2024/04/01 Test from Assets:Bank:Checking 5 to Expenses:Misc'
+$M xact unbalanced $S/a.dat '"$ABACUS" -f a.dat xact 2024/04/01 Test from Assets:Bank:Checking 5 to Expenses:Misc 3'
+$M xact code-note $S/a.dat '"$ABACUS" -f a.dat xact 2024/04/01 code 12 note hello at Foo Expenses:Rent 5'
+$M xact on-date $S/a.dat '"$ABACUS" -f a.dat xact on 2024-05-06 at Foo Expenses:Rent 5'
+$M xact relative-date $S/a.dat '"$ABACUS" -f a.dat --now=2024/06/15 xact yesterday Foo Expenses:Rent 5'
+$M xact weekday $S/a.dat '"$ABACUS" -f a.dat --now=2024/06/15 xact fri Foo Expenses:Rent 5'
+$M xact copy-posts $S/b.dat '"$ABACUS" -f b.dat xact 2024/03/01 Grocery'
+$M xact default-comm $S/b.dat '"$ABACUS" -f b.dat xact 2024/03/01 NewShop Expenses:Food 12.5 Assets:Bank:Checking'
+$M xact sep-commodity $S/a.dat '"$ABACUS" -f a.dat xact 2024/03/01 Foo Expenses:Food 10 EUR Assets:Bank:Checking'
+$M xact mask-account $S/b.dat '"$ABACUS" -f b.dat xact 2024/03/01 Electric Utilities 99'
+$M xact no-args $S/a.dat '"$ABACUS" -f a.dat xact'
+$M xact date-format $S/b.dat '"$ABACUS" -f b.dat --date-format %m-%d xact 2024/03/01 Landlord'
+$M xact bad-date $S/a.dat '"$ABACUS" -f a.dat xact on notadate Foo Expenses:Rent 5'
+$M xact missing-arg $S/a.dat '"$ABACUS" -f a.dat xact 2024/04/01 Foo at'
+$M xact stdin $S/b.dat '"$ABACUS" -f - xact 2024/03/01 Grocery Store < b.dat'
+$M xact amount-sign $S/b.dat '"$ABACUS" -f b.dat xact 2024/03/01 Refund from Expenses:Food 20 Assets:Bank:Checking'
