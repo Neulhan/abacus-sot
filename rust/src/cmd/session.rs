@@ -663,6 +663,7 @@ impl Shell {
     fn dispatch(&mut self, args: &[String], o: &Opts, at_repl: bool, out: &mut String) -> Result<(), Stop> {
         let verb = args[0].clone();
         let rest: Vec<String> = args[1..].to_vec();
+        crate::opts::set_expr_options(o);
         if is_precommand(&verb) {
             if o.has("options") {
                 out.push_str(&report_options_text(o, ""));

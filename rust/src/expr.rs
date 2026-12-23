@@ -1655,7 +1655,15 @@ fn calc_inner(op: &P, env: &Env, locus: &Locus, depth: usize) -> CR<RV> {
                         }
                         Err(from_res(m))
                     }
-                    None => Err(CE { msg: format!("Unknown identifier '{}'", name), ctx: vec![] }),
+                    None => {
+                        if name == "date" {
+                            return Ok(RV::V(Value::Date(crate::times::today())));
+                        }
+                        if let Some(v) = crate::opts::option_expr_value(&name) {
+                            return Ok(RV::V(v));
+                        }
+                        Err(CE { msg: format!("Unknown identifier '{}'", name), ctx: vec![] })
+                    }
                 }
             }
         },

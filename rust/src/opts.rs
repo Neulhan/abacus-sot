@@ -404,6 +404,35 @@ pub fn process_environment(o: &mut Opts, envs: &[(String, String)]) -> Result<()
     Ok(())
 }
 
+thread_local! {
+    static EXPR_OPTS: std::cell::RefCell<Opts> = std::cell::RefCell::new(Opts::default());
+}
+
+/// The options in force while a command runs: value expressions may name them (`head`, `flat`).
+pub fn set_expr_options(o: &Opts) {
+    EXPR_OPTS.with(|e| *e.borrow_mut() = o.clone());
+}
+
+/// An option named in a value expression: valued options give their text (empty when unset),
+/// flags give whether they were handled.
+pub fn option_expr_value(name: &str) -> Option<crate::value::Value> {
+    use crate::value::Value;
+    let tabs: [&[(&str, bool)]; 3] = [GLOBAL, SESSION, REPORT];
+    for t in tabs {
+        if let Some((_, wants)) = t.iter().find(|(n, _)| *n == name) {
+            return Some(EXPR_OPTS.with(|e| {
+                let e = e.borrow();
+                if *wants {
+                    Value::Str(e.get(name).cloned().unwrap_or_default())
+                } else {
+                    Value::Bool(e.has(name))
+                }
+            }));
+        }
+    }
+    None
+}
+
 /// Parse the command line (or a REPL line). Options are applied to `opts`; the rest is returned.
 pub fn process_args(argv: &[String], opts: &mut Opts, global: bool) -> Result<Vec<String>, Stop> {
     let mut rest = vec![];

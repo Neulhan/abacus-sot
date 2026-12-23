@@ -20,6 +20,8 @@ pub struct AcctInfo {
     cl_own: Balance,
     cl_total: Balance,
     latest: Option<Date>,
+    /// latest date of any post accumulated into this account (the `date` of an account)
+    latest_all: Option<Date>,
 }
 
 pub fn sorted_children(j: &Journal, a: Option<usize>) -> Vec<usize> {
@@ -627,6 +629,7 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
             cl_own: Balance::new(),
             cl_total: Balance::new(),
             latest: None,
+            latest_all: None,
         })
         .collect();
     let mut grand = Balance::new();
@@ -649,6 +652,9 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
             }
             if infos[rp.account].own.add_amount(a).is_err() {
                 continue;
+            }
+            if infos[rp.account].latest_all.map_or(true, |d| rp.date > d) {
+                infos[rp.account].latest_all = Some(rp.date);
             }
             let _ = grand.add_amount(a);
             if cleared_mode && rp.post < j.posts.len() {
@@ -849,7 +855,17 @@ pub fn sort_accounts(ctx: &Ctx, order: &mut Vec<usize>, infos: &[AcctInfo], se: 
         let total = infos[a].total.clone();
         let redirect = !infos[a].visited && !j.accounts[a].children.is_empty();
         let own = if redirect { infos[a].total.clone() } else { infos[a].own.clone() };
-        let sc = AcctScope { j, a, total, own };
+        let mut latest: Option<Date> = None;
+        let mut stack = vec![a];
+        while let Some(x) = stack.pop() {
+            if let Some(d) = infos[x].latest_all {
+                if latest.map_or(true, |l| d > l) {
+                    latest = Some(d);
+                }
+            }
+            stack.extend(j.accounts[x].children.iter().copied());
+        }
+        let sc = AcctScope { j, a, total, own, latest };
         let mut ks = vec![];
         for (n, inv) in &ns {
             match expr::evaluate(n, &sc) {
@@ -886,10 +902,12 @@ pub struct AcctScope<'a> {
     a: usize,
     total: Balance,
     own: Balance,
+    latest: Option<Date>,
 }
 impl<'a> expr::Scope for AcctScope<'a> {
     fn lookup(&self, name: &str) -> Option<Value> {
         match name {
+            "date" | "d" => Some(self.latest.map_or(Value::Void, Value::Date)),
             "account" | "name" => Some(Value::Str(self.j.accounts[self.a].full.clone())),
             "amount" => Some(Value::Balance(self.own.clone()).simplify_zero()),
             "total" | "display_total" => Some(Value::Balance(self.total.clone()).simplify_zero()),

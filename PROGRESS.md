@@ -29,3 +29,9 @@
 | format / period / query / template | 안 함 | 사전 명령 (sot/cases 의 cmd-format-precmd, cmd-period) |
 | accounts, commodities, payees | 있음 | accounts 는 질의어 파서를 씀 |
 | args, echo, eval, generate, parse, script, source, reload | 있음 | generate-seed 는 난수 재현 문제 |
+
+## 최근 갱신
+- period, emacs/lisp, bal --related, 옵션 이름 식별자(`date` 포함), 계정 범위 `date`(가족 최신 거래일) 정렬 지원.
+- 남은 차이(퍼즈): `bal -n/--collapse`, `--average`, `-G/--gain`, `--display amount>5`, `--anon`, `--by-payee`, `--total-data`, `--percent`.
+- 미이식: `select`, `convert`, `format`/`template`/`parse`(힙 주소 출력, 재현 불가), `xml`(동일), `generate --seed`, 타임로그 s/m/h 단위 표시.
+- 알려진 실패: sot/cases reg-sort-amount, reg-gain, cmd-generate-seed, cmd-select, cmd-format-precmd; compare/cases register-multi_28.
