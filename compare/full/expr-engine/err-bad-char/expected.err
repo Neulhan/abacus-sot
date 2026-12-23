@@ -1,0 +1,4 @@
+While parsing value expression:
+  1 + 2 @ 3
+        
+Error: Invalid char '@'
