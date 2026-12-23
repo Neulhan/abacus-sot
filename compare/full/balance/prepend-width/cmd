@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat bal --prepend-width 4 --prepend-format X

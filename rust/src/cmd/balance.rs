@@ -697,6 +697,8 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
     }
     let disp = match o.get("depth") {
         Some(d) => Some(parse_expr_full(&format!("depth<={}", d))?),
+        // -n/--collapse: display predicate "post|depth<=1"; an account has no `post`
+        None if o.has("collapse") && o.get("display").is_none() => Some(parse_expr_full("depth<=1")?),
         None => None,
     };
     let disp = match (disp, o.get("display")) {
@@ -735,7 +737,22 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
     let fmt = o.get("format").cloned();
     let mut out = String::new();
     let mut displayed = 0;
-    let width = 20;
+    let wd = widths(ctx);
+    let width = wd.amount.max(20);
+    let latter = width + wd.prepend;
+    let prepend_fmt = o.get("prepend_format").cloned();
+    // out.width(prepend_width); out << prepend_format(scope)
+    let prepend_text = |acct: &str, part: &str, spacer: &str, depth: i64, total: &Balance, own: &Balance| -> Out<String> {
+        match &prepend_fmt {
+            Some(f) => {
+                let s = account_format2(f, acct, part, spacer, depth, total, own)?;
+                let w = wd.prepend.max(0) as usize;
+                let n = crate::width::display_width(&s);
+                Ok(format!("{}{}", " ".repeat(w.saturating_sub(n)), s))
+            }
+            None => Ok(String::new()),
+        }
+    };
     for &a in &order {
         if !infos[a].to_display {
             continue;
@@ -789,6 +806,11 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
             };
             total = percent_of(&total, &parent)?;
         }
+        {
+            let part0 = partial_name(j, &infos, a, flat);
+            let spacer0 = if flat { String::new() } else { "  ".repeat(display_ancestors(j, &infos, a)) };
+            out.push_str(&prepend_text(&j.accounts[a].full, &part0, &spacer0, depth_of(j, a), &total, &disp_bal(&infos[a].own))?);
+        }
         match &fmt {
             Some(f) => {
                 let spacer = if flat { String::new() } else { "  ".repeat(display_ancestors(j, &infos, a)) };
@@ -798,7 +820,7 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
             None => {
                 match (&infos[a].zero, total.is_zero() && !percent) {
                     (Some(z), true) =>out.push_str(&just(&z.to_string(), width, true)),
-                    _ => total.print_fit(&mut out, width, width, true, true),
+                    _ => total.print_fit(&mut out, width, latter, true, true),
                 }
                 out.push_str("  ");
                 if !flat {
@@ -837,9 +859,12 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
                 }
             }
             None => {
+                out.push_str(&" ".repeat(wd.prepend.max(0) as usize));
                 out.push_str(&"-".repeat(width as usize));
                 out.push('\n');
-                disp_bal(&grand).print_fit(&mut out, width, width, true, true);
+                let g = disp_bal(&grand);
+                out.push_str(&prepend_text("", "", "", 0, &g, &g)?);
+                g.print_fit(&mut out, width, latter, true, true);
                 out.push('\n');
             }
         }

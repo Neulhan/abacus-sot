@@ -85,7 +85,7 @@ pub fn widths(ctx: &Ctx) -> Widths {
         }
     };
     let fmt = date_format(ctx);
-    let mut date_w = display_width(&strftime(&fmt, Date::new(2024, 1, 5), 0)) as i64;
+    let mut date_w = display_width(&strftime(&fmt, today(), 0)) as i64;
     if let Some(d) = opt_i32(ctx, "date_width") {
         date_w = d as i64;
     }
@@ -556,10 +556,32 @@ fn value_amount(ctx: &Ctx, p: &Post) -> Amount {
 }
 
 pub fn finish_register(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
-    let j = ctx.j;
     let o = ctx.o;
     let mut rps = rps;
+    if let Some(se) = o.get("sort_xacts").filter(|s| !s.is_empty()) {
+        // --sort-xacts EXPR: sort the postings within each transaction
+        let mut out: Vec<RP> = vec![];
+        let mut group: Vec<RP> = vec![];
+        for r in rps.drain(..) {
+            if group.last().map_or(false, |g| g.xact != r.xact) {
+                out.extend(sort_rps(ctx, std::mem::take(&mut group), se)?);
+            }
+            group.push(r);
+        }
+        out.extend(sort_rps(ctx, group, se)?);
+        rps = out;
+    }
     if let Some(se) = o.get("sort") {
+        rps = sort_rps(ctx, rps, se)?;
+    }
+    finish_register_tail(ctx, rps)
+}
+
+fn sort_rps(ctx: &Ctx, rps: Vec<RP>, se: &str) -> Out<Vec<RP>> {
+    let j = ctx.j;
+    let o = ctx.o;
+    {
+        let mut rps = rps;
         let ns = parse_sort(se)?;
         let mut keyed: Vec<(Vec<(Value, bool)>, RP)> = vec![];
         for r in rps.drain(..) {
@@ -590,8 +612,13 @@ pub fn finish_register(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
         stable_sort_emul(&mut keyed, &|a: &(Vec<(Value, bool)>, RP), b: &(Vec<(Value, bool)>, RP)| {
             crate::report::sort_keys_lt(&a.0, &b.0)
         });
-        rps = keyed.into_iter().map(|x| x.1).collect();
+        Ok(keyed.into_iter().map(|x| x.1).collect())
     }
+}
+
+fn finish_register_tail(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
+    let o = ctx.o;
+    let mut rps = rps;
     if (o.has("tail") || o.has("head")) && !o.has("empty") {
         rps.retain(|r| !amt_of(&r.amount).is_zero());
     }

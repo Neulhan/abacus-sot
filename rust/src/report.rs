@@ -99,7 +99,7 @@ impl<'a> expr::Scope for PostScope<'a> {
             "cleared" => Some(Value::Bool(p.state.unwrap_or(self.j.xacts[p.xact].state) == State::Cleared)),
             "pending" => Some(Value::Bool(p.state.unwrap_or(self.j.xacts[p.xact].state) == State::Pending)),
             "real" => Some(Value::Bool(p.virt == 0)),
-            "actual" => Some(Value::Bool(true)),
+            "actual" => Some(Value::Bool(!p.generated)),
             "today" => Some(Value::Date(today())),
             "now" => Some(Value::DateTime(current_time())),
             "code" => Some(Value::Str(self.j.xacts[p.xact].code.clone())),
@@ -409,6 +409,28 @@ pub fn value_of_post_with(ctx: &Ctx, p: &Post, keep: Option<(bool, bool, bool)>)
     let o = ctx.o;
     let base: Amount = p.amount.clone().unwrap_or_else(Amount::zero);
     let mut a = base.clone();
+    if o.has("price") && !o.has("basis") {
+        // -I: amount_ is "price" (post.cc get_price)
+        a = match (&p.amount, base.annotation()) {
+            (None, _) => Amount::zero(),
+            (Some(_), Some(ann)) if ann.price.is_some() => {
+                if p.ext.given_cost.is_some() && ann.flags & A_PRICE_CALCULATED == 0 {
+                    p.ext.given_cost.clone().unwrap()
+                } else if p.cost.is_some() && ann.flags & A_PRICE_CALCULATED != 0 {
+                    p.cost.clone().unwrap()
+                } else {
+                    let pr = ann.price.unwrap();
+                    let mut v = pr.mul(&base);
+                    v.set_comm(pr.comm);
+                    v
+                }
+            }
+            _ => match &p.cost {
+                Some(c) => c.clone(),
+                None => base.clone(),
+            },
+        };
+    }
     if o.has("basis") {
         if let Some(c) = &p.cost {
             a = c.clone();
@@ -525,6 +547,9 @@ pub fn collect(ctx: &Ctx, query: &[String], need_dates: bool) -> Out<Vec<RP>> {
             }
         }
         if o.has("real") && p.virt != 0 {
+            continue;
+        }
+        if o.has("actual") && p.generated {
             continue;
         }
         if o.has("cleared") && st != State::Cleared {

@@ -106,7 +106,7 @@ const REPORT: &[(&str, bool)] = &[
     ("lots_fifo", false), ("lots_lifo", false), ("tail", true), ("meta", true), ("meta_width", true), ("no_color", false),
     ("no_group_by", false), ("no_pager", false), ("no_revalued", false), ("no_rounding", false), ("no_titles", false),
     ("no_total", false), ("now", true), ("only", true), ("output", true), ("pager", true), ("payee", true),
-    ("payee_rewrite", true), ("pending", false), ("period", true), ("sort_xacts", false), ("pivot", true),
+    ("payee_rewrite", true), ("pending", false), ("period", true), ("sort_xacts", true), ("pivot", true),
     ("pivot_only", true), ("plopen", false), ("plot_amount_format", true), ("plot_total_format", true),
     ("prices_format", true), ("pricedb_format", true), ("payee_width", true), ("period_shift", true),
     ("prepend_format", true), ("prepend_width", true), ("quarterly", false), ("raw", false), ("register_format", true),
