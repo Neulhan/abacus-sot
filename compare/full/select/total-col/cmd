@@ -1,1 +1,7 @@
 "$ABACUS" -f a.dat select 'date, account, total from posts'
+echo ---
+"$ABACUS" -f z.dat select 'date, account, amount, total from posts'
+echo ---
+"$ABACUS" -f m1.dat select 'date, payee, account, amount from posts'
+echo ---
+"$ABACUS" -f z.dat select 'date, account, amount from posts' --empty

@@ -10,3 +10,53 @@
 24-Feb-14 Assets:Cash                                                         0
 24-Mar-01 Assets:Bank:Checking                                         $2500.00
 24-Mar-01 Income:Salary                                                       0
+---
+24-Jan-01 Assets:Bank:Checking                          $1,000.000   $1,000.000
+24-Jan-01 Assets:Bank:Savings                           EUR 500.00   $1,000.000
+                                                                     EUR 500.00
+24-Jan-01 Equity:Open                                  $-1,000.000   EUR 500.00
+24-Jan-01 Equity:Open                                  EUR -500.00            0
+24-Jan-15 Expenses:Food:Groceries                          $42.500      $42.500
+24-Jan-15 Expenses:Food:Dining                              $7.505      $50.005
+24-Jan-15 Assets:Bank:Checking                            $-50.005            0
+24-Feb-10 Expenses:Rent                                   $800.000     $800.000
+24-Feb-10 Assets:Bank:Checking                           $-800.000            0
+24-Feb-10 (Budget:Rent)                                  $-800.000    $-800.000
+24-Mar-05 Assets:Bank:Savings                          EUR -100.00    $-800.000
+                                                                    EUR -100.00
+24-Mar-05 Assets:Bank:Checking                            $115.000    $-685.000
+                                                                    EUR -100.00
+---
+24-Jan-03 Buy stock                Assets:Brokerage                     10 AAPL
+24-Jan-03 Buy stock                Assets:Bank:Checking               $-1800.00
+24-Jan-10 Travel to Paris          Expenses:Travel                   EUR 250.00
+24-Jan-10 Travel to Paris          Assets:Bank:Checking                $-275.00
+24-Jan-20 Pound purchase           Assets:Cash                       GBP 333.33
+24-Jan-20 Pound purchase           Assets:Bank:Checking                $-423.33
+24-Feb-12 Exchange                 Assets:Cash                       EUR 100.00
+24-Feb-12 Exchange                 Assets:Bank:Checking                $-108.00
+24-Feb-20 Sell stock               Assets:Bank:Checking                 $860.00
+24-Feb-20 Sell stock               Assets:Brokerage                     -5 AAPL
+24-Mar-05 Dinner in Rome           Expenses:Food:Dining               EUR 48.50
+24-Mar-05 Dinner in Rome           Assets:Cash                       EUR -48.50
+24-Mar-15 Salary                   Assets:Bank:Checking                $2500.00
+24-Mar-15 Salary                   Income:Salary                      $-2500.00
+24-Mar-25 London                   Expenses:Travel                   GBP 120.77
+24-Mar-25 London                   Assets:Cash                      GBP -120.77
+24-Apr-10 Rent                     Expenses:Rent                       $1200.00
+24-Apr-10 Rent                     Assets:Bank:Checking               $-1200.00
+---
+24-Jan-01 Assets:Bank:Checking                                       $1,000.000
+24-Jan-01 Assets:Bank:Savings                                        EUR 500.00
+24-Jan-01 Equity:Open                                               $-1,000.000
+24-Jan-01 Equity:Open                                               EUR -500.00
+24-Jan-15 Expenses:Food:Groceries                                       $42.500
+24-Jan-15 Expenses:Food:Dining                                           $7.505
+24-Jan-15 Assets:Bank:Checking                                         $-50.005
+24-Feb-10 Expenses:Rent                                                $800.000
+24-Feb-10 Assets:Bank:Checking                                        $-800.000
+24-Feb-10 (Budget:Rent)                                               $-800.000
+24-Mar-05 Assets:Bank:Savings                                       EUR -100.00
+24-Mar-05 Assets:Bank:Checking                                         $115.000
+24-Mar-20 Expenses:Misc                                                       0
+24-Mar-20 Assets:Bank:Checking                                                0

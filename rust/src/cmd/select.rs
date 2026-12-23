@@ -157,6 +157,43 @@ fn principal(n: &Node, ident: &mut Ident) {
     }
 }
 
+/// `account` in a column becomes `display_account` (select.cc get_principal_identifiers)
+fn display_idents(text: &str) -> String {
+    let cs: Vec<char> = text.chars().collect();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < cs.len() {
+        let c = cs[i];
+        if c == '"' || c == '\'' {
+            out.push(c);
+            i += 1;
+            while i < cs.len() && cs[i] != c {
+                out.push(cs[i]);
+                i += 1;
+            }
+            if i < cs.len() {
+                out.push(cs[i]);
+                i += 1;
+            }
+        } else if c.is_alphabetic() || c == '_' {
+            let st = i;
+            while i < cs.len() && (cs[i].is_alphanumeric() || cs[i] == '_') {
+                i += 1;
+            }
+            let name: String = cs[st..i].iter().collect();
+            if name == "account" {
+                out.push_str("display_account");
+            } else {
+                out.push_str(&name);
+            }
+        } else {
+            out.push(c);
+            i += 1;
+        }
+    }
+    out
+}
+
 /// Split `text` at commas that are not inside brackets or quotes.
 fn split_columns(text: &str) -> Vec<String> {
     let mut parts = vec![];
@@ -321,7 +358,14 @@ impl<'a> Scope for SelScope<'a> {
         match name {
             "amount" | "display_amount" => Some(self.amount.clone()),
             "total" | "display_total" => Some(self.total.clone()),
-            "display_account" => self.inner.lookup("account"),
+            "display_account" => {
+                let name = self.inner.j.accounts[self.inner.p.account].full.clone();
+                Some(Value::Str(match self.inner.p.virt {
+                    1 => format!("({})", name),
+                    2 => format!("[{}]", name),
+                    _ => name,
+                }))
+            }
             "aux_date" => Some(Value::Date(self.inner.p.aux.or(self.inner.j.xacts[self.inner.p.xact].aux).unwrap_or(self.inner.date))),
             _ => self.inner.lookup(name),
         }
@@ -635,6 +679,10 @@ fn run_posts(ctx: &Ctx, cols: Vec<Column>, group_by: Option<Node>, collect_expr:
         let mut shown: Vec<(RP, Value)> = vec![];
         for (r, t) in rows {
             let mut keep = true;
+            // display_filter_posts: a posting whose display amount is zero stays out unless --empty
+            if !o.has("empty") && r.amount.to_balance().map_or(false, |b| b.is_zero()) {
+                keep = false;
+            }
             for pred in [&rep.only, &rep.display].into_iter().flatten() {
                 let sc = scope_for(ctx, &r, t.clone());
                 if !truthy(&eval_in(pred, &sc)?) {
@@ -1009,6 +1057,7 @@ pub fn run(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
             let node = parse_expr_full(&part)?;
             let mut ident = Ident::None;
             principal(&node, &mut ident);
+            let node = parse_expr_full(&display_idents(&part)).unwrap_or(node);
             cols.push(Column { node, ident });
         }
     }
