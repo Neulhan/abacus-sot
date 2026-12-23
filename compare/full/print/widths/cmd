@@ -1,0 +1,1 @@
+"$ABACUS" -f b.dat print --amount-width 20 --account-width 40

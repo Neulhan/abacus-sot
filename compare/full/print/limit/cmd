@@ -1,0 +1,1 @@
+"$ABACUS" -f b.dat print --limit 'amount>5'

@@ -1,0 +1,1 @@
+"$ABACUS" -f b.dat print --date-format %d/%m/%y --columns 60 Food

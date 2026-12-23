@@ -1,0 +1,29 @@
+# PROGRESS
+
+기준: 시작 때 compare/cases 158/160 (found-noargs 는 D01 로 제외, register-multi_28 실패), sot/cases 53/78.
+비교 항목은 compare/full/<명령>/<항목>/ 에 둔다. 작업용 스크립트는 `.scratch/` (커밋 안 함).
+
+## 명령 목록 (상태)
+| 명령 | 상태 | 메모 |
+|---|---|---|
+| print (p) | 옮김 (compare/full/print 20/20) | `--generated`, `-V`, `-M/-D/--subtotal/--collapse/--depth`, `--anon`, `--pivot`, `--date/--account/--payee`, `--sort-xacts`, `expr` 질의는 안 옮김 |
+| balance | 일부 | 빠진 옵션: sot/cases bal-cleared, bal-percent-*, bal-pivot-payee |
+| register | 일부 | reg-average, reg-by-payee, reg-dow, reg-format-fields, reg-gain, reg-sort-amount, register-multi_28 |
+| equity | 안 함 | |
+| csv | 안 함 | |
+| stats | 일부 | 확인 필요 |
+| budget | 안 함 | |
+| cleared | 안 함 | |
+| tags | 안 함 | |
+| prices / pricedb / pricemap | 있음 | 확인 필요 |
+| xml | 안 함 | |
+| select | 안 함 | w/query-select 에 큰 작업이 있음 |
+| draft / entry / xact | 안 함 | |
+| convert | 안 함 | |
+| emacs / lisp | 안 함 | |
+| format / period / query / template | 안 함 | 사전 명령 |
+| accounts, commodities, payees | 있음 | |
+| args, echo, eval, generate, parse, script, source, reload | 있음 | |
+
+## 질의어
+- `expr 'amount>5'` 같은 질의 단어가 안 됨 (query.rs 가 단순함). w/query-select 의 query.rs 에 파서가 있음.

@@ -1,0 +1,1 @@
+"$ABACUS" -f b.dat print --tail 2

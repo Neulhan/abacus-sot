@@ -1,0 +1,7 @@
+While parsing file "", line 7:
+While balancing transaction from streamed input:
+Unbalanced remainder is:
+                  $1
+Amount to balance against:
+                  $5
+Error: Transaction does not balance

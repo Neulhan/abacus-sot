@@ -238,7 +238,7 @@ fn amount_balance(v: &Value) -> Balance {
     v.to_balance().unwrap_or_default()
 }
 
-fn amt_of(v: &Value) -> Balance {
+pub fn amt_of(v: &Value) -> Balance {
     v.to_balance().unwrap_or_default()
 }
 
@@ -519,7 +519,7 @@ fn value_amount(ctx: &Ctx, p: &Post) -> Amount {
     crate::report::value_of_post_pub(ctx, p)
 }
 
-fn finish_register(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
+pub fn finish_register(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
     let j = ctx.j;
     let o = ctx.o;
     let mut rps = rps;
