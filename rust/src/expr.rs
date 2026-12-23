@@ -1805,9 +1805,372 @@ fn calc_inner(op: &P, env: &Env, locus: &Locus, depth: usize) -> CR<RV> {
     }
 }
 
+// ---- a small capturing matcher, used only by `==~` (the shared engine only answers yes/no) ----
+
+#[derive(Clone, Debug)]
+enum RN {
+    Char(char),
+    Any,
+    Class(Vec<(char, char)>, bool),
+    Start,
+    End,
+    WordB(bool),
+    Group(Option<usize>, Vec<Vec<RItem>>),
+}
+
+#[derive(Clone, Debug)]
+struct RItem {
+    n: RN,
+    min: usize,
+    max: usize,
+    greedy: bool,
+}
+
+struct RParser<'a> {
+    c: &'a [char],
+    i: usize,
+    groups: usize,
+}
+
+fn class_escape(c: char) -> Option<(Vec<(char, char)>, bool)> {
+    match c {
+        'd' => Some((vec![('0', '9')], false)),
+        'D' => Some((vec![('0', '9')], true)),
+        'w' => Some((vec![('a', 'z'), ('A', 'Z'), ('0', '9'), ('_', '_')], false)),
+        'W' => Some((vec![('a', 'z'), ('A', 'Z'), ('0', '9'), ('_', '_')], true)),
+        's' => Some((vec![(' ', ' '), ('\t', '\r')], false)),
+        'S' => Some((vec![(' ', ' '), ('\t', '\r')], true)),
+        _ => None,
+    }
+}
+
+fn simple_escape(c: char) -> char {
+    match c {
+        'n' => '\n',
+        't' => '\t',
+        'r' => '\r',
+        'f' => '\x0c',
+        'v' => '\x0b',
+        other => other,
+    }
+}
+
+impl<'a> RParser<'a> {
+    fn alt(&mut self) -> Option<Vec<Vec<RItem>>> {
+        let mut alts = vec![self.seq()?];
+        while self.i < self.c.len() && self.c[self.i] == '|' {
+            self.i += 1;
+            alts.push(self.seq()?);
+        }
+        Some(alts)
+    }
+    fn seq(&mut self) -> Option<Vec<RItem>> {
+        let mut v = vec![];
+        while self.i < self.c.len() && self.c[self.i] != '|' && self.c[self.i] != ')' {
+            let n = self.atom()?;
+            let (mut min, mut max, mut greedy) = (1usize, 1usize, true);
+            if self.i < self.c.len() {
+                let q = self.c[self.i];
+                let mut quant = true;
+                match q {
+                    '*' => {
+                        min = 0;
+                        max = usize::MAX;
+                    }
+                    '+' => {
+                        min = 1;
+                        max = usize::MAX;
+                    }
+                    '?' => {
+                        min = 0;
+                        max = 1;
+                    }
+                    '{' => {
+                        let mut j = self.i + 1;
+                        let mut a = String::new();
+                        while j < self.c.len() && self.c[j].is_ascii_digit() {
+                            a.push(self.c[j]);
+                            j += 1;
+                        }
+                        let mut b: Option<String> = None;
+                        if j < self.c.len() && self.c[j] == ',' {
+                            j += 1;
+                            let mut s = String::new();
+                            while j < self.c.len() && self.c[j].is_ascii_digit() {
+                                s.push(self.c[j]);
+                                j += 1;
+                            }
+                            b = Some(s);
+                        }
+                        if !a.is_empty() && j < self.c.len() && self.c[j] == '}' {
+                            min = a.parse().ok()?;
+                            max = match &b {
+                                None => min,
+                                Some(s) if s.is_empty() => usize::MAX,
+                                Some(s) => s.parse().ok()?,
+                            };
+                            self.i = j;
+                        } else {
+                            quant = false;
+                        }
+                    }
+                    _ => quant = false,
+                }
+                if quant {
+                    self.i += 1;
+                    if self.i < self.c.len() && self.c[self.i] == '?' {
+                        greedy = false;
+                        self.i += 1;
+                    } else if self.i < self.c.len() && self.c[self.i] == '+' {
+                        return None;
+                    }
+                }
+            }
+            v.push(RItem { n, min, max, greedy });
+        }
+        Some(v)
+    }
+    fn atom(&mut self) -> Option<RN> {
+        let c = self.c[self.i];
+        self.i += 1;
+        match c {
+            '(' => {
+                let mut idx = None;
+                if self.i < self.c.len() && self.c[self.i] == '?' {
+                    if self.i + 1 < self.c.len() && self.c[self.i + 1] == ':' {
+                        self.i += 2;
+                    } else {
+                        return None;
+                    }
+                } else {
+                    self.groups += 1;
+                    idx = Some(self.groups);
+                }
+                let alts = self.alt()?;
+                if self.i >= self.c.len() || self.c[self.i] != ')' {
+                    return None;
+                }
+                self.i += 1;
+                Some(RN::Group(idx, alts))
+            }
+            '[' => {
+                let mut neg = false;
+                if self.i < self.c.len() && self.c[self.i] == '^' {
+                    neg = true;
+                    self.i += 1;
+                }
+                let mut ranges: Vec<(char, char)> = vec![];
+                let mut first = true;
+                loop {
+                    if self.i >= self.c.len() {
+                        return None;
+                    }
+                    let ch = self.c[self.i];
+                    if ch == ']' && !first {
+                        self.i += 1;
+                        break;
+                    }
+                    first = false;
+                    if ch == '[' && self.i + 1 < self.c.len() && matches!(self.c[self.i + 1], ':' | '.' | '=') {
+                        return None;
+                    }
+                    let lo;
+                    if ch == '\\' {
+                        self.i += 1;
+                        if self.i >= self.c.len() {
+                            return None;
+                        }
+                        let e = self.c[self.i];
+                        if let Some((r, n)) = class_escape(e) {
+                            if n {
+                                return None;
+                            }
+                            ranges.extend(r);
+                            self.i += 1;
+                            continue;
+                        }
+                        lo = simple_escape(e);
+                    } else {
+                        lo = ch;
+                    }
+                    self.i += 1;
+                    if self.i + 1 < self.c.len() && self.c[self.i] == '-' && self.c[self.i + 1] != ']' {
+                        let mut hi = self.c[self.i + 1];
+                        self.i += 2;
+                        if hi == '\\' {
+                            if self.i >= self.c.len() {
+                                return None;
+                            }
+                            hi = simple_escape(self.c[self.i]);
+                            self.i += 1;
+                        }
+                        ranges.push((lo, hi));
+                    } else {
+                        ranges.push((lo, lo));
+                    }
+                }
+                Some(RN::Class(ranges, neg))
+            }
+            '.' => Some(RN::Any),
+            '^' => Some(RN::Start),
+            '$' => Some(RN::End),
+            '*' | '+' | '?' => None,
+            '\\' => {
+                if self.i >= self.c.len() {
+                    return None;
+                }
+                let e = self.c[self.i];
+                self.i += 1;
+                if let Some((r, n)) = class_escape(e) {
+                    return Some(RN::Class(r, n));
+                }
+                match e {
+                    'b' => Some(RN::WordB(true)),
+                    'B' => Some(RN::WordB(false)),
+                    '1'..='9' | 'A' | 'Z' | 'z' | 'G' | 'x' | 'u' | 'p' | 'P' | 'k' | 'Q' | 'E' => None,
+                    other => Some(RN::Char(simple_escape(other))),
+                }
+            }
+            other => Some(RN::Char(other)),
+        }
+    }
+}
+
+type Caps = Vec<Option<(usize, usize)>>;
+
+struct Matcher<'a> {
+    text: &'a [char],
+}
+
+fn is_word(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '_'
+}
+
+fn same_char(a: char, b: char) -> bool {
+    a == b || a.to_lowercase().eq(b.to_lowercase())
+}
+
+impl<'a> Matcher<'a> {
+    fn alt(&self, alts: &[Vec<RItem>], pos: usize, caps: &mut Caps, k: &mut dyn FnMut(usize, &mut Caps) -> bool) -> bool {
+        for a in alts {
+            if self.seq(a, pos, caps, k) {
+                return true;
+            }
+        }
+        false
+    }
+    fn seq(&self, items: &[RItem], pos: usize, caps: &mut Caps, k: &mut dyn FnMut(usize, &mut Caps) -> bool) -> bool {
+        match items.split_first() {
+            None => k(pos, caps),
+            Some((it, rest)) => self.rep(it, 0, pos, caps, &mut |p, c| self.seq(rest, p, c, k)),
+        }
+    }
+    fn rep(&self, it: &RItem, count: usize, pos: usize, caps: &mut Caps, k: &mut dyn FnMut(usize, &mut Caps) -> bool) -> bool {
+        if it.greedy {
+            if count < it.max && self.atom(&it.n, pos, caps, &mut |p, c| (p != pos || count < it.min) && self.rep(it, count + 1, p, c, k)) {
+                return true;
+            }
+            count >= it.min && k(pos, caps)
+        } else {
+            if count >= it.min && k(pos, caps) {
+                return true;
+            }
+            count < it.max && self.atom(&it.n, pos, caps, &mut |p, c| (p != pos || count < it.min) && self.rep(it, count + 1, p, c, k))
+        }
+    }
+    fn atom(&self, n: &RN, pos: usize, caps: &mut Caps, k: &mut dyn FnMut(usize, &mut Caps) -> bool) -> bool {
+        let t = self.text;
+        match n {
+            RN::Char(c) => pos < t.len() && same_char(t[pos], *c) && k(pos + 1, caps),
+            RN::Any => pos < t.len() && k(pos + 1, caps),
+            RN::Class(r, neg) => {
+                if pos >= t.len() {
+                    return false;
+                }
+                let ch = t[pos];
+                let lower: Vec<char> = ch.to_lowercase().collect();
+                let upper: Vec<char> = ch.to_uppercase().collect();
+                let hit = r.iter().any(|(a, b)| {
+                    (*a <= ch && ch <= *b) || lower.iter().any(|x| *a <= *x && *x <= *b) || upper.iter().any(|x| *a <= *x && *x <= *b)
+                });
+                hit != *neg && k(pos + 1, caps)
+            }
+            RN::Start => (pos == 0 || t[pos - 1] == '\n') && k(pos, caps),
+            RN::End => (pos == t.len() || t[pos] == '\n') && k(pos, caps),
+            RN::WordB(want) => {
+                let before = pos > 0 && is_word(t[pos - 1]);
+                let after = pos < t.len() && is_word(t[pos]);
+                ((before != after) == *want) && k(pos, caps)
+            }
+            RN::Group(idx, alts) => {
+                let idx = *idx;
+                let saved = idx.and_then(|i| caps[i]);
+                let ok = self.alt(alts, pos, caps, &mut |p, c| {
+                    let old = idx.and_then(|i| c[i]);
+                    if let Some(i) = idx {
+                        c[i] = Some((pos, p));
+                    }
+                    if k(p, c) {
+                        true
+                    } else {
+                        if let Some(i) = idx {
+                            c[i] = old;
+                        }
+                        false
+                    }
+                });
+                if !ok {
+                    if let Some(i) = idx {
+                        caps[i] = saved;
+                    }
+                }
+                ok
+            }
+        }
+    }
+}
+
+/// Whole match and capture groups of the leftmost match, or None when there is none (or the
+/// pattern uses syntax this small matcher does not know: then the caller falls back).
+fn capture_match(pat: &str, text: &str) -> Option<Option<Vec<String>>> {
+    let pc: Vec<char> = pat.chars().collect();
+    let mut p = RParser { c: &pc, i: 0, groups: 0 };
+    let alts = p.alt()?;
+    if p.i != pc.len() {
+        return None;
+    }
+    let tc: Vec<char> = text.chars().collect();
+    let m = Matcher { text: &tc };
+    for start in 0..=tc.len() {
+        let mut caps: Caps = vec![None; p.groups + 1];
+        let mut end = 0usize;
+        if m.alt(&alts, start, &mut caps, &mut |e, _c| {
+            end = e;
+            true
+        }) {
+            let mut out = vec![tc[start..end].iter().collect::<String>()];
+            for g in 1..=p.groups {
+                out.push(match caps[g] {
+                    Some((a, b)) => tc[a..b].iter().collect(),
+                    None => String::new(),
+                });
+            }
+            return Some(Some(out));
+        }
+    }
+    Some(None)
+}
+
 /// `expr ==~ /re/`: the whole match, or the whole match followed by each capture group.
 fn ematch(pat: &str, text: &str) -> Result<Value, String> {
     let re = crate::regex::Regex::new(pat, true)?;
+    if let Some(r) = capture_match(pat, text) {
+        return Ok(match r {
+            None => Value::Bool(false),
+            Some(v) if v.len() == 1 => Value::Str(v[0].clone()),
+            Some(v) => Value::Seq(v.into_iter().map(Value::Str).collect()),
+        });
+    }
     if !re.is_match(text) {
         return Ok(Value::Bool(false));
     }
