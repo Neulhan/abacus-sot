@@ -72,3 +72,23 @@
           $-6,000.00    Salary
 --------------------
               $50.00
+---
+              $47.67
+           45,50 EUR  Assets
+             $100.00    Brokerage
+             $-52.32
+           45,50 EUR    Cash EUR
+              $52.32
+          -45,50 EUR  Expenses:Food:Dining
+--------------------
+             $100.00
+---
+24-Jan-15 Restaurant            Expenses:Food:Dining         $50.05
+                                                         -45,50 EUR       $50.05
+                                                                      -45,50 EUR
+                                Assets:Cash EUR             $-50.05
+                                                          45,50 EUR            0
+24-Feb-01 Commodities revalued  <Revalued>                  $100.00      $100.00
+24-Feb-10 Commodities revalued  <Revalued>                   $50.00      $150.00
+24-Feb-10 Sell stock            Assets:Brokerage            $-75.00       $75.00
+24-Mar-01 Commodities revalued  <Revalued>                   $25.00      $100.00

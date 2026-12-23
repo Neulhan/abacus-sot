@@ -640,12 +640,20 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
     let (kp, kd, kt) = lot_keep(o);
     for rp in &rps {
         // Totals keep every lot annotation (sort keys see them); display strips them later.
-        let full = if rp.post < j.posts.len() {
+        let full = if rp.post < j.posts.len() && o.has("gain") {
+            rp.amount.clone()
+        } else if rp.post < j.posts.len() {
             Value::Amount(value_of_post_with(ctx, &j.posts[rp.post], Some((true, true, true))))
         } else {
             rp.amount.clone()
         };
-        if let Value::Amount(a) = &full {
+        let amts: Vec<Amount> = match &full {
+            Value::Amount(a) => vec![a.clone()],
+            Value::Balance(b) if o.has("gain") => b.amounts.clone(),
+            _ => vec![],
+        };
+        for a in &amts {
+            let a = a;
             if budget_mode && rp.post == usize::MAX {
                 // generated budget post: the second column
                 let _ = infos[rp.account].cl_own.add_amount(a);

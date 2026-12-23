@@ -7,3 +7,7 @@ echo ---
 "$ABACUS" -f b.dat bal -B
 echo ---
 "$ABACUS" -f b.dat bal -V
+echo ---
+"$ABACUS" -f b.dat bal -G
+echo ---
+"$ABACUS" -f b.dat reg -G

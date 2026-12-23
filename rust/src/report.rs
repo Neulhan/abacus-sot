@@ -580,8 +580,18 @@ pub fn collect(ctx: &Ctx, query: &[String], need_dates: bool) -> Out<Vec<RP>> {
                 Err(e) => return fail_expr(e),
             }
         }
-        let amt = value_of_post(ctx, p);
-        res.push(RP { post: pid, xact: p.xact, account: p.account, date: d, amount: Value::Amount(amt), total: Value::Void, label: None, acct_name: None });
+        let amt = if o.has("gain") {
+            // -G: market value at the posting date minus its cost (report.h display_amount_)
+            let base = p.amount.clone().unwrap_or_else(Amount::zero);
+            let cost = p.cost.clone().unwrap_or_else(|| base.clone());
+            let mut b = Balance::new();
+            let _ = b.add_amount(&market_value(&base, None, if o.has("period") || o.has("monthly") || o.has("weekly") || o.has("yearly") || o.has("quarterly") || o.has("daily") { Some(post_date(ctx.j, o, p)) } else { None }));
+            let _ = b.add_amount(&cost.neg());
+            Value::Balance(b)
+        } else {
+            Value::Amount(value_of_post(ctx, p))
+        };
+        res.push(RP { post: pid, xact: p.xact, account: p.account, date: d, amount: amt, total: Value::Void, label: None, acct_name: None });
     }
     Ok(res)
 }

@@ -309,10 +309,15 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     pdates.dedup();
     // -X COMM: value into COMM instead of the primary commodity
     let target = ctx.o.get("exchange").filter(|s| !s.is_empty()).map(|s| find_or_create_comm(s.split('=').next().unwrap()));
-    let val = |b: &Balance, at: Date| -> Balance {
+    let gain = ctx.o.has("gain");
+    let mut costs = Balance::new();
+    let val = |b: &Balance, at: Date, costs: &Balance| -> Balance {
         let mut r = Balance::new();
         for a in &b.amounts {
             let _ = r.add_amount(&market_value(a, target, Some(at)));
+        }
+        if gain {
+            let _ = r.sub_balance(costs);
         }
         r
     };
@@ -328,7 +333,7 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
         let raw = if fixated { raw0 } else { raw0.strip_annotations() };
         if let Some(pd) = prev {
             for &pt in pdates.iter().filter(|&&x| x > pd && x <= r.date) {
-                let now = val(&holdings, pt);
+                let now = val(&holdings, pt, &costs);
                 let mut diff = now.clone();
                 let _ = diff.sub_balance(&last_val);
                 if !diff.is_zero() {
@@ -349,10 +354,19 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
         }
         let v = market_value(&raw, target, Some(r.date));
         let mut r2 = r.clone();
-        r2.amount = Value::Amount(v.clone());
+        let mut vb = Balance::new();
+        let _ = vb.add_amount(&v);
+        if gain {
+            let c = p.cost.clone().unwrap_or_else(|| raw.clone());
+            let _ = vb.add_amount(&c.neg());
+            let _ = costs.add_amount(&c);
+            r2.amount = Value::Balance(vb.clone());
+        } else {
+            r2.amount = Value::Amount(v.clone());
+        }
         out.push(r2);
         let _ = holdings.add_amount(&raw);
-        let _ = last_val.add_amount(&v);
+        let _ = last_val.add_balance(&vb);
         prev = Some(r.date);
     }
     out
@@ -361,7 +375,7 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
 pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
     let j = ctx.j;
     let o = ctx.o;
-    if (o.has("market") || o.has("exchange")) && !o.has("period") {
+    if (o.has("market") || o.has("exchange") || o.has("gain")) && !o.has("period") {
         rps = revalue_rows(ctx, rps);
     }
     if o.has("dow") || o.has("by_payee") {
