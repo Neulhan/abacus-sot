@@ -594,6 +594,8 @@ impl Shell {
                 }
             }
         }
+        j.day_break = o.has("day_break");
+        j.time_round = o.get("time_round").and_then(|v| v.trim().parse::<i64>().ok()).map_or(0, |m| m * 60);
         j.permissive = o.has("permissive");
         j.pedantic = !j.permissive && o.has("pedantic");
         j.strict = !j.permissive && !j.pedantic && o.has("strict");

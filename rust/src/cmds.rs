@@ -321,7 +321,9 @@ fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     let mut counter = 0usize;
     for r in rps {
         let p = &j.posts[r.post];
-        let raw = p.amount.clone().unwrap_or_else(Amount::zero).strip_annotations();
+        let raw0 = p.amount.clone().unwrap_or_else(Amount::zero);
+        let fixated = raw0.annotation().map_or(false, |an| an.price.is_some() && an.flags & A_PRICE_FIXATED != 0);
+        let raw = if fixated { raw0 } else { raw0.strip_annotations() };
         if let Some(pd) = prev {
             for &pt in pdates.iter().filter(|&&x| x > pd && x <= r.date) {
                 let now = val(&holdings, pt);

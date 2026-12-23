@@ -401,7 +401,11 @@ pub fn value_of_post_with(ctx: &Ctx, p: &Post, keep: Option<(bool, bool, bool)>)
         }
     }
     if o.has("market") || o.has("exchange") || o.has("historical") {
-        a = a.strip_annotations();
+        // a fixated price (`{=$1.50}`) is what the valuation uses
+        let fixated = a.annotation().map_or(false, |an| an.price.is_some() && an.flags & A_PRICE_FIXATED != 0);
+        if !fixated {
+            a = a.strip_annotations();
+        }
     } else {
         // A posting with a cost (`@`/`@@`) carries a computed lot annotation: per-unit
         // price and the transaction date.

@@ -1,0 +1,10 @@
+"$ABACUS" -f - reg <<'EOF'
+apply year 2020
+01/05 A
+    Expenses:Food     $7
+    Assets:Cash
+end apply year
+03/05 B
+    Expenses:Food     $9
+    Assets:Cash
+EOF

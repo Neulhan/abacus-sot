@@ -1,0 +1,10 @@
+"$ABACUS" -f - bal <<'EOF'
+comment
+2024/01/01 Hidden
+    Expenses:Food     $99
+    Assets:Cash
+end comment
+2024/01/02 X
+    Expenses:Food     $10
+    Assets:Cash
+EOF

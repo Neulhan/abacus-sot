@@ -1,0 +1,9 @@
+2024/01/02 Tagged
+    ; :batch:
+    Expenses:Food                                 $5
+    Assets:Cash
+
+2024/01/03 Tagged2
+    ; kind: fresh
+    Expenses:Food                                 $6
+    Assets:Cash

@@ -1,0 +1,5 @@
+"$ABACUS" -f - reg <<'EOF'
+bucket Assets:Cash
+2024/01/01 Single
+    Expenses:Food     $10
+EOF

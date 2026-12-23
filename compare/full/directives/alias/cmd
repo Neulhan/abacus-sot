@@ -1,0 +1,6 @@
+"$ABACUS" -f - bal <<'EOF'
+alias Chk=Assets:Bank:Checking
+2024/01/01 Opening
+    Chk     $100
+    Equity
+EOF

@@ -1,0 +1,12 @@
+"$ABACUS" -f - bal <<'EOF'
+apply account A
+apply account B
+2024/01/01 X
+    Food     $10
+    Cash
+end apply account
+2024/01/02 Y
+    Food     $1
+    Cash
+end apply account
+EOF

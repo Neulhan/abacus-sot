@@ -163,7 +163,7 @@ pub fn print_xact_with(ctx: &Ctx, xi: usize, out: &mut String, force_generated: 
         State::Pending => leader.push_str("! "),
         _ => {}
     }
-    if !x.code.is_empty() {
+    if !x.code.is_empty() || x.ext.code_present {
         leader.push('(');
         leader.push_str(&x.code);
         leader.push_str(") ");
@@ -176,6 +176,20 @@ pub fn print_xact_with(ctx: &Ctx, xi: usize, out: &mut String, force_generated: 
         print_note(out, &n, x.ext.note_on_next_line, columns, leader.chars().count());
     }
     out.push('\n');
+
+    // tags that did not come from a note (`apply tag`)
+    if !x.ext.plain_tags.is_empty() {
+        let mut ts: Vec<&(String, String)> = x.tags.iter().filter(|t| x.ext.plain_tags.contains(&t.0)).collect();
+        ts.sort_by_key(|t| t.0.to_lowercase());
+        ts.dedup_by(|a, b| a.0.eq_ignore_ascii_case(&b.0));
+        for t in ts {
+            if t.1.is_empty() {
+                out.push_str(&format!("    ; :{}:\n", t.0));
+            } else {
+                out.push_str(&format!("    ; {}: {}\n", t.0, t.1));
+            }
+        }
+    }
 
     let count = x.posts.len();
     let mut account_width = opt_usize(ctx, "account_width", 36)?;

@@ -1,0 +1,7 @@
+"$ABACUS" -f - bal <<'EOF'
+commodity $
+  format $1,000.000
+2024/01/01 X
+    Expenses:Food     $10
+    Assets:Cash
+EOF

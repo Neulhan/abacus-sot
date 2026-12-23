@@ -85,6 +85,10 @@ pub struct XactExt {
     pub pos: Option<SourcePos>,
     /// `Y`/`apply` context in effect when parsed: apply account prefix, tag, etc.
     pub applied_account: Option<String>,
+    /// texts of the `apply tag` entries in effect (most recent first)
+    pub applied_tags: Vec<String>,
+    /// the code is set even though it is empty (timelog xacts print `()`)
+    pub code_present: bool,
     /// tag keys not written in a note (added by `apply tag`)
     pub plain_tags: Vec<String>,
     pub sequence: usize,
@@ -193,6 +197,17 @@ pub struct Journal {
     pub default_commodity: Option<String>,
     /// source files read, in order (for `stats`)
     pub sources: Vec<String>,
+    // ---- filled by directives.rs / timelog.rs ----
+    /// `payee X` + `uuid U`: (uuid, payee)
+    pub payee_uuids: Vec<(String, String)>,
+    /// `payee-rewrite PATTERN REPLACEMENT` / `account-rewrite PATTERN REPLACEMENT`
+    pub payee_rewrites: Vec<(String, String)>,
+    pub account_rewrites: Vec<(String, String)>,
+    /// `tag NAME` + `assert EXPR` / `check EXPR`: (tag, expression, is_assert)
+    pub tag_checks: Vec<(String, String, bool)>,
+    /// `--time-round` in seconds (0 = off) and `--day-break` for timelog entries
+    pub time_round: i64,
+    pub day_break: bool,
     /// `apply account/tag/year/...` entries in effect, outermost first (the parser reads them)
     pub apply_stack: Vec<ApplyScope>,
     /// files being parsed (outermost first): (path, line now being read), for `In file included from`
@@ -290,14 +305,7 @@ impl Journal {
     /// `top_account()`: the account prefix the `apply account` stack gives.
     fn top_prefix(&self) -> String {
         let mut s = String::new();
-        for a in &self.apply_stack {
-            if let ApplyScope::Account(n) = a {
-                if !s.is_empty() {
-                    s.push(':');
-                }
-                s.push_str(n);
-            }
-        }
+        s.push_str(&crate::directives::top_prefix());
         s
     }
 
@@ -334,6 +342,7 @@ impl Journal {
                 self.push_parse_error(&rd, e);
             }
         }
+        crate::directives::finish_file(self);
         self.file_stack.pop();
     }
 
@@ -862,7 +871,7 @@ impl Journal {
         }
 
         // Phase 7: `apply tag`
-        let tags: Vec<String> = self.apply_stack.iter().rev().filter_map(|a| if let ApplyScope::Tag(t) = a { Some(t.clone()) } else { None }).collect();
+        let tags: Vec<String> = crate::directives::applied_tags();
         for t in tags {
             let before: Vec<String> = x.tags.iter().map(|k| k.0.to_ascii_lowercase()).collect();
             let (d, a) = Journal::item_parse_tags(&t, false, &mut x.tags).map_err(|m| herr(rd, m))?;
@@ -1445,7 +1454,7 @@ impl Journal {
                 if b[n] != b'(' {
                     match Amount::parse_bytes(&b[n..], PARSE_NO_REDUCE) {
                         Ok((a, u)) => {
-                            post.amount = Some(a);
+                            post.amount = Some(crate::directives::apply_fixed(a));
                             used = n + u;
                         }
                         Err(m) => bail!(m),
@@ -2003,7 +2012,7 @@ impl Journal {
     }
 
     fn finalize_xact(&mut self, xi: usize, path: &str, line0: usize, last: usize, blk: &[&str]) -> Result<(), PErr> {
-        let pids = self.xacts[xi].posts.clone();
+        let mut pids = self.xacts[xi].posts.clone();
         let mk_err = |this: &Journal, msg: String, ln: usize| PErr { ctx: this.item_ctx(path, line0, last, blk), msg, line: ln };
         let _ = &mk_err;
         let mut balance = Balance::new();
@@ -2061,6 +2070,29 @@ impl Journal {
             }
         }
         let _ = any_amount;
+        // Phase 2: a lone posting is balanced against the `bucket` account
+        if null_post.is_none() && pids.len() == 1 && first_zero.is_some() {
+            if let Some(b) = self.bucket.clone() {
+                let acct = self.find_account(&b, false);
+                let state = self.posts[pids[0]].state;
+                let mut np = self.posts[pids[0]].clone();
+                np.account = acct;
+                np.amount = None;
+                np.cost = None;
+                np.state = state;
+                np.virt = 0;
+                np.note = String::new();
+                np.tags = vec![];
+                np.ext = PostExt::default();
+                np.generated = false;
+                np.cost_calculated = false;
+                let id = self.posts.len();
+                self.posts.push(np);
+                self.xacts[xi].posts.push(id);
+                pids.push(id);
+                null_post = Some(id);
+            }
+        }
         // Phase 3: two-commodity price inference
         if null_post.is_none() && balance.amounts.len() == 2 {
             let mut saw_cost = false;

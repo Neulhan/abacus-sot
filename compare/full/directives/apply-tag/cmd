@@ -1,0 +1,12 @@
+"$ABACUS" -f - print <<'EOF'
+apply tag batch
+2024/01/02 Tagged
+    Expenses:Food     $5
+    Assets:Cash
+end apply tag
+apply tag kind: fresh
+2024/01/03 Tagged2
+    Expenses:Food     $6
+    Assets:Cash
+end apply tag
+EOF

@@ -1,0 +1,6 @@
+"$ABACUS" -f - bal <<'EOF'
+assert 1 == 2
+2024/01/01 X
+    Expenses:Food     $10
+    Assets:Cash
+EOF

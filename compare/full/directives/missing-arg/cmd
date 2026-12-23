@@ -1,0 +1,6 @@
+"$ABACUS" -f - bal <<'EOF'
+alias
+2024/01/01 X
+    Expenses:Food     $10
+    Assets:Cash
+EOF

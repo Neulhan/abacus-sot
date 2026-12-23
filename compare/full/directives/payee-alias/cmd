@@ -1,0 +1,7 @@
+"$ABACUS" -f - reg <<'EOF'
+payee Grocery Store
+  alias ^GROC.*
+2024/01/01 GROCERY #44
+    Expenses:Food     $10
+    Assets:Cash
+EOF

@@ -1,0 +1,7 @@
+"$ABACUS" -f - bal -V <<'EOF'
+apply fixed EUR $1.50
+2024/01/01 X
+    Expenses:Food     10 EUR
+    Assets:Cash     -10 EUR
+end apply fixed
+EOF

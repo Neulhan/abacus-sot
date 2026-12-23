@@ -1,0 +1,6 @@
+"$ABACUS" -f - --strict bal <<'EOF'
+account Assets:Cash
+2024/01/01 X
+    Expenses:Food     $10
+    Assets:Cash
+EOF

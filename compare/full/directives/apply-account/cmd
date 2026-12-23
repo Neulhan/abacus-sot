@@ -1,0 +1,10 @@
+"$ABACUS" -f - bal <<'EOF'
+apply account Home
+2024/01/01 Opening
+    Assets:Cash     $100
+    Equity
+end apply account
+2024/01/02 Outside
+    Assets:Cash     $5
+    Equity
+EOF
