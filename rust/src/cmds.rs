@@ -297,23 +297,30 @@ pub fn apply_related(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
 
 pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     let j = ctx.j;
-    // all price-change dates
-    let mut pdates: Vec<Date> = vec![];
+    // price-change dates of the commodities in the (valued) running total: the prices of those
+    // commodities and the prices quoted in them (output_intermediate_prices, map_prices)
     let n = with_pool(|p| p.comms.len());
-    for id in 1..n {
-        if comm_base(id) != id {
-            continue;
+    let dates_for = |set: &[CommId]| -> Vec<Date> {
+        let mut v: Vec<Date> = vec![];
+        for id in 1..n {
+            if comm_base(id) != id {
+                continue;
+            }
+            for (d, a) in get_prices(id) {
+                if set.contains(&id) || set.contains(&comm_base(a.comm)) {
+                    v.push(d.date);
+                }
+            }
         }
-        for (d, _) in get_prices(id) {
-            pdates.push(d.date);
-        }
-    }
-    pdates.sort();
-    pdates.dedup();
+        v.sort();
+        v.dedup();
+        v
+    };
     // -X COMM: value into COMM instead of the primary commodity
     let target = ctx.o.get("exchange").filter(|s| !s.is_empty()).map(|s| find_or_create_comm(s.split('=').next().unwrap()));
     let gain = ctx.o.has("gain");
     let mut costs = Balance::new();
+    TRUE_TOTALS.with(|m| m.borrow_mut().clear());
     let val = |b: &Balance, at: Date, costs: &Balance| -> Balance {
         let mut r = Balance::new();
         for a in &b.amounts {
@@ -327,6 +334,8 @@ pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     let mut out = vec![];
     let mut holdings = Balance::new();
     let mut last_val = Balance::new();
+    // commodities that ever entered the valued running total (a balance keeps zero entries)
+    let mut seen: Vec<CommId> = vec![];
     let mut prev: Option<Date> = None;
     let mut counter = 0usize;
     for r in rps {
@@ -335,12 +344,14 @@ pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
         let fixated = raw0.annotation().map_or(false, |an| an.price.is_some() && an.flags & A_PRICE_FIXATED != 0);
         let raw = if fixated { raw0 } else { raw0.strip_annotations() };
         if let Some(pd) = prev {
+            let pdates = dates_for(&seen);
             for &pt in pdates.iter().filter(|&&x| x > pd && x <= r.date) {
                 let now = val(&holdings, pt, &costs);
                 let mut diff = now.clone();
                 let _ = diff.sub_balance(&last_val);
                 if !diff.is_zero() {
                     counter += 1;
+                    TRUE_TOTALS.with(|m| m.borrow_mut().insert(usize::MAX - 10 - counter, now.clone()));
                     out.push(RP {
                         post: usize::MAX,
                         xact: usize::MAX - 10 - counter,
@@ -351,6 +362,9 @@ pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
                         label: None,
                         acct_name: Some("<Revalued>\0Commodities revalued".to_string()),
                     });
+                }
+                for a in &holdings.amounts {
+                    seen.push(comm_base(market_value(a, target, Some(pt)).comm));
                 }
                 last_val = now;
             }
@@ -369,7 +383,14 @@ pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
         }
         out.push(r2);
         let _ = holdings.add_amount(&raw);
-        let _ = last_val.add_balance(&vb);
+        {
+            let t = val(&holdings, r.date, &costs);
+            TRUE_TOTALS.with(|m| m.borrow_mut().insert(r.post, t.clone()));
+            last_val = t;
+        }
+        for a in &vb.amounts {
+            seen.push(comm_base(a.comm));
+        }
         prev = Some(r.date);
     }
     out
@@ -609,6 +630,8 @@ pub fn finish_register(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
 
 thread_local! {
     static DEFER_TAIL: std::cell::Cell<bool> = std::cell::Cell::new(false);
+    /// post id -> the whole holdings valued at that post's date (the value of `total` under -V/-X)
+    static TRUE_TOTALS: std::cell::RefCell<std::collections::HashMap<usize, Balance>> = std::cell::RefCell::new(std::collections::HashMap::new());
 }
 
 /// `--display` / `--only`: hide the postings that do not match, keeping their totals.
@@ -830,12 +853,31 @@ fn render_register(ctx: &Ctx, mut rps: Vec<RP>) -> Out<String> {
                 }
             }
             r.total = Value::Balance(avg);
+        } else if let Some(t) = TRUE_TOTALS.with(|m| m.borrow().get(if r.post == usize::MAX { &r.xact } else { &r.post }).cloned()) {
+            r.total = Value::Balance(t);
         } else {
             r.total = Value::Balance(run.clone());
         }
     }
+    let rps = if rounding_enabled(o) { add_rounding(j, rps) } else { rps };
     let rps = display_filter(ctx, rps)?;
     let rps = finish_register_tail(ctx, rps)?;
+    let mut rps = rps;
+    if let Some(te) = o.get("total") {
+        // -T/--total EXPR: the running-total column is the expression (total = the running total)
+        let node = parse_expr_full(te)?;
+        for r in rps.iter_mut() {
+            if r.post >= j.posts.len() {
+                continue;
+            }
+            let p = &j.posts[r.post];
+            let sc = TotScope { inner: RegScope { j, p, r }, total: r.total.clone() };
+            match expr::evaluate(&node, &sc) {
+                Ok(v) => r.total = v,
+                Err(e) => return Err(Failure::Msg(format!("{}{}Error: {}\n", e.context, post_source_context(j, r.post), e.msg))),
+            }
+        }
+    }
     render_register_inner(ctx, rps, j, o)
 }
 
@@ -1163,6 +1205,21 @@ struct RegScope<'a> {
     p: &'a Post,
     r: &'a RP,
 }
+struct TotScope<'a> {
+    inner: RegScope<'a>,
+    total: Value,
+}
+impl<'a> expr::Scope for TotScope<'a> {
+    fn lookup(&self, name: &str) -> Option<Value> {
+        match name {
+            "total" | "display_total" | "total_expr" => Some(self.total.clone()),
+            _ => self.inner.lookup(name),
+        }
+    }
+    fn call(&self, name: &str, args: &[Value]) -> Option<Result<Value, String>> {
+        self.inner.call(name, args)
+    }
+}
 impl<'a> expr::Scope for RegScope<'a> {
     fn lookup(&self, name: &str) -> Option<Value> {
         match name {
@@ -1184,6 +1241,74 @@ impl<'a> expr::Scope for RegScope<'a> {
     fn call(&self, name: &str, args: &[Value]) -> Option<Result<Value, String>> {
         generic_call(name, args)
     }
+}
+
+/// display_filter_posts' `show_rounding`: only while the display expressions are the plain
+/// running total (or under a revaluing option) is the total tracked for rounding gaps.
+fn rounding_enabled(o: &crate::opts::Opts) -> bool {
+    if o.has("no_rounding") {
+        return false;
+    }
+    if o.has("revalued") {
+        return true;
+    }
+    !["average", "deviation", "total", "display_total", "display_amount", "amount", "price", "basis", "by_payee", "dow", "percent", "gain"].iter().any(|k| o.has(k))
+}
+
+fn display_rounded(b: &Balance) -> Balance {
+    let mut r = Balance::new();
+    for a in &b.amounts {
+        let mut x = a.clone();
+        let d = x.display_precision();
+        x.roundto(d as i32);
+        x.keep = false;
+        let _ = r.add_amount(&x);
+    }
+    r
+}
+
+/// display_filter_posts::output_rounding: when the displayed (rounded) total drifts from the
+/// previous total, a synthetic `<Adjustment>` posting carries the difference.
+fn add_rounding(j: &Journal, rps: Vec<RP>) -> Vec<RP> {
+    let mut out = Vec::with_capacity(rps.len());
+    let mut last: Option<Balance> = None;
+    for r in rps {
+        let new_total = amt_of(&r.total);
+        let revalued = r.post >= j.posts.len() && r.acct_name.as_deref().map_or(false, |n| n.starts_with("<Revalued>"));
+        if revalued {
+            last = Some(new_total);
+            out.push(r);
+            continue;
+        }
+        if r.post >= j.posts.len() || !matches!(r.amount, Value::Amount(_) | Value::Balance(_)) {
+            out.push(r);
+            continue;
+        }
+        let repriced = amt_of(&r.amount);
+        if !repriced.is_zero() {
+            if let Some(l) = &last {
+                let mut precise = display_rounded(&new_total);
+                let _ = precise.sub_balance(&display_rounded(&repriced));
+                let mut diff = precise.clone();
+                let _ = diff.sub_balance(l);
+                if !diff.is_realzero() {
+                    out.push(RP {
+                        post: usize::MAX,
+                        xact: r.xact,
+                        account: 0,
+                        date: r.date,
+                        amount: Value::Balance(diff),
+                        total: Value::Balance(precise),
+                        label: None,
+                        acct_name: Some(format!("<Adjustment>\0{}", crate::scope::post_payee(j, r.post))),
+                    });
+                }
+            }
+            last = Some(new_total);
+        }
+        out.push(r);
+    }
+    out
 }
 
 /// "While handling posting from FILE, line N:\n> source line\n" (error context of a posting)
