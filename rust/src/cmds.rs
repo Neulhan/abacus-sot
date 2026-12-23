@@ -758,7 +758,7 @@ fn sort_rps(ctx: &Ctx, rps: Vec<RP>, se: &str) -> Out<Vec<RP>> {
             let mut ks = vec![];
             for (n, inv) in &ns {
                 match expr::evaluate(n, &sc) {
-                    Ok(v) => ks.push((v, *inv)),
+                    Ok(v) => ks.push((v.simplify(), *inv)),
                     Err(e) => return fail_expr(e),
                 }
             }
