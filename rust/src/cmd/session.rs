@@ -683,6 +683,16 @@ impl Shell {
             }
         }
         normalize_checks(o)?;
+        // quote download settings (-Q, --getquote, --price-exp) and the batch prefetch, via pool.rs
+        let leeway = match o.get("price_exp") {
+            Some(v) => match crate::pool::parse_leeway_seconds(v) {
+                Ok(n) => Some(n),
+                Err(m) => return Err(Stop::Fail(format!("Error: {}\n", m))),
+            },
+            None => None,
+        };
+        crate::pool::set_quote_options(o.has("download"), o.get("getquote").cloned(), leeway);
+        crate::pool::prefetch_quotes();
         let is_known = matches!(verb.as_str(), "echo" | "reload") || matches!(crate::cmd::lookup(&verb), Some(crate::cmd::Cmd::Report(_)));
         if !is_known {
             return Err(Stop::Fail(format!("Error: Unrecognized command '{}'\n", verb)));

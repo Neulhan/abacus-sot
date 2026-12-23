@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat prices --head 2; "$ABACUS" -f a.dat prices --tail 1

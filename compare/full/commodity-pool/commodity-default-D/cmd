@@ -1,0 +1,1 @@
+"$ABACUS" -f cm2.dat bal; "$ABACUS" -f cm2.dat bal -X USD

@@ -1,0 +1,2 @@
+While parsing file "", line 1:
+Error: A price directive may not use the same commodity for both source and price: EUR
