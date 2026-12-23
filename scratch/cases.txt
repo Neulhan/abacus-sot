@@ -1,0 +1,47 @@
+echo-basic	"$ABACUS" -f a.dat echo hello
+echo-first-only	"$ABACUS" -f a.dat echo hello world
+echo-noargs	"$ABACUS" -f a.dat echo
+echo-needs-journal	env -u ABACUS "$ABACUS" --args-only echo hi
+echo-after-dashdash	"$ABACUS" -f a.dat echo -- -x
+eval-basic	env -u ABACUS "$ABACUS" --args-only eval '1 + 2 * 3'
+eval-empty	env -u ABACUS "$ABACUS" --args-only eval
+eval-expr-error	env -u ABACUS "$ABACUS" --args-only eval '1 +'
+parse-usage	env -u ABACUS "$ABACUS" --args-only parse
+period-usage	env -u ABACUS "$ABACUS" --args-only period
+format-usage	env -u ABACUS "$ABACUS" --args-only format
+repl-basic	printf 'bal\nquit\n' | "$ABACUS" -f a.dat
+repl-eof-no-newline	printf 'bal' | "$ABACUS" -f a.dat
+repl-error-continues	printf 'bogus\nbal --no-total\n' | "$ABACUS" -f a.dat
+repl-options-per-line	printf 'bal --depth 1\nbal\n' | "$ABACUS" -f a.dat
+repl-comment-blank	printf '# hi\n\n  \nbal --no-total\n' | "$ABACUS" -f a.dat
+repl-quit-prefix	printf 'quitter\nbal\n' | "$ABACUS" -f a.dat
+repl-history-error	printf '!bal\nbal\n' | "$ABACUS" -f a.dat
+repl-unterminated	printf 'bal "Assets\nbal\n' | "$ABACUS" -f a.dat
+repl-push-pop	printf 'push\nbal --no-total\npop\nbal\n' | "$ABACUS" -f a.dat
+repl-pop-empty	printf 'pop\nbal\n' | "$ABACUS" -f a.dat
+repl-reload	printf 'echo one\nreload\nbal\n' | "$ABACUS" -f a.dat
+repl-missing-arg	printf -- '-f\nbal\n' | "$ABACUS" -f a.dat
+repl-no-journal	printf 'bal\n' | env -u ABACUS "$ABACUS" --args-only
+script-file	"$ABACUS" -f a.dat --script s1
+script-stops	"$ABACUS" -f a.dat --script s2
+script-expr	"$ABACUS" -f a.dat script e1
+source-file	"$ABACUS" -f a.dat source a.dat bal
+reload-cmd	"$ABACUS" -f a.dat reload
+opt-illegal-long	"$ABACUS" -f a.dat --bogus bal
+opt-illegal-short	"$ABACUS" -f a.dat -Mx bal
+opt-bundle	"$ABACUS" -f a.dat -MC reg
+opt-bundle-file-glued	"$ABACUS" -fa.dat bal
+opt-missing-arg	"$ABACUS" -f a.dat -b
+opt-single-dash	"$ABACUS" -f a.dat bal -
+opt-version-midway	"$ABACUS" -f a.dat --version --bogus
+opt-no-abbrev	"$ABACUS" -f a.dat --colu=80 bal
+opt-lot-matching	"$ABACUS" -f a.dat --lot-matching x bal
+opt-now-garbage	"$ABACUS" -f a.dat --now=garbage bal
+opt-price-exp	"$ABACUS" -f a.dat -Z 1x bal
+opt-options-list	"$ABACUS" -f a.dat --options eval 1
+env-file	env -u ABACUS ABACUS_FILE=a.dat "$ABACUS" bal
+env-depth	env -u ABACUS ABACUS_FILE=a.dat ABACUS_DEPTH=1 "$ABACUS" bal
+env-args-only	ABACUS_NO_TOTAL=1 "$ABACUS" --args-only -f a.dat bal
+init-file	env -u ABACUS "$ABACUS" --init-file rc1 bal
+init-file-missing	"$ABACUS" --init-file nothere -f a.dat bal
+stdin-journal	"$ABACUS" -f - bal < a.dat

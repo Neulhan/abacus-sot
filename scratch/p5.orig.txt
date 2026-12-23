@@ -1,0 +1,354 @@
+### bal\nquit\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### bal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### bal :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+###   bal --no-total  \n# c\n\n\nreg\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+24-Jan-01 Salary                Assets:Bank                 $100.00      $100.00
+                                Income:Pay                 $-100.00            0
+24-Jan-05 Shop                  Expenses:Food                $20.00       $20.00
+                                Assets:Bank                 $-20.00            0
+rc=0
+### bal\n :: /work/build/abacus -f a.dat --no-total
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+rc=0
+### bal --depth 1\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets
+              $20.00  Expenses
+            $-100.00  Income
+--------------------
+                   0
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### bal "Assets\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Unterminated string, expected '"'
+rc=1
+### bal Assets\\\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Invalid use of backslash
+rc=1
+### quitter\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+rc=0
+### q\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Unrecognized command 'q'
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### exit\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Unrecognized command 'exit'
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### !bal\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Failed to expand history reference '!bal'
+rc=1
+### bal !x\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Failed to expand history reference 'bal !x'
+rc=1
+### eval 1+2\neval 3*4\n :: /work/build/abacus --args-only
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: No journal file was specified (please use -f)
+rc=1
+### echo hi\nreload\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+hi
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### source a.dat\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### -f a.dat bal\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### --now=2024/01/03 reg\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+24-Jan-01 Salary                Assets:Bank                 $100.00      $100.00
+                                Income:Pay                 $-100.00            0
+24-Jan-05 Shop                  Expenses:Food                $20.00       $20.00
+                                Assets:Bank                 $-20.00            0
+rc=0
+### push\nbal\npop\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### pop\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Assertion failed in "/work/src/global.h", line 125:void abacus::global_scope_t::pop_report():
+rc=1
+### --no-total\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### -f\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+While parsing option '-f'
+Error: No argument provided for --file
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### bal -f nothere\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### bal\nbal\n :: /work/build/abacus -f nothere
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Cannot read journal file "/work/scratch/nothere"
+rc=1
+### bal\n :: /work/build/abacus
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: No journal file was specified (please use -f)
+rc=1
+### bal\n :: /work/build/abacus --args-only
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: No journal file was specified (please use -f)
+rc=1
+### bal\n :: /work/build/abacus --version
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+rc=0
+### version\nbal\n :: /work/build/abacus -f a.dat
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+Error: Unrecognized command 'version'
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### bal\n :: /work/build/abacus -f a.dat --options
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+===============================================================================
+[Global scope options]
+
+[Session scope options]
+                  --file = a.dat                                     -f
+
+[Report scope options]
+===============================================================================
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### bal :: /work/build/abacus -f a.dat --script /dev/stdin
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+###  :: /work/build/abacus -f a.dat --script s1
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+24-Jan-01 Salary                Assets:Bank                 $100.00      $100.00
+                                Income:Pay                 $-100.00            0
+24-Jan-05 Shop                  Expenses:Food                $20.00       $20.00
+                                Assets:Bank                 $-20.00            0
+Error: Unrecognized command 'bogus'
+rc=1
+###  :: /work/build/abacus -f a.dat --script=s2
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+2
+rc=0
+###  :: /work/build/abacus -f a.dat script s2
+rc=0
+###  :: /work/build/abacus --args-only script s2
+rc=0
+###  :: /work/build/abacus -f a.dat --script s2 bal
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+2
+rc=0
+### bal\neval 5\n :: /work/build/abacus -f a.dat script
+rc=0
+### bal\neval 5\n :: /work/build/abacus -f a.dat script -
+Error: illegal option --
+rc=1
+### bal\n :: /work/build/abacus -f a.dat source s2
+While parsing file "/work/scratch/s2", line 1:
+Error: Directive 'bal' requires an argument
+rc=1

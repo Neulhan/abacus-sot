@@ -1,0 +1,164 @@
+### /work/build/abacus --init-file rc7 bal
+While parsing file "/work/scratch/rc7", line 1:
+While parsing option '--lot-matching'
+Error: Unknown lot-matching policy 'x': must be 'fifo', 'lifo', or 'none'
+rc=1
+### /work/build/abacus --init-file rc8 bal
+While parsing file "/work/scratch/rc8", line 1:
+While parsing option '--depth'
+Error: No argument provided for --depth
+rc=1
+### /work/build/abacus --init-file rc9 reg
+24-Jan-01 Salary                Assets:Bank                 $100.00      $100.00
+                                Income:Pay                 $-100.00            0
+24-Jan-05 Shop                  Expenses:Food                $20.00       $20.00
+                                Assets:Bank                 $-20.00            0
+rc=0
+### /work/build/abacus --init-file rc10 bal
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### /work/build/abacus --init-file rc11 bal
+While parsing file "/work/scratch/rc11", line 2:
+Error: Unexpected whitespace at beginning of line
+rc=1
+### /work/build/abacus --init-file rc12 bal
+              $80.00  Assets
+              $20.00  Expenses
+            $-100.00  Income
+--------------------
+                   0
+rc=0
+### /work/build/abacus --init-file rc13 bal
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### /work/build/abacus --init-file rc14 bal
+While parsing file "/work/scratch/rc14", line 3:
+Error: Illegal option --auto
+rc=1
+### /work/build/abacus --init-file rc15 bal
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### /work/build/abacus --init-file rc1 --init-file rc2 bal
+              $80.00  Assets
+              $20.00  Expenses
+            $-100.00  Income
+--------------------
+                   0
+rc=0
+### /work/build/abacus --init-file rc1 --version
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+rc=0
+### /work/build/abacus --verbose --version
+    3ms  [INFO]  Abacus starting
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+   22ms  [INFO]  Abacus ended
+rc=0
+### /work/build/abacus --help
+execlp: man: No such file or directory
+rc=0
+### /work/build/abacus -h
+execlp: man: No such file or directory
+rc=0
+### /work/build/abacus -f a.dat --version --bogus
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+rc=0
+### /work/build/abacus -f a.dat --bogus --version
+Error: Illegal option --bogus
+rc=1
+### /work/build/abacus -f a.dat --options eval 1
+===============================================================================
+[Global scope options]
+
+[Session scope options]
+                  --file = a.dat                                     -f
+
+[Report scope options]
+===============================================================================
+1
+rc=0
+### /work/build/abacus -f a.dat echo --options x
+===============================================================================
+[Global scope options]
+
+[Session scope options]
+                  --file = a.dat                                     -f
+
+[Report scope options]
+                  --base                                             ?normalize
+===============================================================================
+x
+rc=0
+### /work/build/abacus --bogus
+Error: Illegal option --bogus
+rc=1
+### /work/build/abacus -f a.dat -f a.dat bal
+             $160.00  Assets:Bank
+              $40.00  Expenses:Food
+            $-200.00  Income:Pay
+--------------------
+                   0
+rc=0
+### /work/build/abacus bal --args-only -f a.dat
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### /work/build/abacus -f a.dat bal -- --args-only
+rc=0
+### /work/build/abacus -f a.dat reg --columns=30 -M
+24-Jan-01 - 24-Jan.. ..ank $80.00 $80.00
+                     ..ood $20.00 $100.00
+                     ..Pay $-100.00    0
+rc=0
+### /work/build/abacus -f a.dat -Z 1x bal
+Error: Invalid unit 'x' for --price-exp; expected s, m, h, d, or w
+rc=1
+### /work/build/abacus -f a.dat --decimal-places=x bal
+Error: bad lexical cast: source type value could not be interpreted as target
+rc=1
+### /work/build/abacus -f a.dat --period-shift=x bal
+Error: stoi
+rc=1
+### /work/build/abacus -f a.dat --start-of-week=x bal
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
+### /work/build/abacus -f a.dat --price-exp= bal
+Error: Missing argument for --price-exp
+rc=1
+### /work/build/abacus -f a.dat --price-exp=-1 bal
+Error: --price-exp value must be non-negative: -1
+rc=1
+### /work/build/abacus -f a.dat --price-exp=1w bal
+              $80.00  Assets:Bank
+              $20.00  Expenses:Food
+            $-100.00  Income:Pay
+--------------------
+                   0
+rc=0
