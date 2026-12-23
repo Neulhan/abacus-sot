@@ -1,0 +1,1 @@
+printf 'push\nbal --no-total\npop\nbal\n' | "$ABACUS" -f a.dat
