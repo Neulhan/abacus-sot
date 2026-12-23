@@ -209,7 +209,7 @@ fn build_graph() -> Vec<Edge> {
             }
             for (_, pr) in &p.comms[id].prices {
                 let pb = p.comms[pr.comm].base;
-                if pb == id || pb == 0 {
+                if pb == id {
                     continue;
                 }
                 if !idx.contains_key(&key(id, pb)) {
@@ -224,7 +224,7 @@ fn build_graph() -> Vec<Edge> {
             }
             for (when, pr) in &p.comms[id].prices {
                 let pb = p.comms[pr.comm].base;
-                if pb == id || pb == 0 {
+                if pb == id {
                     continue;
                 }
                 if let Some(&ei) = idx.get(&key(id, pb)) {
@@ -583,54 +583,104 @@ pub fn value_of(a: &Amount, target: Option<CommId>, when: Option<DateTime>) -> O
 pub fn load_price_db(path: &str) -> Out<()> {
     let text = match std::fs::read(path) {
         Ok(b) => String::from_utf8_lossy(&b).to_string(),
-        Err(_) => return fail_msg(&format!("Could not find specified price-db file {}", path)),
+        Err(_) => return fail_msg(&format!("Could not find specified price-db file  \"{}\"", path)),
     };
-    for line in text.lines() {
+    let mut xacts = 0;
+    for (n, line) in text.lines().enumerate() {
         let l = line.trim_end();
         if let Some(rest) = l.strip_prefix('P') {
             if rest.starts_with(|c: char| c == ' ' || c == '\t') {
                 if let Err(m) = parse_price_line(rest.trim()) {
-                    return fail_msg(&m);
+                    return fail_raw(format!("While parsing file \"{}\", line {}:\nError: {}\n", path, n + 1, m));
                 }
             }
-        } else if !l.is_empty() && !l.starts_with(|c: char| c == ';' || c == '#' || c == '*' || c == '|' || c == '%') {
-            if l.starts_with(|c: char| c.is_ascii_digit()) {
-                return fail_msg("Transactions not allowed in price history file");
-            }
+        } else if l.starts_with(|c: char| c.is_ascii_digit()) {
+            xacts += 1;
         }
+    }
+    if xacts > 0 {
+        return fail_msg("Transactions not allowed in price history file");
     }
     Ok(())
 }
 
-/// `P` line body: `date [time] SYMBOL price` (commodity_pool_t::parse_price_directive).
-pub fn parse_price_line(arg: &str) -> Result<(), String> {
-    let mut parts = arg.splitn(2, char::is_whitespace);
-    let d = parts.next().unwrap_or("");
-    let mut rest = parts.next().unwrap_or("").trim_start();
+/// `next_element`: (first word, text after the blanks that follow it); None when nothing follows.
+fn next_element(s: &str) -> Option<(&str, &str)> {
+    let end = s.find(|c: char| c == ' ' || c == '\t').unwrap_or(s.len());
+    let rest = s[end..].trim_start_matches(|c: char| c == ' ' || c == '\t');
     if rest.is_empty() {
-        return Err("Pricing entry failed to parse".into());
+        None
+    } else {
+        Some((&s[..end], rest))
     }
-    let date = parse_date(d).map_err(|_| "Pricing entry failed to parse".to_string())?;
-    let mut secs = 0;
-    if let Some(t) = rest.split_whitespace().next() {
-        if t.as_bytes().first().map_or(false, |c| c.is_ascii_digit()) && t.contains(':') {
-            let ps: Vec<i32> = t.split(':').filter_map(|x| x.parse().ok()).collect();
-            if ps.len() >= 2 {
-                secs = ps[0] * 3600 + ps[1] * 60 + ps.get(2).copied().unwrap_or(0);
+}
+
+/// `commodity_t::parse_symbol(char*&, string&)`: a quoted name, or the next blank-delimited word.
+fn take_symbol(p: &str) -> Result<(String, &str), String> {
+    if let Some(r) = p.strip_prefix('"') {
+        match r.find('"') {
+            Some(q) => {
+                let rest = &r[q + 1..];
+                let rest = rest.strip_prefix(' ').unwrap_or(rest);
+                if q == 0 {
+                    return Err("Failed to parse commodity".into());
+                }
+                Ok((r[..q].to_string(), rest))
             }
-            rest = rest[t.len()..].trim_start();
+            None => Err("Quoted commodity symbol lacks closing quote".into()),
+        }
+    } else {
+        match next_element(p) {
+            Some((s, r)) => Ok((s.to_string(), r)),
+            None if p.is_empty() => Err("Failed to parse commodity".into()),
+            None => Ok((p.to_string(), "")),
         }
     }
-    let b = rest.as_bytes();
-    let mut i = 0;
-    let sym = parse_symbol_at(b, &mut i)?;
-    let rest2 = rest[i..].trim_start();
-    let (price, _) = Amount::parse(rest2, PARSE_NO_MIGRATE)?;
-    let c = find_or_create_comm(&sym);
-    if price.has_commodity() && comm_base(c) == comm_base(price.comm) {
-        return Err(format!("A price directive may not use the same commodity for both source and price: {}", sym));
+}
+
+/// `P` line body: `date [time] SYMBOL price` (commodity_pool_t::parse_price_directive).
+pub fn parse_price_line(arg: &str) -> Result<(), String> {
+    let (date_field, time_field) = match next_element(arg.trim_start()) {
+        Some(x) => x,
+        None => return Err("Pricing entry failed to parse".into()),
+    };
+    let first_digit = |s: &str| s.as_bytes().first().map_or(false, |c| c.is_ascii_digit());
+    let symbol: String;
+    let rest: &str;
+    let when: DateTime;
+    if first_digit(time_field) {
+        let (t, sp) = match next_element(time_field) {
+            Some(x) => x,
+            None => return Err("Pricing entry failed to parse".into()),
+        };
+        when = parse_datetime(&format!("{} {}", date_field, t))?;
+        let (s, r) = take_symbol(sp)?;
+        symbol = s;
+        rest = r;
+    } else if first_digit(date_field) {
+        when = DateTime { date: parse_date(date_field)?, secs: 0 };
+        let (s, r) = take_symbol(time_field)?;
+        symbol = s;
+        rest = r;
+    } else {
+        symbol = date_field.to_string();
+        rest = time_field;
+        when = current_time();
     }
-    add_price(c, DateTime { date, secs }, price);
+    let (price, _) = Amount::parse(rest.trim_start(), PARSE_NO_MIGRATE)?;
+    if price.has_commodity() {
+        let pc = price.comm;
+        let fl = comm_flags(pc);
+        if comm_precision(pc) == 0 && fl & F_KNOWN == 0 && fl & F_NO_MIGRATE == 0 {
+            set_comm_precision(pc, price.prec);
+            add_comm_flags(pc, F_PREC_FROM_PRICE);
+        }
+    }
+    let c = find_or_create_comm(&symbol);
+    if price.has_commodity() && comm_base(c) == comm_base(price.comm) {
+        return Err(format!("A price directive may not use the same commodity for both source and price: {}", symbol));
+    }
+    add_price(c, when, price);
     add_comm_flags(c, F_KNOWN);
     Ok(())
 }
@@ -707,6 +757,9 @@ pub fn print_map(moment: Option<DateTime>) -> String {
         out.push_str(&format!("{}[label=\"{}\"];\n", vertex_index(id), unquote_symbol(&comm_base_symbol(id))));
     }
     for e in &edges {
+        if comm_flags(e.a) & F_BUILTIN != 0 || comm_flags(e.b) & F_BUILTIN != 0 {
+            continue;
+        }
         if let Some(m) = moment {
             if edge_point(e, m, None).is_none() {
                 continue;
@@ -720,6 +773,10 @@ pub fn print_map(moment: Option<DateTime>) -> String {
     out
 }
 
+/// `base_symbol()`: the symbol without the quotes that `symbol()` adds.
 fn unquote_symbol(s: &str) -> String {
-    s.to_string()
+    match s.strip_prefix('"').and_then(|r| r.strip_suffix('"')) {
+        Some(inner) => inner.to_string(),
+        None => s.to_string(),
+    }
 }

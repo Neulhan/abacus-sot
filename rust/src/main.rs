@@ -112,6 +112,26 @@ fn main() {
         }
         die("No journal file was specified (please use -f)");
     }
+    // quote download settings and the price database (session.cc / report.cc), via pool.rs
+    {
+        let leeway = match o.get("price_exp") {
+            Some(v) => match pool::parse_leeway_seconds(v) {
+                Ok(n) => Some(n),
+                Err(m) => die(&m),
+            },
+            None => None,
+        };
+        pool::set_quote_options(o.has("download"), o.get("getquote").cloned(), leeway);
+        let db = match o.get("price_db") {
+            Some(p) => Some(p.clone()),
+            None => std::env::var("HOME").ok().map(|h| format!("{}/.pricedb", h)).filter(|p| std::path::Path::new(p).exists()),
+        };
+        if let Some(p) = db {
+            if let Err(report::Failure::Msg(m)) = pool::load_price_db(&p) {
+                die(&m);
+            }
+        }
+    }
     let mut j = journal::Journal::default();
     j.permissive = o.has("permissive");
     j.pedantic = o.has("pedantic");
@@ -155,6 +175,9 @@ fn main() {
         if c.trim().parse::<i64>().is_err() {
             die("bad lexical cast: source type value could not be interpreted as target");
         }
+    }
+    if !matches!(cmd::lookup(cmd.as_str()), Some(cmd::Cmd::Pre(_))) {
+        pool::prefetch_quotes();
     }
     let ctx = report::Ctx { j: &j, o: &o };
     let mut out = String::new();
