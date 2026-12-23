@@ -1,0 +1,20 @@
+timelog-print|-f a.dat print
+timelog-bal|-f a.dat bal
+timelog-bal-flat|-f a.dat bal --flat
+timelog-bal-base|-f a.dat bal --base
+timelog-reg|-f a.dat reg
+timelog-reg-base|-f a.dat reg --base
+timelog-reg-daily|-f a.dat reg --daily
+timelog-csv|-f a.dat csv
+timelog-equity|-f a.dat equity
+timelog-select|-f a.dat select 'account, amount from posts'
+timelog-raw|-f a.dat print --raw
+units-print|-f b.dat print
+units-bal|-f b.dat bal
+units-bal-base|-f b.dat bal --base
+units-reg|-f b.dat reg Work
+units-eval|eval '90m + 1h'
+units-eval-h|eval '1.5h'
+units-eval-m|eval '3600s'
+units-bal-flat-depth|-f b.dat bal --depth 1
+units-commodities|-f b.dat commodities

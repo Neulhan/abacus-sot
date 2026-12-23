@@ -1,0 +1,2 @@
+time-colon-bal|-f a.dat --time-colon bal
+time-colon-reg|-f a.dat --time-colon reg

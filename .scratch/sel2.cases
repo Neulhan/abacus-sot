@@ -1,0 +1,1 @@
+collect-clause|-f a.dat select 'account, amount, total from posts collect abs(amount)'
