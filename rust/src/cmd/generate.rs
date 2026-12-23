@@ -5,7 +5,9 @@
 // Each generated transaction is parsed and then printed by `print` before the next one
 // is generated (precisions learned while parsing show in later transactions).
 use crate::err::*;
-use crate::journal::Journal;
+use crate::amount::*;
+use crate::journal::{Journal, State};
+use crate::width::justify_into;
 use crate::opts::Opts;
 use crate::report::Ctx;
 use crate::times::*;
@@ -287,11 +289,15 @@ impl Gen {
         let (must_balance, is_virtual) = self.account(out, no_amount);
         out.push_str("  ");
         if !no_amount {
-            let (_, comm) = self.amount(out, false, "");
+            let (text, comm) = self.amount(out, false, "");
+            // The original reads the generated amount back as a value, which teaches the
+            // commodity its display style and precision before the transaction is parsed.
+            let _ = Amount::parse(&text, 0);
             if self.truth() != 0 {
                 let mut buf = String::new();
                 buf.push_str(if self.truth() != 0 { " @ " } else { " @@ " });
                 let (t, _) = self.amount(&mut buf, true, &comm);
+                let _ = Amount::parse(&t, 0);
                 if !t.is_empty() {
                     out.push_str(&buf);
                 }
@@ -419,17 +425,165 @@ pub fn run(o: &Opts, _args: &[String], out: &mut String) -> Out<()> {
     po.unset("head");
     po.unset("seed");
     let mut g = new_gen(seed);
+    // The original parses each transaction as it goes, but `print` only collects the
+    // transactions and writes them when the run ends, so parse everything first.
+    let mut j = Journal::default();
     for _ in 0..quantity {
         let text = g.xact();
-        let mut j = Journal::default();
+        let before = j.errors.len();
         j.parse_file_text(&text, "", 0);
-        if !j.errors.is_empty() {
-            let mut m: String = j.errors.concat();
+        if j.errors.len() > before {
+            let mut m: String = j.errors[before..].concat();
             m.push_str(&format!("While parsing generated transaction (seed {}):\n{}", seed, text));
             return fail_raw(m);
         }
-        let ctx = Ctx { j: &j, o: &po };
-        super::print::run(&ctx, &[], out)?;
     }
+    print_xacts(&j, &po, out);
     Ok(())
+}
+
+fn print_note(out: &mut String, note: &str, next_line: bool, columns: usize, prior: usize) {
+    if next_line || (columns > 0 && (columns <= prior + 3 || note.chars().count() > columns - (prior + 3))) {
+        out.push_str("\n    ;");
+    } else {
+        out.push_str("  ;");
+    }
+    // the stored note has its leading blank trimmed; the original keeps it
+    out.push(' ');
+    let mut sep = false;
+    for c in note.chars() {
+        if c == '\n' {
+            sep = true;
+        } else {
+            if sep {
+                out.push_str("\n    ; ");
+                sep = false;
+            }
+            out.push(c);
+        }
+    }
+}
+
+/// print.cc `print_xacts` for the transactions of `j`, in order, separated by a blank line.
+fn print_xacts(j: &Journal, o: &Opts, out: &mut String) {
+    let columns: usize = o.get("columns").and_then(|s| s.trim().parse().ok()).unwrap_or(80);
+    let account_width0: usize = o.get("account_width").and_then(|s| s.trim().parse().ok()).unwrap_or(36);
+    let amount_width: i32 = o.get("amount_width").and_then(|s| s.trim().parse().ok()).unwrap_or(12);
+    let fmt = |d: Date| match o.get("date_format") {
+        Some(f) => strftime(f, d, 0),
+        None => format_date_written(d),
+    };
+    for (xi, x) in j.xacts.iter().enumerate() {
+        if xi > 0 {
+            out.push('\n');
+        }
+        let mut leader = fmt(x.date);
+        if let Some(a) = x.aux {
+            leader.push('=');
+            leader.push_str(&fmt(a));
+        }
+        leader.push(' ');
+        leader.push_str(match x.state {
+            State::Cleared => "* ",
+            State::Pending => "! ",
+            _ => "",
+        });
+        if !x.code.is_empty() {
+            leader.push_str(&format!("({}) ", x.code));
+        }
+        leader.push_str(&x.payee);
+        out.push_str(&leader);
+        if !x.note.is_empty() {
+            print_note(out, &x.note, x.ext.note_on_next_line, columns, leader.chars().count());
+        }
+        out.push('\n');
+
+        let pids: Vec<usize> = x.posts.clone();
+        let name_of = |pid: usize| -> String {
+            let p = &j.posts[pid];
+            let mut s = String::new();
+            if x.state == State::Uncleared {
+                match p.state {
+                    Some(State::Cleared) => s.push_str("* "),
+                    Some(State::Pending) => s.push_str("! "),
+                    _ => {}
+                }
+            }
+            let full = &j.accounts[p.account].full;
+            match p.virt {
+                2 => s.push_str(&format!("[{}]", full)),
+                1 => s.push_str(&format!("({})", full)),
+                _ => s.push_str(full),
+            }
+            s
+        };
+        let mut account_width = account_width0;
+        for &pid in &pids {
+            account_width = account_width.max(name_of(pid).chars().count());
+        }
+        for &pid in &pids {
+            let p = &j.posts[pid];
+            if p.generated {
+                continue;
+            }
+            out.push_str("    ");
+            let name = name_of(pid);
+            if p.ext.calculated {
+                out.push_str(&name);
+            } else {
+                out.push_str(&name);
+                let slip = account_width - name.chars().count();
+                let mut amt = String::new();
+                let mut shown: Option<Amount> = None;
+                if let Some(a) = &p.amount {
+                    let mut a = a.clone();
+                    // Cost plus a user tag: the lot price and date are filled in and shown.
+                    if let (Some(cost), Some(ann)) = (&p.cost, a.annotation()) {
+                        if ann.tag.is_some() && ann.price.is_none() && !a.is_realzero() {
+                            let mut ann = ann.clone();
+                            if let Ok(mut unit) = cost.div(&a) {
+                                unit = unit.abs();
+                                let round = a.prec as i32 + comm_precision(cost.comm) as i32 + EXTEND as i32;
+                                unit.roundto(round);
+                                ann.price = Some(Box::new(unit));
+                            }
+                            if ann.date.is_none() {
+                                ann.date = Some(p.date.unwrap_or(x.date));
+                            }
+                            ann.flags = 0;
+                            a = a.annotate(&ann);
+                        }
+                    }
+                    let text = a.print_flags(true);
+                    justify_into(&mut amt, &text, amount_width, true);
+                    shown = Some(a);
+                }
+                let lead = amt.len() - amt.trim_start().len();
+                let mut trailer = String::new();
+                if slip + lead < 2 {
+                    trailer.push_str(&" ".repeat(2 - (slip + lead)));
+                }
+                trailer.push_str(&amt);
+                if let (Some(cost), Some(a)) = (&p.cost, &shown) {
+                    if !p.cost_calculated {
+                        let op = if p.ext.cost_in_full { "@@" } else { "@" };
+                        let v = if p.ext.cost_in_full { Some(cost.abs()) } else { cost.div(a).ok().map(|u| u.abs()) };
+                        if let Some(v) = v {
+                            trailer.push_str(&format!(" {} {}", op, v));
+                        }
+                    }
+                }
+                if !trailer.is_empty() {
+                    if slip > 0 {
+                        out.push_str(&" ".repeat(slip));
+                    }
+                    out.push_str(&trailer);
+                }
+            }
+            if !p.note.is_empty() {
+                print_note(out, &p.note, p.ext.note_on_next_line, columns, 4 + account_width);
+            }
+            out.push('\n');
+        }
+    }
 }

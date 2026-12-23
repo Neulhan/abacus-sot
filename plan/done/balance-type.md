@@ -1,7 +1,7 @@
 # balance-type 완료 보고
 
 ## 통과 수
-- `compare/full/balance-type/` 37/40, `compare/cases/` 158/160 (실패는 알려진 `found-noargs`, `register-multi_28`).
+- `compare/full/balance-type/` 40/40, `compare/cases/` 158/160 (실패는 알려진 `found-noargs`, `register-multi_28`).
 
 ## 한 것
 - `balance.rs`: 곱셈·나눗셈(`mul_amount`/`div_amount`, 원본 오류 문구), `value_with`, 상품 하나 뽑기 오류(`commodity_amount_checked`), fifo/lifo 정렬(`lot_order`), `average_lot_prices`, 열 너비 계산에서 ANSI 제거.
@@ -16,8 +16,9 @@
 - `cmds.rs` `finish_register`: 정렬 키가 주석 있는 금액을 보고, 비교는 `sort_keys_lt`.
 - `value.rs`: Balance*Amount 에서 단일 금액은 단순화 뒤 곱, 다중 상품은 `While multiplying ...` 문맥이 붙은 오류.
 
+3차: `generate` 가 `cmd::print` 를 기다리지 않도록 `generate.rs` 안에 거래 출력기(print.cc `print_xact` 의 생성기에 필요한 부분)를 넣었다. 원본과 다른 시드 16개(`--head 40`)도 글자까지 같다. `journal.rs` 의 `PostExt`/`XactExt` 에 `calculated`, `cost_in_full`, `note_on_next_line` 을 더하고 파서가 채운다. print 작업이 끝나면 이 출력기를 `print::run` 으로 바꿔도 된다.
+
 ## 남은 것
-- `gen-seed1/7/42` 3개: `cmd::print` 가 아직 없어 `아직 안 됨: cmd::print` 로 끝난다. 난수·거래 글·파싱은 맞다. print 가 되면 거래 단위 출력이 맞는지 확인해야 한다(`--head` 를 print 쪽에서 빼고 넘기는 것).
 - `stats` 의 파일 목록은 게시물에 원본 경로(`ext.pos`)가 채워져야 정확하다. 지금은 비면 `-f` 로 준 파일을 쓴다.
 
 ## 틀렸다가 고친 판단
