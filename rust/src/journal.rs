@@ -2031,7 +2031,7 @@ impl Journal {
                 continue;
             }
             let bal_virt = p.virt == 2;
-            let v: Option<Amount> = p.cost.clone().or_else(|| p.amount.clone());
+            let v: Option<Amount> = p.cost.clone().or_else(|| p.amount.clone()).map(|a| a.reduced());
             match v {
                 Some(a) => {
                     any_amount = true;
@@ -2236,7 +2236,13 @@ impl Journal {
             let mag = self.magnitude(xi);
             return Err(unbalanced(self, &vbalance, &mag, path, line0, last, blk));
         }
-        // all-null xact etc: fine
+        // xact_t::finalize phase 9: every posting amount is reduced (90m -> 5400s)
+        let pids = self.xacts[xi].posts.clone();
+        for pid in pids {
+            if let Some(a) = self.posts[pid].amount.as_mut() {
+                a.reduce();
+            }
+        }
         Ok(())
     }
 

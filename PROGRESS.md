@@ -20,7 +20,7 @@
 | xact / draft / entry | 옮김 (compare/full/xact 20개) | 자동 거래(`=`)는 적용 안 함. 금액 뒤 `@` 는 원본이 비정상 종료해서 항목 없음 |
 | 질의어 | 옮김 (compare/full/query 20개) | `(`, `&|!`, `@ # % =`, `expr`, 따옴표, `tag==값`. w/query-select 의 query.rs 를 옮김. `show/only/bold/for` 구역은 파서만 있고 명령에서 안 씀 |
 | 지시어 | 옮김 (compare/full/directives 19개) | `apply account/tag/year/fixed`, `alias`, `bucket`, `check/assert`, `comment`, `C`, `D`, `N`, `--옵션` 줄 등. w/directives 의 directives.rs, timelog.rs 를 옮김 |
-| timelog (`i`/`o`) | 일부 | 거래는 만들어지나 `s/m/h` 단위 환산(`1.50h`)이 없어 `5400s` 로 나옴 (reduce/unreduce 는 w/amount 에 있음) |
+| timelog (`i`/`o`) / 시간 단위 | 옮김 (compare/full/timelog 20개) | 읽을 때 `90m`→`5400s`, balance/register/budget/cleared 에서만 `1.50h` 로 보임. 안 한 것: 타임로그 `bal -E` 의 `0s` 줄. sot/facts/time-units.md |
 | prices / pricedb / pricemap | 있음 | 확인 필요 |
 | xml | 안 함 | 계정 id 가 원본 힙 주소라 글자 단위로 재현할 수 없음 |
 | select | 옮김 (compare/full/select 20개) | w/query-select 의 select.rs 를 옮김. 열의 주 식별자는 식 텍스트에서 찾고 절 나누기는 손으로 짬. `collect total` 처럼 스스로 참조하는 식은 원본과 다름 |
@@ -33,5 +33,5 @@
 ## 최근 갱신
 - period, emacs/lisp, bal --related, 옵션 이름 식별자(`date` 포함), 계정 범위 `date`(가족 최신 거래일) 정렬 지원.
 - 남은 차이(퍼즈): `bal -n/--collapse`, `--average`, `-G/--gain`, `--display amount>5`, `--anon`, `--by-payee`, `--total-data`, `--percent`.
-- 미이식: `format`/`template`/`parse`(힙 주소 출력, 재현 불가), `xml`(동일), `generate --seed`, 타임로그 s/m/h 단위 표시.
+- 미이식: `format`/`template`/`parse`(힙 주소 출력, 재현 불가), `xml`(동일), `generate --seed`.
 - 알려진 실패: sot/cases reg-sort-amount, reg-gain, cmd-generate-seed, cmd-format-precmd; compare/cases register-multi_28.

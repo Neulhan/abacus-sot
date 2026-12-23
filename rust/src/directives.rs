@@ -50,6 +50,66 @@ pub fn commodity_larger(comm: CommId) -> Option<Amount> {
     CONV.with(|c| c.borrow().larger.get(&comm_base(comm)).cloned())
 }
 
+/// session.cc set_session_context: `1.0m = 60s` and `1.00h = 60m` are always known, so time
+/// amounts reduce to seconds when read and show in the largest unit when reported.
+pub fn init_time_conversions() {
+    for (l, s) in [("1.0m", "60s"), ("1.00h", "60m")] {
+        if let (Ok((larger, _)), Ok((smaller, _))) = (Amount::parse(l, PARSE_NO_REDUCE), Amount::parse(s, PARSE_NO_REDUCE)) {
+            let (lc, sc) = (larger.comm, smaller.comm);
+            let _ = link_conversion(larger, smaller);
+            add_comm_flags(lc, F_TIMEUNIT);
+            add_comm_flags(sc, F_TIMEUNIT);
+        }
+    }
+}
+
+/// amount_t::parse_conversion on two parsed amounts.
+fn link_conversion(larger: Amount, smaller: Amount) -> Result<(), String> {
+    let number = |a: &Amount| {
+        let mut n = a.clone();
+        n.set_comm(0);
+        n
+    };
+    let (mut larger, mut smaller) = (larger, smaller);
+    if !larger.is_realzero() {
+        let n = number(&larger);
+        if let (Ok(s), Ok(l)) = (smaller.div(&n), larger.div(&n)) {
+            smaller = s;
+            larger = l;
+        }
+    }
+    larger = larger.mul(&number(&smaller));
+    if larger.has_commodity() && smaller.has_commodity() {
+        let (lc, sc) = (larger.comm, smaller.comm);
+        let (links_small, links_large) = CONV.with(|c| {
+            let c = c.borrow();
+            (c.smaller.clone(), c.larger.clone())
+        });
+        let mut cur = sc;
+        while let Some(s) = links_small.get(&cur) {
+            if s.comm == lc {
+                return Err("Commodity conversion would create a cycle".to_string());
+            }
+            cur = s.comm;
+        }
+        let mut cur = lc;
+        while let Some(l) = links_large.get(&cur) {
+            if l.comm == sc {
+                return Err("Commodity conversion would create a cycle".to_string());
+            }
+            cur = l.comm;
+        }
+    }
+    if larger.has_commodity() {
+        add_comm_flags(larger.comm, comm_flags(smaller.comm) | F_NOMARKET);
+        CONV.with(|c| c.borrow_mut().smaller.insert(larger.comm, smaller.clone()));
+    }
+    if smaller.has_commodity() {
+        CONV.with(|c| c.borrow_mut().larger.insert(smaller.comm, larger.clone()));
+    }
+    Ok(())
+}
+
 fn base() -> usize {
     BASES.with(|b| b.borrow().last().copied().unwrap_or(0))
 }

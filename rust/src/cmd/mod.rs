@@ -38,11 +38,25 @@ fn wrap(r: Out<String>, out: &mut String) -> Out<()> {
 fn accounts(c: &Ctx, a: &[String], o: &mut String) -> Out<()> {
     wrap(crate::report::cmd_accounts(c, a), o)
 }
+/// Run a report whose amounts go through display_value (time amounts in the largest unit).
+fn displayed(c: &Ctx, f: impl FnOnce() -> Out<()>) -> Out<()> {
+    let on = !(c.o.has("base") || c.o.has("exchange"));
+    crate::value::set_display_unreduce(on);
+    let r = f();
+    crate::value::set_display_unreduce(false);
+    r
+}
 fn balance(c: &Ctx, a: &[String], o: &mut String) -> Out<()> {
-    wrap(balance::cmd_balance(c, a), o)
+    displayed(c, || wrap(balance::cmd_balance(c, a), o))
 }
 fn register(c: &Ctx, a: &[String], o: &mut String) -> Out<()> {
-    wrap(crate::cmds::cmd_register(c, a), o)
+    displayed(c, || wrap(crate::cmds::cmd_register(c, a), o))
+}
+fn budget(c: &Ctx, a: &[String], o: &mut String) -> Out<()> {
+    displayed(c, || balance::run_budget(c, a, o))
+}
+fn cleared(c: &Ctx, a: &[String], o: &mut String) -> Out<()> {
+    displayed(c, || balance::run_cleared(c, a, o))
 }
 fn commodities(c: &Ctx, _a: &[String], o: &mut String) -> Out<()> {
     wrap(crate::cmds::cmd_commodities(c), o)
@@ -58,8 +72,8 @@ pub fn lookup(word: &str) -> Option<Cmd> {
     Some(match word {
         "accounts" => Report(accounts),
         "b" | "bal" | "balance" => Report(balance),
-        "budget" => Report(balance::run_budget),
-        "cleared" => Report(balance::run_cleared),
+        "budget" => Report(budget),
+        "cleared" => Report(cleared),
         "csv" => Report(csv::run),
         "convert" => Report(convert::run),
         "commodities" => Report(commodities),

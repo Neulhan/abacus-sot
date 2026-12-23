@@ -69,6 +69,7 @@ fn early_scan(argv: &[String]) -> (bool, Option<String>) {
 }
 
 fn real_main(argv: Vec<String>) -> i32 {
+    directives::init_time_conversions();
     let (args_only, init_file) = early_scan(&argv);
     let mut sh = Shell::new(args_only);
     if let Err(e) = sh.startup(init_file) {

@@ -191,7 +191,23 @@ impl Balance {
     pub fn print(&self, out: &mut String, first_width: i32, latter_width: i32, right: bool) {
         self.print_fit(out, first_width, latter_width, right, false)
     }
+    /// report_t::display_value for a balance: every amount in its largest time unit.
+    pub fn unreduced_display(&self) -> Balance {
+        let mut b = Balance::new();
+        b.lot_order = self.lot_order;
+        for a in &self.amounts {
+            let _ = b.add_amount(&a.unreduced());
+        }
+        b
+    }
     pub fn print_fit(&self, out: &mut String, first_width: i32, latter_width: i32, right: bool, fit: bool) {
+        if crate::value::display_unreduce() {
+            let u = self.unreduced_display();
+            crate::value::set_display_unreduce(false);
+            u.print_fit(out, first_width, latter_width, right, fit);
+            crate::value::set_display_unreduce(true);
+            return;
+        }
         let mut ef = first_width;
         let mut el = if latter_width < 0 { first_width } else { latter_width };
         if first_width > 0 && right && fit {

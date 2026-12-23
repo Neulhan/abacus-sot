@@ -784,7 +784,7 @@ pub fn all_prices() -> Vec<(CommId, DateTime, Amount)> {
 
 /// Vertex numbers as the original's graph shows them (5 built-in commodities come first).
 pub fn vertex_index(base: CommId) -> usize {
-    with_pool(|p| (1..base).filter(|&i| p.comms[i].base == i).count()) + 5
+    with_pool(|p| (1..base).filter(|&i| p.comms[i].base == i && p.comms[i].flags & F_TIMEUNIT == 0).count()) + 5
 }
 
 /// `pricemap` output (`print_map`): Graphviz text.
@@ -793,13 +793,13 @@ pub fn print_map(moment: Option<DateTime>) -> String {
     let mut out = String::from("graph G {\n");
     let n = with_pool(|p| p.comms.len());
     for id in 1..n {
-        if comm_base(id) != id || comm_flags(id) & F_BUILTIN != 0 {
+        if comm_base(id) != id || comm_flags(id) & (F_BUILTIN | F_TIMEUNIT) != 0 {
             continue;
         }
         out.push_str(&format!("{}[label=\"{}\"];\n", vertex_index(id), unquote_symbol(&comm_base_symbol(id))));
     }
     for e in &edges {
-        if comm_flags(e.a) & F_BUILTIN != 0 || comm_flags(e.b) & F_BUILTIN != 0 {
+        if (comm_flags(e.a) | comm_flags(e.b)) & (F_BUILTIN | F_TIMEUNIT) != 0 {
             continue;
         }
         if let Some(m) = moment {

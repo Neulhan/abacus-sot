@@ -17,6 +17,8 @@ pub const F_SAW_ANNOTATED: u32 = 0x200;
 pub const F_NO_MIGRATE: u32 = 0x2000;
 pub const F_APOSTROPHE: u32 = 0x4000;
 pub const F_PREC_FROM_PRICE: u32 = 0x8000;
+/// h / m / s made by the startup time conversions: `pricemap` leaves them out
+pub const F_TIMEUNIT: u32 = 0x10000;
 
 pub const A_PRICE_CALCULATED: u32 = 0x01;
 pub const A_PRICE_FIXATED: u32 = 0x02;
@@ -379,6 +381,98 @@ impl Amount {
             return Err(format!("Cannot compare amounts with different commodities: '{}' and '{}'", comm_full(self.comm), comm_full(o.comm)));
         }
         Ok(self.num.mul(&o.den).cmp(&o.num.mul(&self.den)))
+    }
+    /// in_place_reduce: walk the `smaller` chain (hours -> minutes -> seconds).
+    pub fn reduce(&mut self) {
+        let original = self.comm;
+        let mut scale = Amount::from_i64(1);
+        let mut scaled = false;
+        let mut depth = 0;
+        while self.comm != 0 {
+            let sm = match crate::directives::commodity_smaller(self.comm) {
+                Some(s) => s,
+                None => break,
+            };
+            depth += 1;
+            if depth > 100 {
+                break;
+            }
+            let mut step = sm.clone();
+            step.comm = 0;
+            let c = self.comm;
+            *self = self.mul(&step);
+            self.comm = c;
+            scale = scale.mul(&step);
+            scaled = true;
+            self.comm = sm.comm;
+        }
+        if original != 0 && original != self.comm && self.comm != 0 && comm_has_annotation(original) {
+            if let Some(mut details) = comm_annotation(original) {
+                if scaled {
+                    if let Some(p) = details.price.clone() {
+                        if let Ok(np) = p.div(&scale) {
+                            details.price = Some(Box::new(np));
+                        }
+                    }
+                }
+                self.comm = find_or_create_annotated(self.comm, &details);
+            }
+        }
+    }
+    pub fn reduced(&self) -> Amount {
+        let mut a = self.clone();
+        a.reduce();
+        a
+    }
+    /// in_place_unreduce: walk the `larger` chain while the value stays >= 1.
+    pub fn unreduce(&mut self) {
+        let mut tmp = self.clone();
+        let mut comm = self.comm;
+        let mut shifted = false;
+        let mut scale = Amount::from_i64(1);
+        let mut depth = 0;
+        let one = Amount::from_i64(1);
+        while comm != 0 {
+            let lg = match crate::directives::commodity_larger(comm) {
+                Some(l) => l,
+                None => break,
+            };
+            depth += 1;
+            if depth > 100 {
+                break;
+            }
+            let mut step = lg.clone();
+            step.comm = 0;
+            let next = match tmp.div(&step) {
+                Ok(n) => n,
+                Err(_) => break,
+            };
+            if next.abs().num.mul(&one.den).cmp(&one.num.mul(&next.den)) == std::cmp::Ordering::Less {
+                break;
+            }
+            tmp = next;
+            scale = scale.mul(&step);
+            comm = lg.comm;
+            shifted = true;
+        }
+        if shifted {
+            *self = tmp;
+            if self.comm != 0 && comm_has_annotation(self.comm) {
+                if let Some(mut details) = comm_annotation(self.comm) {
+                    if let Some(p) = details.price.clone() {
+                        details.price = Some(Box::new(p.mul(&scale)));
+                    }
+                    self.comm = find_or_create_annotated(comm, &details);
+                }
+            } else {
+                self.comm = comm;
+            }
+        }
+    }
+    pub fn unreduced(&self) -> Amount {
+        let mut a = self.clone();
+        a.unreduce();
+        a
     }
     pub fn roundto(&mut self, places: i32) {
         let scale = BigInt::pow10(places.unsigned_abs() as usize);
@@ -1024,9 +1118,11 @@ impl Amount {
         if negative {
             num = num.neg();
         }
-        let _ = flags & PARSE_NO_REDUCE;
         let mut a = Amount::from_ratio(num, den, prec, comm);
         a.keep = keep;
+        if flags & PARSE_NO_REDUCE == 0 {
+            a.reduce();
+        }
         if comm != 0 && !details.is_empty() {
             if details.flags & A_PRICE_NOT_PER_UNIT != 0 {
                 if let Some(p) = details.price.clone() {

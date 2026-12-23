@@ -2,6 +2,20 @@
 use crate::amount::*;
 use crate::times::*;
 use std::cmp::Ordering;
+use std::cell::Cell;
+
+thread_local! {
+    /// balance/register style reports show time amounts in their largest unit (display_value)
+    static DISPLAY_UNREDUCE: Cell<bool> = Cell::new(false);
+}
+
+pub fn display_unreduce() -> bool {
+    DISPLAY_UNREDUCE.with(|c| c.get())
+}
+
+pub fn set_display_unreduce(on: bool) {
+    DISPLAY_UNREDUCE.with(|c| c.set(on));
+}
 
 pub use crate::balance::*;
 
@@ -475,6 +489,17 @@ impl Value {
         }
     }
     pub fn print(&self, first_width: i32, latter_width: i32, right: bool) -> String {
+        if display_unreduce() {
+            set_display_unreduce(false);
+            let shown = match self {
+                Value::Amount(a) => Value::Amount(a.unreduced()),
+                Value::Balance(b) => Value::Balance(b.unreduced_display()),
+                other => other.clone(),
+            };
+            let s = shown.print(first_width, latter_width, right);
+            set_display_unreduce(true);
+            return s;
+        }
         let mut out = String::new();
         match self {
             Value::Void => {}
