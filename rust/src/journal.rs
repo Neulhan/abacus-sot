@@ -546,6 +546,22 @@ impl Journal {
 
     /// `journal_t::register_account` (+ the `apply account` prefix). Err = pedantic failure.
     fn register_account(&mut self, name: &str, path: &str, line: usize) -> Result<usize, String> {
+        // account_t::find_account: no empty component (a single trailing `:` is ignored)
+        let mut rest = name;
+        loop {
+            let (first, tail) = match rest.find(':') {
+                Some(i) => (&rest[..i], &rest[i + 1..]),
+                None => (rest, ""),
+            };
+            if first.is_empty() {
+                return Err("Account name contains an empty sub-account name".to_string());
+            }
+            if tail.is_empty() {
+                break;
+            }
+            rest = tail;
+        }
+        let name = name.strip_suffix(':').unwrap_or(name);
         let expanded = self.expand_alias(name);
         let full = if expanded != name {
             expanded
@@ -2019,12 +2035,18 @@ impl Journal {
                 }
                 None => {
                     let slot = if bal_virt { &mut vnull_post } else { &mut null_post };
-                    if slot.is_some() {
-                        return Err(PErr {
-                            ctx: String::new(),
-                            msg: "Only one posting with null amount allowed per transaction".into(),
-                            line: last,
-                        });
+                    if let Some(prev) = *slot {
+                        let special = |name: &str| name.chars().last().map_or(false, |c| c.is_ascii_digit() || c == ')' || c == '}' || c == ']');
+                        let cur = self.accounts[self.posts[pid].account].full.clone();
+                        let old = self.accounts[self.posts[prev].account].full.clone();
+                        let msg = if special(&cur) {
+                            format!("Posting with null amount's account may be misspelled:\n  \"{}\"", cur)
+                        } else if special(&old) {
+                            format!("Posting with null amount's account may be misspelled:\n  \"{}\"", old)
+                        } else {
+                            "Only one posting with null amount allowed per transaction".to_string()
+                        };
+                        return Err(PErr { ctx: String::new(), msg, line: last });
                     }
                     *slot = Some(pid);
                 }
