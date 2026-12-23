@@ -1,0 +1,23 @@
+Employer
+Assets:Bank:Checking                                                   $2500.00
+Income:Salary                                                         $-2500.00
+
+Gas Station
+Expenses:Auto:Gas                                                        $30.25
+Liabilities:Visa                                                        $-30.25
+
+Grocery Store
+Expenses:Food:Groceries                                                  $45.50
+Assets:Bank:Checking                                                    $-45.50
+
+Landlord
+Expenses:Rent                                                           $800.00
+Assets:Bank:Checking                                                   $-800.00
+
+Opening Balance
+Assets:Bank:Checking                                                   $1000.00
+Equity:Opening                                                        $-1000.00
+
+Restaurant
+Expenses:Food:Dining                                                     $62.00
+Assets:Cash                                                             $-62.00

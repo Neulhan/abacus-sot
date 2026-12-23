@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat select 'date, payee, amount from posts'

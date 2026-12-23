@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat -b 2024/02/01 select 'date, account, amount from posts'

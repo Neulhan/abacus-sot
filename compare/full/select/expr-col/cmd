@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat select 'amount * 2 from posts'

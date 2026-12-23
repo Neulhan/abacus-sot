@@ -1,0 +1,12 @@
+Assets:Bank:Checking                                                   $1000.00
+Equity:Opening                                                        $-1000.00
+Expenses:Food:Groceries                                                  $45.50
+Assets:Bank:Checking                                                    $-45.50
+Expenses:Rent                                                           $800.00
+Assets:Bank:Checking                                                   $-800.00
+Expenses:Auto:Gas                                                        $30.25
+Liabilities:Visa                                                        $-30.25
+Expenses:Food:Dining                                                     $62.00
+Assets:Cash                                                             $-62.00
+Assets:Bank:Checking                                                   $2500.00
+Income:Salary                                                         $-2500.00

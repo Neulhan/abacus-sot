@@ -1,7 +1,7 @@
 # PROGRESS
 
 기준: 시작 때 compare/cases 158/160 (found-noargs 는 D01 로 제외, register-multi_28 실패), sot/cases 53/78.
-지금: compare/cases 158/160, sot/cases 72/78 (남은 것: format-precmd, period, select, generate-seed, reg-gain, reg-sort-amount).
+지금: compare/cases 158/160, sot/cases 74/78 (남은 것: format-precmd, generate-seed, reg-gain, reg-sort-amount).
 비교 항목은 compare/full/<명령>/<항목>/ 에 둔다. 작업용 스크립트는 `.scratch/` (커밋 안 함).
 `./dev bash /work/.scratch/xxx_cases.sh` 꼴로 원본을 돌려 expected 를 만든다 (mk.sh, gen.sh).
 
@@ -23,7 +23,7 @@
 | timelog (`i`/`o`) | 일부 | 거래는 만들어지나 `s/m/h` 단위 환산(`1.50h`)이 없어 `5400s` 로 나옴 (reduce/unreduce 는 w/amount 에 있음) |
 | prices / pricedb / pricemap | 있음 | 확인 필요 |
 | xml | 안 함 | 계정 id 가 원본 힙 주소라 글자 단위로 재현할 수 없음 |
-| select | 안 함 | w/query-select 의 select.rs (960줄)에 구현이 있음 |
+| select | 옮김 (compare/full/select 20개) | w/query-select 의 select.rs 를 옮김. 열의 주 식별자는 식 텍스트에서 찾고 절 나누기는 손으로 짬. `collect total` 처럼 스스로 참조하는 식은 원본과 다름 |
 | convert | 안 함 | |
 | emacs / lisp | 안 함 | |
 | format / period / query / template | 안 함 | 사전 명령 (sot/cases 의 cmd-format-precmd, cmd-period) |
@@ -33,5 +33,5 @@
 ## 최근 갱신
 - period, emacs/lisp, bal --related, 옵션 이름 식별자(`date` 포함), 계정 범위 `date`(가족 최신 거래일) 정렬 지원.
 - 남은 차이(퍼즈): `bal -n/--collapse`, `--average`, `-G/--gain`, `--display amount>5`, `--anon`, `--by-payee`, `--total-data`, `--percent`.
-- 미이식: `select`, `convert`, `format`/`template`/`parse`(힙 주소 출력, 재현 불가), `xml`(동일), `generate --seed`, 타임로그 s/m/h 단위 표시.
-- 알려진 실패: sot/cases reg-sort-amount, reg-gain, cmd-generate-seed, cmd-select, cmd-format-precmd; compare/cases register-multi_28.
+- 미이식: `convert`, `format`/`template`/`parse`(힙 주소 출력, 재현 불가), `xml`(동일), `generate --seed`, 타임로그 s/m/h 단위 표시.
+- 알려진 실패: sot/cases reg-sort-amount, reg-gain, cmd-generate-seed, cmd-format-precmd; compare/cases register-multi_28.

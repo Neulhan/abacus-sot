@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat --payee-width=10 select 'payee, amount from posts'

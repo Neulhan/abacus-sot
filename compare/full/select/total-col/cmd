@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat select 'date, account, total from posts'
