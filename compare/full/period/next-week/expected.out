@@ -1,0 +1,15 @@
+--- Period expression tokens ---
+TOK_NEXT: next
+TOK_WEEK: week
+END_REACHED: <EOF>
+
+--- Before stabilization ---
+   range: from year 2024 month Jun day 16 to year 2024 month Jun day 23
+
+--- After stabilization ---
+   range: from year 2024 month Jun day 16 to year 2024 month Jun day 23
+   start: 24-Jun-16
+  finish: 24-Jun-23
+
+--- Sample dates in range (max. 20) ---
+ 1: 24-Jun-16

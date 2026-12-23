@@ -67,11 +67,15 @@ pub fn run_parse(_o: &Opts, args: &[String], out: &mut String) -> Out<()> {
     Ok(())
 }
 
-pub fn run_period(_o: &Opts, args: &[String], _out: &mut String) -> Out<()> {
-    if join_args(args).is_empty() {
+pub fn run_period(_o: &Opts, args: &[String], out: &mut String) -> Out<()> {
+    let arg = join_args(args);
+    if arg.is_empty() {
         return fail_msg("Usage: period TEXT");
     }
-    not_yet("cmd::period")
+    match crate::times::period_command(&arg, out) {
+        Ok(()) => Ok(()),
+        Err(m) => fail_msg(&m),
+    }
 }
 
 pub fn run_query(_o: &Opts, args: &[String], out: &mut String) -> Out<()> {

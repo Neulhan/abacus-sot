@@ -1,0 +1,5 @@
+--- Period expression tokens ---
+UNKNOWN: foo
+UNKNOWN: bar
+END_REACHED: <EOF>
+

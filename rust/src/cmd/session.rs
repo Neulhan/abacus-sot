@@ -123,12 +123,18 @@ fn normalize_checks(o: &Opts) -> Result<(), Stop> {
             return Err(Stop::Fail("Error: bad lexical cast: source type value could not be interpreted as target\n".to_string()));
         }
     }
+    // report_t::normalize_options: date formats, start of week, period shift (times.rs)
+    if let Some(v) = o.get("date_format") {
+        crate::times::set_date_format(v);
+    }
+    if let Some(v) = o.get("datetime_format") {
+        crate::times::set_datetime_format(v);
+    }
+    if let Some(v) = o.get("start_of_week") {
+        crate::times::set_start_of_week(v);
+    }
     if let Some(v) = o.get("period_shift") {
-        let t = v.trim_start();
-        let digits: String = t.chars().enumerate().take_while(|(i, c)| c.is_ascii_digit() || (*i == 0 && (*c == '-' || *c == '+'))).map(|(_, c)| c).collect();
-        if digits.parse::<i32>().is_err() {
-            return Err(Stop::Fail("Error: stoi\n".to_string()));
-        }
+        crate::times::set_period_shift(v).map_err(|m| Stop::Fail(format!("Error: {}\n", m)))?;
     }
     Ok(())
 }

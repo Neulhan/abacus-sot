@@ -1,0 +1,18 @@
+--- Period expression tokens ---
+TOK_YEARLY: yearly
+TOK_UNTIL: until
+TOK_INT: 2026
+END_REACHED: <EOF>
+
+--- Before stabilization ---
+   range:  to year 2026
+duration: 1 year
+
+--- After stabilization ---
+   range:  to year 2026
+   start: 26-Jan-01
+  finish: 26-Jan-01
+duration: 1 year
+
+--- Sample dates in range (max. 20) ---
+ 1: 26-Jan-01 -- 25-Dec-31

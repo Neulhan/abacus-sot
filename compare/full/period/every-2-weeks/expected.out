@@ -1,0 +1,34 @@
+--- Period expression tokens ---
+TOK_EVERY: every
+TOK_INT: 2
+TOK_WEEKS: weeks
+END_REACHED: <EOF>
+
+--- Before stabilization ---
+duration: 2 weeks
+
+--- After stabilization ---
+   start: 24-Jun-02
+duration: 2 weeks
+
+--- Sample dates in range (max. 20) ---
+ 1: 24-Jun-02 -- 24-Jun-15
+ 2: 24-Jun-16 -- 24-Jun-29
+ 3: 24-Jun-30 -- 24-Jul-13
+ 4: 24-Jul-14 -- 24-Jul-27
+ 5: 24-Jul-28 -- 24-Aug-10
+ 6: 24-Aug-11 -- 24-Aug-24
+ 7: 24-Aug-25 -- 24-Sep-07
+ 8: 24-Sep-08 -- 24-Sep-21
+ 9: 24-Sep-22 -- 24-Oct-05
+10: 24-Oct-06 -- 24-Oct-19
+11: 24-Oct-20 -- 24-Nov-02
+12: 24-Nov-03 -- 24-Nov-16
+13: 24-Nov-17 -- 24-Nov-30
+14: 24-Dec-01 -- 24-Dec-14
+15: 24-Dec-15 -- 24-Dec-28
+16: 24-Dec-29 -- 25-Jan-11
+17: 25-Jan-12 -- 25-Jan-25
+18: 25-Jan-26 -- 25-Feb-08
+19: 25-Feb-09 -- 25-Feb-22
+20: 25-Feb-23 -- 25-Mar-08

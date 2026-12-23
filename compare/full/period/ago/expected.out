@@ -1,0 +1,16 @@
+--- Period expression tokens ---
+TOK_INT: 3
+TOK_MONTHS: months
+TOK_AGO: ago
+END_REACHED: <EOF>
+
+--- Before stabilization ---
+   range: in year 2024 month Mar day 15
+
+--- After stabilization ---
+   range: in year 2024 month Mar day 15
+   start: 24-Mar-15
+  finish: 24-Mar-16
+
+--- Sample dates in range (max. 20) ---
+ 1: 24-Mar-15

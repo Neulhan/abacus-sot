@@ -1,0 +1,32 @@
+--- Period expression tokens ---
+TOK_BIMONTHLY: bimonthly
+END_REACHED: <EOF>
+
+--- Before stabilization ---
+duration: 2 months
+
+--- After stabilization ---
+   start: 24-Jun-01
+duration: 2 months
+
+--- Sample dates in range (max. 20) ---
+ 1: 24-Jun-01 -- 24-Jul-31
+ 2: 24-Aug-01 -- 24-Sep-30
+ 3: 24-Oct-01 -- 24-Nov-30
+ 4: 24-Dec-01 -- 25-Jan-31
+ 5: 25-Feb-01 -- 25-Mar-31
+ 6: 25-Apr-01 -- 25-May-31
+ 7: 25-Jun-01 -- 25-Jul-31
+ 8: 25-Aug-01 -- 25-Sep-30
+ 9: 25-Oct-01 -- 25-Nov-30
+10: 25-Dec-01 -- 26-Jan-31
+11: 26-Feb-01 -- 26-Mar-31
+12: 26-Apr-01 -- 26-May-31
+13: 26-Jun-01 -- 26-Jul-31
+14: 26-Aug-01 -- 26-Sep-30
+15: 26-Oct-01 -- 26-Nov-30
+16: 26-Dec-01 -- 27-Jan-31
+17: 27-Feb-01 -- 27-Mar-31
+18: 27-Apr-01 -- 27-May-31
+19: 27-Jun-01 -- 27-Jul-31
+20: 27-Aug-01 -- 27-Sep-30

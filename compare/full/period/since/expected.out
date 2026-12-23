@@ -1,0 +1,14 @@
+--- Period expression tokens ---
+TOK_SINCE: since
+TOK_DATE:  year 2024 month Apr
+END_REACHED: <EOF>
+
+--- Before stabilization ---
+   range: from year 2024 month Apr
+
+--- After stabilization ---
+   range: from year 2024 month Apr
+   start: 24-Apr-01
+
+--- Sample dates in range (max. 20) ---
+ 1: 24-Apr-01

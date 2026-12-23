@@ -250,7 +250,7 @@ fn desc(name: &str) -> String {
 
 /// Does the date text parse as a datetime with a time part, or as a period with a beginning?
 fn check_begin(s: &str, what: &str) -> Result<(), String> {
-    if crate::times::parse_datetime(s).is_ok() {
+    if crate::times::try_parse_datetime(s).is_some() {
         return Ok(());
     }
     match crate::times::parse_period(s) {
@@ -267,7 +267,7 @@ fn check_begin(s: &str, what: &str) -> Result<(), String> {
 
 /// Pin the report epoch (`--now`).
 pub fn set_now(s: &str) -> Result<(), String> {
-    if let Ok(dt) = crate::times::parse_datetime(s) {
+    if let Some(dt) = crate::times::try_parse_datetime(s) {
         crate::times::EPOCH.with(|e| *e.borrow_mut() = Some(dt));
         return Ok(());
     }
@@ -290,6 +290,7 @@ fn validate(name: &str, val: &str) -> Result<(), String> {
             }
         }
         "now" => set_now(val)?,
+        "input_date_format" => crate::times::set_input_date_format(val),
         "begin" => check_begin(val, "beginning of period")?,
         "end" => check_begin(val, "end of period")?,
         "gain_since" => {

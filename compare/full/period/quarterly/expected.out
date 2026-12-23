@@ -1,0 +1,32 @@
+--- Period expression tokens ---
+TOK_QUARTERLY: quarterly
+END_REACHED: <EOF>
+
+--- Before stabilization ---
+duration: 1 quarter
+
+--- After stabilization ---
+   start: 24-Apr-01
+duration: 1 quarter
+
+--- Sample dates in range (max. 20) ---
+ 1: 24-Apr-01 -- 24-Jun-30
+ 2: 24-Jul-01 -- 24-Sep-30
+ 3: 24-Oct-01 -- 24-Dec-31
+ 4: 25-Jan-01 -- 25-Mar-31
+ 5: 25-Apr-01 -- 25-Jun-30
+ 6: 25-Jul-01 -- 25-Sep-30
+ 7: 25-Oct-01 -- 25-Dec-31
+ 8: 26-Jan-01 -- 26-Mar-31
+ 9: 26-Apr-01 -- 26-Jun-30
+10: 26-Jul-01 -- 26-Sep-30
+11: 26-Oct-01 -- 26-Dec-31
+12: 27-Jan-01 -- 27-Mar-31
+13: 27-Apr-01 -- 27-Jun-30
+14: 27-Jul-01 -- 27-Sep-30
+15: 27-Oct-01 -- 27-Dec-31
+16: 28-Jan-01 -- 28-Mar-31
+17: 28-Apr-01 -- 28-Jun-30
+18: 28-Jul-01 -- 28-Sep-30
+19: 28-Oct-01 -- 28-Dec-31
+20: 29-Jan-01 -- 29-Mar-31
