@@ -532,7 +532,16 @@ fn finish_register(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
                 continue;
             }
             let p = &j.posts[r.post];
-            let sc = RegScope { j, p, r: &r };
+            // sort keys see the lot annotations even when the display strips them
+            let mut rr = r.clone();
+            if let Value::Amount(shown) = &r.amount {
+                let (kp, kd, kt) = crate::report::lot_keep(o);
+                let raw = crate::report::value_of_post_with(ctx, p, Some((true, true, true)));
+                if raw.strip_with(kp, kd, kt) == *shown {
+                    rr.amount = Value::Amount(raw);
+                }
+            }
+            let sc = RegScope { j, p, r: &rr };
             let mut ks = vec![];
             for (n, inv) in &ns {
                 match expr::evaluate(n, &sc) {
@@ -543,13 +552,7 @@ fn finish_register(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
             keyed.push((ks, r));
         }
         stable_sort_emul(&mut keyed, &|a: &(Vec<(Value, bool)>, RP), b: &(Vec<(Value, bool)>, RP)| {
-            for (x, y) in a.0.iter().zip(b.0.iter()) {
-                let c = x.0.compare(&y.0).unwrap_or(std::cmp::Ordering::Equal);
-                if c != std::cmp::Ordering::Equal {
-                    return (c == std::cmp::Ordering::Less) != x.1;
-                }
-            }
-            false
+            crate::report::sort_keys_lt(&a.0, &b.0)
         });
         rps = keyed.into_iter().map(|x| x.1).collect();
     }

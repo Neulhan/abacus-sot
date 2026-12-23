@@ -1,0 +1,1 @@
+printf 'bal --depth 1\nbal\n' | "$ABACUS" -f a.dat

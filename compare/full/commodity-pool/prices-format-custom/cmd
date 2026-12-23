@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat prices --format "%(date) %-6(account)|%(display_amount)\n"

@@ -1,0 +1,1 @@
+printf 'echo one\nreload\nbal\n' | "$ABACUS" -f a.dat

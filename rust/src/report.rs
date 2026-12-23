@@ -122,19 +122,7 @@ pub fn parse_sort(text: &str) -> Out<Vec<(expr::Node, bool)>> {
 }
 
 fn val_lt_gt(a: &Value, b: &Value) -> (bool, bool) {
-    if matches!(a, Value::Balance(_)) || matches!(b, Value::Balance(_)) {
-        return (false, false);
-    }
-    if let (Value::Amount(x), Value::Amount(y)) = (a, b) {
-        if x.has_commodity() && y.has_commodity() && x.comm != y.comm {
-            return (commodity_order(x, y) == Ordering::Less, false);
-        }
-    }
-    match a.compare(b) {
-        Ok(Ordering::Less) => (true, false),
-        Ok(Ordering::Greater) => (false, true),
-        _ => (false, false),
-    }
+    crate::compare::lt_gt(a, b).unwrap_or((false, false))
 }
 
 fn sort_lt(a: &[(Value, bool)], b: &[(Value, bool)]) -> bool {
@@ -319,41 +307,12 @@ pub fn market_value(a: &Amount, target: Option<CommId>, when: Option<Date>) -> A
     if !a.has_commodity() || a.is_realzero() {
         return a.clone();
     }
-    let base = comm_base(a.comm);
-    if let Some(t) = target {
-        if comm_base(t) == base {
-            return a.strip_annotations();
-        }
+    // the price graph search (history.cc) lives in pool.rs
+    let moment = when.map(|d| DateTime { date: d, secs: 0 });
+    match crate::pool::value_of(a, target, moment) {
+        Ok(Some(v)) => v,
+        _ => a.clone(),
     }
-    // direct
-    if let Some((_, p)) = latest_price(base, target, when) {
-        return a.strip_annotations().mul(&p).with_comm(p.comm);
-    }
-    // inverse
-    if let Some(t) = target {
-        if let Some((_, p)) = latest_price(comm_base(t), Some(base), when) {
-            if let Ok(inv) = Amount::from_i64(1).div(&p) {
-                let r = a.strip_annotations().mul(&inv).with_comm(t);
-                return r;
-            }
-        }
-        // two-hop through any intermediate
-        let n = with_pool(|p| p.comms.len());
-        for mid in 1..n {
-            if comm_base(mid) != mid {
-                continue;
-            }
-            if let Some((_, p1)) = latest_price(base, Some(mid), when) {
-                let step = a.strip_annotations().mul(&p1).with_comm(p1.comm);
-                let r = market_value(&step, Some(t), when);
-                if comm_base(r.comm) == comm_base(t) {
-                    return r;
-                }
-            }
-        }
-        return a.strip_annotations();
-    }
-    a.clone()
 }
 
 trait WithComm {
@@ -370,7 +329,24 @@ pub fn value_of_post_pub(ctx: &Ctx, p: &Post) -> Amount {
     value_of_post(ctx, p)
 }
 
+/// report_t::what_to_keep: which lot annotation parts survive display (price, date, tag).
+pub fn lot_keep(o: &Opts) -> (bool, bool, bool) {
+    let lots = o.has("lots") || o.has("lots_actual");
+    let ordered = o.has("lots_fifo") || o.has("lots_lifo");
+    (
+        lots || o.has("lot_prices") || o.has("average_lot_prices") || ordered,
+        lots || o.has("lot_dates") || ordered,
+        lots || o.has("lot_notes"),
+    )
+}
+
 fn value_of_post(ctx: &Ctx, p: &Post) -> Amount {
+    value_of_post_with(ctx, p, None)
+}
+
+/// Like `value_of_post`, but with explicit lot-detail retention (`Some((true, true, true))`
+/// keeps every annotation when no valuation is requested).
+pub fn value_of_post_with(ctx: &Ctx, p: &Post, keep: Option<(bool, bool, bool)>) -> Amount {
     let o = ctx.o;
     let base: Amount = p.amount.clone().unwrap_or_else(Amount::zero);
     let mut a = base.clone();
@@ -385,7 +361,32 @@ fn value_of_post(ctx: &Ctx, p: &Post) -> Amount {
             }
         }
     }
-    a = a.strip_annotations();
+    if o.has("market") || o.has("exchange") || o.has("historical") {
+        a = a.strip_annotations();
+    } else {
+        // A posting with a cost (`@`/`@@`) carries a computed lot annotation: per-unit
+        // price and the transaction date.
+        if !o.has("basis") && !a.has_annotation() && a.has_commodity() {
+            if let Some(c) = &p.cost {
+                if c.comm != a.comm && !a.is_realzero() {
+                    if let Ok(unit) = c.abs().div(&a.abs()) {
+                        let mut unit = unit;
+                        unit.set_comm(c.comm);
+                        let ann = Annotation {
+                            price: Some(Box::new(unit)),
+                            date: Some(ctx.j.xacts[p.xact].date),
+                            tag: None,
+                            value_expr: None,
+                            flags: A_PRICE_CALCULATED | A_DATE_CALCULATED,
+                        };
+                        a = a.annotate(&ann);
+                    }
+                }
+            }
+        }
+        let (kp, kd, kt) = keep.unwrap_or_else(|| lot_keep(o));
+        a = a.strip_with(kp, kd, kt);
+    }
     if o.has("market") || o.has("exchange") {
         let target = o.get("exchange").filter(|s| !s.is_empty()).map(|s| find_or_create_comm(s.split('=').next().unwrap()));
         a = market_value(&a, target, None);

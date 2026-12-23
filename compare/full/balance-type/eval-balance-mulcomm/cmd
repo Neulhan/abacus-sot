@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat eval '(10 USD + 5 EUR) * 2 USD'

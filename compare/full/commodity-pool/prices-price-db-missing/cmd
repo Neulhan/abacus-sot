@@ -1,0 +1,1 @@
+"$ABACUS" --price-db nope.dat -f a.dat prices

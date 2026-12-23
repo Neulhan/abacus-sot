@@ -1,0 +1,1 @@
+"$ABACUS" -f b.dat --now 2024/03/25 stats | sed 's|^    /.*/|    |'

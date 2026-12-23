@@ -1,0 +1,1 @@
+"$ABACUS" --price-db pdb.dat -f a.dat prices

@@ -1,0 +1,8 @@
+graph G {
+5[label="$"];
+6[label="EUR"];
+7[label="GBP"];
+8[label="BTC"];
+6--5 ;
+8--6 ;
+}

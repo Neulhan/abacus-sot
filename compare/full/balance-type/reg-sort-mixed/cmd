@@ -1,0 +1,1 @@
+"$ABACUS" -f b.dat reg --sort amount

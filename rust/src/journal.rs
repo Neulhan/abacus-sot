@@ -48,10 +48,18 @@ pub struct PostExt {
     /// timelog entry (`i`/`o`) data
     pub checkin: Option<DateTime>,
     pub checkout: Option<DateTime>,
+    /// the amount was inferred (POST_CALCULATED): `print` leaves it out
+    pub calculated: bool,
+    /// the cost was written `@@ total` (POST_COST_IN_FULL)
+    pub cost_in_full: bool,
+    /// the note came from its own line after the posting (ITEM_NOTE_ON_NEXT_LINE)
+    pub note_on_next_line: bool,
 }
 
 #[derive(Clone, Debug, Default)]
 pub struct XactExt {
+    /// the note came from its own line after the header (ITEM_NOTE_ON_NEXT_LINE)
+    pub note_on_next_line: bool,
     pub pos: Option<SourcePos>,
     /// `Y`/`apply` context in effect when parsed: apply account prefix, tag, etc.
     pub applied_account: Option<String>,
@@ -318,34 +326,8 @@ impl Journal {
     }
 
     pub fn parse_price(&mut self, arg: &str) -> Result<(), String> {
-        // date [time] symbol price
-        let mut parts = arg.splitn(2, char::is_whitespace);
-        let d = parts.next().unwrap_or("");
-        let mut rest = parts.next().unwrap_or("").trim_start();
-        let date = parse_date(d).map_err(|_| "Pricing entry failed to parse".to_string())?;
-        if rest.is_empty() {
-            return Err("Pricing entry failed to parse".into());
-        }
-        let mut secs = 0;
-        if rest.as_bytes().first().map_or(false, |c| c.is_ascii_digit()) && rest.split_whitespace().next().map_or(false, |t| t.contains(':')) {
-            let t = rest.split_whitespace().next().unwrap();
-            let ps: Vec<i32> = t.split(':').filter_map(|x| x.parse().ok()).collect();
-            if ps.len() >= 2 {
-                secs = ps[0] * 3600 + ps[1] * 60 + ps.get(2).copied().unwrap_or(0);
-            }
-            rest = rest[t.len()..].trim_start();
-        }
-        let b = rest.as_bytes();
-        let mut i = 0;
-        let sym = parse_symbol_at(b, &mut i)?;
-        let rest2 = rest[i..].trim_start();
-        if rest2.is_empty() {
-            return Err("No quantity specified for amount".into());
-        }
-        let (price, _) = Amount::parse(rest2, 0)?;
-        let c = find_or_create_comm(&sym);
-        add_price(c, DateTime { date, secs }, price);
-        Ok(())
+        // date [time] symbol price (commodity pool owns the details)
+        crate::pool::parse_price_line(arg)
     }
 
     fn parse_xact(&mut self, blk: &[&str], line0: usize, path: &str) -> Result<(), PErr> {
@@ -439,6 +421,8 @@ impl Journal {
                         None => {
                             if !xact.note.is_empty() {
                                 xact.note.push('\n');
+                            } else {
+                                xact.ext.note_on_next_line = true;
                             }
                             xact.note.push_str(note);
                             parse_tags(note, &mut xact.tags);
@@ -447,6 +431,8 @@ impl Journal {
                             let po = &mut self.posts[pi];
                             if !po.note.is_empty() {
                                 po.note.push('\n');
+                            } else {
+                                po.ext.note_on_next_line = true;
                             }
                             po.note.push_str(note);
                             let mut tg = vec![];
@@ -587,7 +573,7 @@ impl Journal {
                 tags: vec![],
                 generated: false,
                 cost_calculated: false,
-                ext: PostExt::default(),
+                ext: PostExt { cost_in_full, ..PostExt::default() },
             };
             if let Some(n) = &note {
                 parse_tags(n, &mut post.tags);
@@ -805,6 +791,7 @@ impl Journal {
         }
         // infer null posts
         if let Some(np) = null_post {
+            self.posts[np].ext.calculated = true;
             let amts: Vec<Amount> = balance.sorted().into_iter().cloned().collect();
             if !balance.is_realzero() {
                 let mut first = true;
@@ -831,6 +818,7 @@ impl Journal {
             balance = Balance::new();
         }
         if let Some(np) = vnull_post {
+            self.posts[np].ext.calculated = true;
             let amts: Vec<Amount> = vbalance.sorted().into_iter().cloned().collect();
             let mut first = true;
             for a in amts {
