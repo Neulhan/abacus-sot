@@ -1,0 +1,9 @@
+"$ABACUS" -f d.dat bal
+echo ---
+"$ABACUS" -f d.dat bal --flat
+echo ---
+"$ABACUS" -f d.dat bal --real
+echo ---
+"$ABACUS" -f d.dat bal --actual
+echo ---
+"$ABACUS" -f d.dat bal Virtual Budget Holiday

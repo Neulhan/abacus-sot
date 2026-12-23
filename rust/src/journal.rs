@@ -112,6 +112,8 @@ pub struct AutoXact {
     pub note_on_next_line: bool,
     /// note lines (deferred tags): (template post the line followed, or None for the header, text)
     pub deferred: Vec<(Option<usize>, String)>,
+    /// the source lines of the definition (for error context)
+    pub src: Vec<String>,
 }
 
 /// `~ PERIOD` periodic transaction (used by --budget and --forecast).
@@ -655,7 +657,7 @@ impl Journal {
         let line0 = line_idx + 1;
         self.fin(rd, xi, line_idx)?;
         if !self.auto_xacts.is_empty() {
-            self.extend_xact_auto(xi)?;
+            self.extend_xact_auto(rd, xi, line_idx)?;
         }
         // check_all_metadata: unknown tags under --strict / --pedantic
         if self.strict || self.pedantic {
@@ -688,14 +690,33 @@ impl Journal {
     }
 
     /// `journal_t::extend_xact`: posting-generating automated xacts first, then assertion-only ones.
-    fn extend_xact_auto(&mut self, xi: usize) -> Result<(), Pe> {
+    fn extend_xact_auto(&mut self, rd: &Rd, xi: usize, line_idx: usize) -> Result<(), Pe> {
         let autos = self.auto_xacts.clone();
         for generating in [true, false] {
             for ae in &autos {
                 if ae.posts.is_empty() == generating {
                     continue;
                 }
-                self.extend_one_auto(ae, xi)?;
+                if let Err(mut e) = self.extend_one_auto(ae, xi) {
+                    // "While applying automated transaction" / "While extending transaction"
+                    let block = |what: &str, path: &str, a: usize, b: usize, lines: &[String]| -> String {
+                        let mut s = if a != b {
+                            format!("While {} from \"{}\", lines {}-{}:\n", what, path, a, b)
+                        } else {
+                            format!("While {} from \"{}\", line {}:\n", what, path, a)
+                        };
+                        for l in lines {
+                            s.push_str(&format!("> {}\n", l));
+                        }
+                        s
+                    };
+                    if let Some(p) = &ae.pos {
+                        e.ctx.push_str(&block("applying automated transaction", &p.path, p.line, p.end_line, &ae.src));
+                    }
+                    let xl = rd.src_lines(line_idx, rd.next);
+                    e.ctx.push_str(&block("extending transaction", &rd.path, line_idx + 1, rd.next, &xl));
+                    return Err(e);
+                }
             }
         }
         Ok(())
@@ -706,9 +727,13 @@ impl Journal {
         if ae.disabled {
             return Ok(());
         }
-        let q = match crate::query::build_query(&[ae.predicate.clone()]) {
-            Ok(Some(q)) => q,
-            _ => return Ok(()),
+        // a single string: whitespace separates the terms (multiple_args = false)
+        let q = match crate::query::parse_query(&[ae.predicate.clone()], false) {
+            Ok(qq) => match qq.limit {
+                Some(q) => q,
+                None => return Ok(()),
+            },
+            Err(_) => return Ok(()),
         };
         let expr_err = |e: crate::expr::ExprError| Pe { ctx: e.context, msg: e.msg };
         let assertion_only = ae.posts.is_empty();
@@ -808,8 +833,15 @@ impl Journal {
                 np.generated = true;
                 np.ext.from_auto = true;
                 np.ext.amount_expr = None;
+                // apply_to_post is null (header lines) or this template posting
                 for (k, text) in &ae.deferred {
-                    if *k == Some(ti) {
+                    if k.is_none() || *k == Some(ti) {
+                        if np.note.is_empty() {
+                            np.note = text.clone();
+                        } else {
+                            np.note.push('\n');
+                            np.note.push_str(text);
+                        }
                         let _ = Journal::item_parse_tags(text, true, &mut np.tags);
                     }
                 }
@@ -1979,7 +2011,13 @@ impl Journal {
                 });
             }
         }
-        match validate_predicate(query) {
+        // query.parse_args(string_value(query).to_sequence(), keeper, false, true)
+        let parsed = match crate::query::parse_query(&[query.to_string()], false) {
+            Ok(qq) => Ok(qq.limit.is_some()),
+            Err(m) => Err(m),
+        };
+        let _ = validate_predicate;
+        match parsed {
             Err(m) => {
                 return Err(match m.strip_prefix('\u{1}') {
                     Some(r) => Pe::msg(r),
@@ -2015,7 +2053,7 @@ impl Journal {
                     ae.note.push('\n');
                 }
                 ae.note.push_str(body.trim_start());
-                ae.deferred.push((last_post, body.trim_start().to_string()));
+                ae.deferred.push((last_post, body.to_string()));
                 match Journal::item_parse_tags(body, true, &mut ae.tags) {
                     Ok(_) => {}
                     Err(m) => return Err(tmp_err(self, rd, m)),
@@ -2052,6 +2090,7 @@ impl Journal {
         if let Some(ps) = ae.pos.as_mut() {
             ps.end_line = rd.next;
         }
+        ae.src = rd.src_lines(line_idx, rd.next);
         self.auto_xacts.push(ae);
         Ok(())
     }

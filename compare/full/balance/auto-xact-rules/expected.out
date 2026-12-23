@@ -1,0 +1,76 @@
+           $1,388.00  Assets
+           $1,500.00    Bank
+            $-132.00    Cash
+              $20.00    Reserve
+            $-120.00  Budget:Food
+           $1,132.00  Expenses
+               $2.00    Extra
+             $120.00    Food:Groceries
+              $10.00    Gifts
+           $1,000.00    Rent
+                   0  Holiday
+              $-4.00    Fund
+               $4.00    Pool
+          $-2,500.00  Income
+            $-500.00    Bonus
+          $-2,000.00    Salary
+             $-20.00  Liabilities:Big
+             $400.00  Tax:Held
+             $500.00  Virtual:Rent
+--------------------
+             $780.00
+---
+           $1,500.00  Assets:Bank
+            $-132.00  Assets:Cash
+              $20.00  Assets:Reserve
+            $-120.00  Budget:Food
+               $2.00  Expenses:Extra
+             $120.00  Expenses:Food:Groceries
+              $10.00  Expenses:Gifts
+           $1,000.00  Expenses:Rent
+              $-4.00  Holiday:Fund
+               $4.00  Holiday:Pool
+            $-500.00  Income:Bonus
+          $-2,000.00  Income:Salary
+             $-20.00  Liabilities:Big
+             $400.00  Tax:Held
+             $500.00  Virtual:Rent
+--------------------
+             $780.00
+---
+           $1,388.00  Assets
+           $1,500.00    Bank
+            $-132.00    Cash
+              $20.00    Reserve
+           $1,132.00  Expenses
+               $2.00    Extra
+             $120.00    Food:Groceries
+              $10.00    Gifts
+           $1,000.00    Rent
+          $-2,500.00  Income
+            $-500.00    Bonus
+          $-2,000.00    Salary
+             $-20.00  Liabilities:Big
+--------------------
+                   0
+---
+           $1,370.00  Assets
+           $1,500.00    Bank
+            $-130.00    Cash
+           $1,130.00  Expenses
+             $120.00    Food:Groceries
+              $10.00    Gifts
+           $1,000.00    Rent
+          $-2,500.00  Income
+            $-500.00    Bonus
+          $-2,000.00    Salary
+--------------------
+                   0
+---
+            $-120.00  Budget:Food
+                   0  Holiday
+              $-4.00    Fund
+               $4.00    Pool
+             $500.00  Virtual:Rent
+--------------------
+             $380.00

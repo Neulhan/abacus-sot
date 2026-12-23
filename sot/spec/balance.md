@@ -34,3 +34,12 @@ checks: ["bal-empty-zero", "bal-flat", "bal-lots", "bal-value-latest-price", "ba
 - `-%`/`--percent`: 각 행은 `percent(scrub(total), scrub(상위 계정의 total))` 이다. 상위는 **실제 상위 계정**이고, 최상위 계정의 상위는 보고 전체 합계다. `100.00%` 모양(소수 2자리, 천 단위 없음). 상위 합계가 0 이면 `0`. 두 값 중 하나가 여러 상품이면 `While converting … to an amount:` / `While calling function 'percent (<#EXPR scrub(total)>, …)':` / `Error: Cannot convert a balance with multiple commodities to an amount` 로 끝나고 종료 코드 1. `--flat` 이면 퍼센트로 바뀌지 않고 금액 그대로. 합계줄은 안 나온다.
 - `--pivot 태그`: 모든 게시물이 `태그:값:원래계정` 으로 옮겨져 트리가 새로 만들어진다. 태그가 없거나 값이 비면 이름이 같은 속성(`payee`, `code`, `note`, `a`/`amount`)으로 대신한다. 값이 `:` 로 끝나면(수취인에 `... :tag:` 가 붙은 경우) 옮기지 않고 그대로 둔다. 질의는 옮겨진 이름에 걸린다.
 - `cleared`: 열 세 개 `전체`(너비 16), `정산됨`(너비 18, 없으면 `0`), `마지막 정산 날짜`(계정 자신의 게시물 중 정산된 것의 가장 늦은 날짜, 없으면 빈칸). 합계줄 위 구분선은 `----------------  ------------------    ---------`. 여러 상품이면 첫 칸 줄이 먼저 나오고 다음 칸이 이어서 같은 줄에 붙는다(문자열 이어 붙이기).
+
+# 추가로 확인한 것 (compare/full/balance, 이번 세션)
+- `--actual`(`-L`): 거래가 균형 때문에 만든 **추가 게시물**(한 거래의 빈 금액 게시물이 두 상품으로 갈라질 때 둘째부터)은 `ITEM_GENERATED` 라서 빠진다. 첫 게시물은 남는다. 그래서 `Equity:Open $-1,000` 만 남고 `EUR -500` 줄이 사라지며 합계도 달라진다.
+- `-I`(`--price`): 게시물 금액을 `price` 로 바꾼다. 로트 가격이 달린 매도 `-5 AAPL {$150} @ $165` 는 적은 대로의 비용 `$-825` 이고, 비용 게시물이 없으면 금액 그대로.
+- `-n`(`--collapse`): 표시 조건 `post|depth<=1` 을 건다. 최상위 계정만 나오고 합계는 그대로다. `--depth`/`--display` 가 있으면 그쪽이 이긴다.
+- `--prepend-format`/`--prepend-width`: 계정 줄마다 앞에 붙는 글. 폭만큼 오른쪽 맞춤. 금액 칸은 첫 줄 폭 `max(amount_width,20)`, 다음 줄 폭 `그 값 + prepend_width` 이다 (그래서 여러 상품 계정의 둘째 줄이 더 밀린다). 구분선 앞에는 `prepend_width` 칸 공백.
+- `-d/--display EXPR`: 계정 범위에서 `account`, `amount`, `total`, `depth` 를 쓸 수 있다 (`account=~/Food/`).
+- 한 줄에 `/Food/` 같은 비교가 와도 `amount>5` 처럼 여러 상품 잔액은 `Cannot convert a balance with multiple commodities to an amount` 오류 (문맥 줄 `While converting …` 은 아직 못 옮김).
+- 로트 가격이 있는 매도(`-5 AAPL {$150.00} @ $165.00`)는 균형을 맞출 때 손익(`로트 기준 비용 - 실제 비용`)을 균형에 더해, 빈 금액 게시물(`Income:Gains`)이 `$-75.00` 이 된다. 손익은 `금액정밀도 + 상품정밀도` 자리로 반올림. 게시물의 비용은 로트 기준 비용으로 바뀐다.
