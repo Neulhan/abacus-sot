@@ -1,0 +1,23 @@
+                $-85
+             16 AAPL  Assets
+             16 AAPL    Broker
+                $-85    Cash
+--------------------
+                $-85
+             16 AAPL
+                   0  Assets
+                 $85    Broker
+                $-85    Cash
+--------------------
+                   0
+24-Jan-01 Per unit              Assets:Broker               10 AAPL      10 AAPL
+                                Assets:Cash                    $-55         $-55
+                                                                         10 AAPL
+24-Jan-02 Total                 Assets:Broker               10 AAPL         $-55
+                                                                         20 AAPL
+                                Assets:Cash                    $-60        $-115
+                                                                         20 AAPL
+24-Jan-03 Sell total            Assets:Broker               -4 AAPL        $-115
+                                                                         16 AAPL
+                                Assets:Cash                     $30         $-85
+                                                                         16 AAPL

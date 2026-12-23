@@ -1,0 +1,17 @@
+                $-10  Assets:Cash
+                $-10  Budget:Food
+                   0  Equity
+                  $5    Hold
+                 $-5    Other
+                 $10  Expenses:Food
+--------------------
+                $-10
+                $-10  Assets:Cash
+                 $10  Expenses:Food
+--------------------
+                   0
+24-Jan-01 Virtual               Expenses:Food                   $10          $10
+                                (Budget:Food)                  $-10            0
+                                [Equity:Hold]                    $5           $5
+                                [Equity:Other]                  $-5            0
+                                Assets:Cash                    $-10         $-10

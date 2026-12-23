@@ -1,0 +1,11 @@
+account Assets:Cash
+account Equity
+commodity $
+
+2024/01/01 Shop
+    Assets:Cash        $1
+    Equity
+2024/01/02 Other
+    Expenses:Food      $5
+    Assets:Cash        10 EUR @ $2
+    Equity

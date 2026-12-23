@@ -1,0 +1,25 @@
+While parsing file "", line 2:
+While parsing posting:
+  A  $5 = $9
+          ^^
+Error: Balance assertion off by $4 (expected to see $5)
+While parsing file "", line 5:
+While parsing posting:
+  A  $1 =
+         
+Error: Expected an balance assignment/assertion amount
+While parsing file "", line 8:
+While parsing posting:
+  A  = foo
+       ^^^
+Error: No quantity specified for amount
+While parsing file "", line 5:
+While parsing posting:
+  A  $1 =
+         
+Error: Expected an balance assignment/assertion amount
+While parsing file "", line 8:
+While parsing posting:
+  A  = foo
+       ^^^
+Error: No quantity specified for amount

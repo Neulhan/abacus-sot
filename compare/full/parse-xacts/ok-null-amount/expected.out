@@ -1,0 +1,12 @@
+                   0  Assets
+                 $10
+               5 EUR    A
+                $-10
+              -5 EUR    B
+--------------------
+                   0
+24-Jan-01 Multi commodity null  Assets:A                        $10          $10
+                                Assets:A                      5 EUR          $10
+                                                                           5 EUR
+                                Assets:B                       $-10        5 EUR
+                                Assets:B                     -5 EUR            0

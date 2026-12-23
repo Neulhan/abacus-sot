@@ -1,0 +1,13 @@
+2024/03/01 Later
+    A  $10
+    B
+2024/01/01 Earlier in date, later in file
+    A  $1 = $1
+    B
+2024/03/02 After
+    A  $2 = $13
+    B
+2024/03/03 Virtual
+    (V)  $5 = $5
+    [W]  $2 = $2
+    [X]  $-2 = $-2

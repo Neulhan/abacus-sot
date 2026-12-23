@@ -1,0 +1,9 @@
+2024/01/01 Check
+    A  $1
+    B
+    check 1 == 2
+    assert 1 == 1
+2024/01/02 Assert
+    A  $1
+    B
+    assert 1 == 2

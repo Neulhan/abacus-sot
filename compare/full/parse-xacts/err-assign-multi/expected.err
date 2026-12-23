@@ -1,0 +1,5 @@
+While parsing file "", line 6:
+While parsing posting:
+  A  = 0
+       ^
+Error: Cannot convert a balance with multiple commodities to an amount

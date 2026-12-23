@@ -1,0 +1,9 @@
+2024/01/01 Negative
+    A  1 AAPL @ $-5
+    B
+2024/01/02 Missing
+    A  1 AAPL @
+    B
+2024/01/03 Fixed missing
+    A  1 AAPL @ =
+    B

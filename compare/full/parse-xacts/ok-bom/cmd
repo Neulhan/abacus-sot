@@ -1,0 +1,1 @@
+printf "\xef\xbb\xbf2024/01/01 BOM\n    A  \$1\n    B\n" | "$ABACUS" -f - reg

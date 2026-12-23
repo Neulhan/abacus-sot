@@ -1,0 +1,9 @@
+2024/01/01 Off
+    A  $5 = $9
+    B
+2024/01/02 Missing amount
+    A  $1 =
+    B
+2024/01/03 Not constant
+    A  = foo
+    B

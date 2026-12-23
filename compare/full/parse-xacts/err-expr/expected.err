@@ -1,0 +1,21 @@
+While parsing file "", line 2:
+While evaluating value expression:
+  ($1 / 0)
+  ^^^^^^^^
+While parsing posting:
+  A  ($1 / 0)
+     ^^^^^^^^
+Error: Divide by zero
+While parsing file "", line 5:
+While evaluating value expression:
+  foo
+  ^^^
+While parsing posting:
+  A  (foo)
+     ^^^^^
+Error: Unknown identifier 'foo'
+While parsing file "", line 8:
+While parsing posting:
+  A  ($1 +
+     ^^^^^
+Error: + operator not followed by argument

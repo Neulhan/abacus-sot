@@ -1,0 +1,17 @@
+While parsing file "", line 1:
+While parsing periodic transaction:
+<no source context>
+Error: Unexpected date period token 'bogus'
+While parsing file "", line 4:
+Unbalanced remainder is:
+                  $1
+Amount to balance against:
+                  $1
+While parsing periodic transaction:
+<no source context>
+Error: Transaction does not balance
+While parsing file "", line 6:
+While parsing posting:
+      A  $1 = $2
+         ^^^^^^^
+Error: Unexpected char '=' (Note: inline math requires parentheses)

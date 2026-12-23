@@ -1,0 +1,12 @@
+24-Jan-01 Start                 Assets:Cash                     $10          $10
+                                Equity                         $-10            0
+24-Jan-02 Assign                Assets:Cash                     $15          $15
+                                Equity                         $-15            0
+24-Jan-04 Assign other commod.. Assets:Cash                   7 EUR        7 EUR
+                                Equity                       -7 EUR            0
+                 $25
+               7 EUR  Assets:Cash
+                $-25
+              -7 EUR  Equity
+--------------------
+                   0

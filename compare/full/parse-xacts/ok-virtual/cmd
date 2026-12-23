@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat bal; "$ABACUS" -f a.dat bal --real; "$ABACUS" -f a.dat reg

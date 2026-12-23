@@ -1,0 +1,6 @@
+2024/01/01 Expr
+    Expenses:Food   ($2 * 3)
+    Assets:Cash
+2024/01/02 Expr cost
+    Assets:Broker   2 AAPL @ ($3 * 2)
+    Assets:Cash

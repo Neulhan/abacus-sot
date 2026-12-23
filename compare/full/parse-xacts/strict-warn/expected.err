@@ -1,0 +1,7 @@
+Warning: "", line 9: Unknown account 'Expenses:Food'
+Warning: "", line 10: Unknown commodity 'EUR'
+While parsing file "", line 9:
+While parsing posting:
+  Expenses:Food      $5
+
+Error: Unknown account 'Expenses:Food'

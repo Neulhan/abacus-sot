@@ -1,0 +1,15 @@
+2024/01/01 * Cleared
+    A  $1
+    B
+2024/01/02 ! Pending
+    A  $2
+    B
+2024/01/03 * (C1) Code first
+    A  $3
+    B
+2024/01/04 (C2) * Code then state
+    A  $4
+    B
+2024/01/05 Plain
+    * A  $5
+    ! B  $-5

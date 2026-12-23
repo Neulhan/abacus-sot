@@ -1,0 +1,7 @@
+2024/01/01 One
+    A  $1
+    B
+^ the rest is ignored
+2024/01/02 Two
+    A  $1
+    B

@@ -1,0 +1,9 @@
+2024/01/01 Per unit
+    Assets:Broker    10 AAPL @ $5.50
+    Assets:Cash
+2024/01/02 Total
+    Assets:Broker    10 AAPL @@ $60
+    Assets:Cash
+2024/01/03 Sell total
+    Assets:Broker    -4 AAPL @@ $30
+    Assets:Cash

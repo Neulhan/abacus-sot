@@ -1,0 +1,5 @@
+Warning: "", line 4: Transaction check failed: 1 == 2
+While parsing file "", line 9:
+While parsing transaction:
+<no source context>
+Error: Transaction assertion failed: 1 == 2
