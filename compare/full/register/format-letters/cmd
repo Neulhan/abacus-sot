@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat reg --format '%D;%d;%P;%a;%t;%T;%N;%C;%X;%Y\n'

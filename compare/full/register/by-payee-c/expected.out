@@ -1,0 +1,65 @@
+24-Jan-06 Assign                Assets:Bank               $1,714.50    $1,714.50
+                                Equity:Adj               $-1,714.50            0
+24-Jan-03 Buy stock             Assets:Bank              $-2,202.50   $-2,202.50
+                                Assets:Broker               15 AAPL   $-2,202.50
+                                                                         15 AAPL
+24-Jan-09 Cost                  A                          10.0 EUR   $-2,202.50
+                                                                         15 AAPL
+                                                                        10.0 EUR
+                                B                           $-12.50   $-2,215.00
+                                                                         15 AAPL
+                                                                        10.0 EUR
+24-Jan-10 Cost2                 A                          10.0 EUR   $-2,215.00
+                                                                         15 AAPL
+                                                                        20.0 EUR
+                                B                           $-12.50   $-2,227.50
+                                                                         15 AAPL
+                                                                        20.0 EUR
+24-Jan-05 Eur                   Assets:Bank                 $-12.00   $-2,239.50
+                                                                         15 AAPL
+                                                                        20.0 EUR
+                                Assets:Euro                10.5 EUR   $-2,239.50
+                                                                         15 AAPL
+                                                                        30.5 EUR
+24-Jan-01 Opening ; note on x.. Assets:Bank               $1,000.00   $-1,239.50
+                                                                         15 AAPL
+                                                                        30.5 EUR
+                                Equity:Open              $-1,000.00   $-2,239.50
+                                                                         15 AAPL
+                                                                        30.5 EUR
+24-Jan-03 Shop                  Assets:Cash                 $-23.50   $-2,263.00
+                                                                         15 AAPL
+                                                                        30.5 EUR
+                                Expenses:Food                $20.50   $-2,242.50
+                                                                         15 AAPL
+                                                                        30.5 EUR
+                                Expenses:Misc                 $3.00   $-2,239.50
+                                                                         15 AAPL
+                                                                        30.5 EUR
+24-Jan-07 Two                   A                             $5.00   $-2,234.50
+                                                                         15 AAPL
+                                                                        30.5 EUR
+                                B                            $-5.00   $-2,239.50
+                                                                         15 AAPL
+                                                                        30.5 EUR
+24-Jan-08 TwoDiff               A                             $5.00   $-2,234.50
+                                                                         15 AAPL
+                                                                        30.5 EUR
+                                B                          -5.0 EUR   $-2,234.50
+                                                                         15 AAPL
+                                                                        25.5 EUR
+24-Jan-04 Virt                  [Assets:A]                    $5.00   $-2,229.50
+                                                                         15 AAPL
+                                                                        25.5 EUR
+                                [Assets:B]                   $-5.00   $-2,234.50
+                                                                         15 AAPL
+                                                                        25.5 EUR
+                                (Assets:C)                    $7.00   $-2,227.50
+                                                                         15 AAPL
+                                                                        25.5 EUR
+                                Assets:X                      $7.00   $-2,220.50
+                                                                         15 AAPL
+                                                                        25.5 EUR
+                                Assets:Y                     $-7.00   $-2,227.50
+                                                                         15 AAPL
+                                                                        25.5 EUR

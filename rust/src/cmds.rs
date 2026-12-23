@@ -359,6 +359,43 @@ fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
     if o.has("market") && !o.has("exchange") && !o.has("period") {
         rps = revalue_rows(ctx, rps);
     }
+    if o.has("dow") || o.has("by_payee") {
+        // by_payee_posts / day_of_week_posts: one subtotal group per payee (sorted by name) or weekday
+        let dow = o.has("dow");
+        let mut keys: Vec<(String, Vec<usize>)> = vec![];
+        for (i, r) in rps.iter().enumerate() {
+            let k = if dow {
+                let d = r.date.dow();
+                format!("{}", d)
+            } else {
+                j.xacts[r.xact].payee.clone()
+            };
+            match keys.iter_mut().find(|g| g.0 == k) {
+                Some(g) => g.1.push(i),
+                None => keys.push((k, vec![i])),
+            }
+        }
+        if dow {
+            keys.sort_by_key(|g| g.0.parse::<u32>().unwrap_or(0));
+        } else {
+            keys.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+        }
+        let mut out = vec![];
+        for (gi, (k, idxs)) in keys.into_iter().enumerate() {
+            let start = idxs.iter().map(|&i| rps[i].date).min().unwrap();
+            let label = if dow { format!("{}s", strftime("%A", Date::new(2024, 1, 7).add_days(k.parse::<i32>().unwrap_or(0)), 0)) } else { k };
+            let mut g = BTreeMapAcc::default();
+            for &i in &idxs {
+                let r = &rps[i];
+                let virt = if r.post != usize::MAX { j.posts[r.post].virt } else { 0 };
+                g.add_v(r.account, &r.amount, virt);
+            }
+            for (acct, amt, name) in g.sorted(j) {
+                out.push(RP { post: usize::MAX, xact: usize::MAX - 2 - gi, account: acct, date: start, amount: amt, total: Value::Void, label: None, acct_name: Some(format!("{}\0{}", name, label)) });
+            }
+        }
+        return finish_register(ctx, out);
+    }
     let has_dur = ctx.o.get("period").map_or(false, |p| has_duration(p));
     if has_dur || o.has("subtotal") {
         // interval grouping
@@ -689,9 +726,23 @@ fn render_register(ctx: &Ctx, mut rps: Vec<RP>) -> Out<String> {
     let j = ctx.j;
     let o = ctx.o;
     let mut run = Balance::new();
+    let average = o.has("average");
+    let mut count = 0i64;
     for r in rps.iter_mut() {
         let _ = run.add_balance(&amt_of(&r.amount));
-        r.total = Value::Balance(run.clone());
+        count += 1;
+        if average {
+            // display_total = count>0 ? display_total/count : 0
+            let mut avg = Balance::new();
+            for a in &run.amounts {
+                if let Ok(q) = a.div(&Amount::from_i64(count)) {
+                    let _ = avg.add_amount(&q);
+                }
+            }
+            r.total = Value::Balance(avg);
+        } else {
+            r.total = Value::Balance(run.clone());
+        }
     }
     render_register_inner(ctx, rps, j, o)
 }
@@ -944,8 +995,8 @@ fn fmt_register_row(ctx: &Ctx, f: &str, r: &RP, first: bool, tb: &Balance, ab: &
         Some(match c {
             'D' => datev.clone(),
             'd' => match aux {
-                Some(a) => Value::Str(format!("{}={}", format_date_written(r.date), format_date_written(a))),
-                None => Value::Str(format_date_written(r.date)),
+                Some(a) => Value::Str(format!("{}={}", strftime(&date_format(ctx), r.date, 0), strftime(&date_format(ctx), a, 0))),
+                None => Value::Str(strftime(&date_format(ctx), r.date, 0)),
             },
             'P' => Value::Str(payee.clone()),
             'A' | 'a' => Value::Str(acct.clone()),
@@ -954,6 +1005,16 @@ fn fmt_register_row(ctx: &Ctx, f: &str, r: &RP, first: bool, tb: &Balance, ab: &
             'N' => Value::Str(note.clone()),
             'C' => Value::Str(if code.is_empty() { String::new() } else { format!("({}) ", code) }),
             'X' | 'Y' => Value::Str(if state_cleared { "* ".to_string() } else { String::new() }),
+            'S' | 'b' | 'e' => {
+                let pos = if r.post != usize::MAX { j.posts[r.post].ext.pos.as_ref() } else { None };
+                match (c, pos) {
+                    ('S', Some(p)) => Value::Str(p.path.clone()),
+                    ('b', Some(p)) => Value::Int(p.line as i64),
+                    ('e', Some(p)) => Value::Int(p.end_line as i64),
+                    ('S', None) => Value::Str(String::new()),
+                    _ => Value::Int(0),
+                }
+            }
             _ => return None,
         })
     };
@@ -1007,7 +1068,12 @@ impl<'a> expr::Scope for RegScope<'a> {
             "code" => Some(Value::Str(self.j.xacts[self.p.xact].code.clone())),
             "note" => Some(Value::Str(self.p.note.clone())),
             "today" => Some(Value::Date(today())),
-            _ => None,
+            // before the running total is computed a post's total is its own amount
+            "total" | "display_amount" | "display_total" | "total_expr" | "amount_expr" => Some(self.r.amount.clone()),
+            _ => {
+                let ps = PostScope { j: self.j, p: self.p, date: self.r.date, depth: None };
+                ps.lookup(name)
+            }
         }
     }
     fn call(&self, name: &str, args: &[Value]) -> Option<Result<Value, String>> {

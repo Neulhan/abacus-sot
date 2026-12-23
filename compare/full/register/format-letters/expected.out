@@ -1,0 +1,15 @@
+2024/01/01;24-Jan-01;Opening;Assets:Bank:Checking;$1,000.000;$1,000.000;;;* ;* 
+2024/01/01;24-Jan-01;Opening;Assets:Bank:Savings;EUR 500.00;$1,000.000
+EUR 500.00;;;* ;* 
+2024/01/01;24-Jan-01;Opening;Equity:Open;$-1,000.000;EUR 500.00;;;* ;* 
+2024/01/01;24-Jan-01;Opening;Equity:Open;EUR -500.00;0;;;* ;* 
+2024/01/15;24-Jan-15;Grocer;Expenses:Food:Groceries;$42.500;$42.500; :tag1:;;;
+2024/01/15;24-Jan-15;Grocer;Expenses:Food:Dining;$7.505;$50.005;;;;
+2024/01/15;24-Jan-15;Grocer;Assets:Bank:Checking;$-50.005;0;;;;
+2024/02/10;24-Feb-10;Landlord;Expenses:Rent;$800.000;$800.000;;(7) ;;
+2024/02/10;24-Feb-10;Landlord;Assets:Bank:Checking;$-800.000;0;;(7) ;;
+2024/02/10;24-Feb-10;Landlord;Budget:Rent;$-800.000;$-800.000;;(7) ;;
+2024/03/05;24-Mar-05;Exchange;Assets:Bank:Savings;EUR -100.00;$-800.000
+EUR -100.00;;;;
+2024/03/05;24-Mar-05;Exchange;Assets:Bank:Checking;$115.000;$-685.000
+EUR -100.00;;;;

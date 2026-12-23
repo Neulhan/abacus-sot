@@ -1,0 +1,4 @@
+While evaluating value expression:
+  nothing
+  ^^^^^^^
+Error: Unknown identifier 'nothing'

@@ -9,7 +9,7 @@
 | print (p) | 옮김 (compare/full/print 20/20) | `--generated`, `-V`, `-M/-D/--subtotal/--collapse/--depth`, `--anon`, `--pivot`, `--date/--account/--payee`, `--sort-xacts`, `expr` 질의는 안 옮김 |
 | balance | 일부 | `-%/--percent`, `--pivot TAG` 옮김 (compare/full/balance 14개). 안 한 것: `--pivot` 금액 속성(주석 붙은 금액), `-% -E`, `--pivot-only`, `--account` |
 | cleared | 옮김 (compare/full/cleared 12개) | `-E` 의 0 금액 칸은 원본과 다름 |
-| register | 일부 | reg-average, reg-by-payee, reg-dow, reg-format-fields, reg-gain, reg-sort-amount, register-multi_28 |
+| register | 일부 | `--average`(기간 묶음 없을 때), `--by-payee`, `--dow`, `--format` 글자(`%d` 출력 형식, `%S %b %e`), `--sort total` 옮김 (compare/full/register 19개). 안 한 것: `--gain`, `-A` 와 두 상품 자동 균형 게시물 / `-M`, `--sort -amount` (주석 붙은 상품 비교), `register-multi_28`(-X 환산) |
 | equity | 안 함 | |
 | csv | 안 함 | |
 | stats | 일부 | 확인 필요 |
