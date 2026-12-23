@@ -1,0 +1,1 @@
+-f m1.dat reg -X EUR -M

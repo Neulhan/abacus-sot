@@ -1,0 +1,47 @@
+; multi-commodity journal
+P 2024-01-01 EUR $1.10
+P 2024-02-01 EUR $1.08
+P 2024-03-01 EUR $1.12
+P 2024-04-01 EUR $1.07
+P 2024-01-01 AAPL $180.00
+P 2024-03-01 AAPL $171.50
+P 2024-01-01 GBP $1.27
+P 2024-02-15 GBP $1.25
+P 2024-03-20 GBP $1.31
+
+2024-01-03 * Buy stock
+    Assets:Brokerage             10 AAPL @ $180.00
+    Assets:Bank:Checking
+
+2024-01-10 * Travel to Paris
+    Expenses:Travel            EUR 250.00
+    Assets:Bank:Checking      $-275.00
+
+2024-01-20 Pound purchase
+    Assets:Cash                GBP 333.33
+    Assets:Bank:Checking      $-423.33
+
+2024-02-12 * Exchange
+    Assets:Cash                EUR 100.00
+    Assets:Bank:Checking      $-108.00
+
+2024-02-20 * Sell stock
+    Assets:Bank:Checking       $860.00
+    Assets:Brokerage            -5 AAPL @ $172.00
+    Income:Gains
+
+2024-03-05 * Dinner in Rome
+    Expenses:Food:Dining        EUR 48.50
+    Assets:Cash
+
+2024-03-15 * Salary
+    Assets:Bank:Checking      $2500.00
+    Income:Salary
+
+2024-03-25 * London
+    Expenses:Travel            GBP 120.77
+    Assets:Cash
+
+2024-04-10 * Rent
+    Expenses:Rent              $1200.00
+    Assets:Bank:Checking

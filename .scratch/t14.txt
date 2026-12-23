@@ -1,0 +1,42 @@
+-f b.dat print
+-f b.dat print -V
+-f b.dat print -M
+-f b.dat print --anon
+-f b.dat print -B
+-f b.dat print -X EUR
+-f b.dat print --raw
+-f b.dat print -R
+-f b.dat print --pivot Payee
+-f b.dat print -r
+-f b.dat print --lots
+-f b.dat print -G
+-f b.dat print -U
+-f c.dat print
+-f c.dat print -V
+-f c.dat print --anon
+-f c.dat print -M
+-f c.dat print --related
+-f b.dat tags -v
+-f b.dat tags --count
+-f b.dat tags Payee
+-f b.dat prices
+-f b.dat pricedb
+-f b.dat equity
+-f b.dat stats
+-f b.dat cleared
+-f b.dat budget
+-f b.dat xml
+-f c.dat stats
+-f c.dat equity
+-f c.dat budget
+-f c.dat cleared
+-f c.dat prices
+-f c.dat tags
+-f c.dat accounts
+-f c.dat payees
+-f c.dat commodities
+-f c.dat csv
+-f c.dat bal --budget
+-f c.dat reg --budget
+-f c.dat bal --forecast "d<[2025]" 
+-f b.dat reg --forecast "d<[2025]" 

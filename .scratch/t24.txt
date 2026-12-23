@@ -1,0 +1,5 @@
+-f a.dat bal --market -E
+-f a.dat bal --total '$1'
+-f a.dat bal -t 'amount*2'
+-f a.dat bal --average
+-f a.dat bal --by-payee

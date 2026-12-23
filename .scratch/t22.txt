@@ -1,0 +1,6 @@
+-f m1.dat print --sort -amount
+-f m1.dat print --sort amount
+-f m1.dat print -S date
+-f m1.dat print --sort payee
+-f z.dat print --sort total
+-f a.dat print --sort -amount

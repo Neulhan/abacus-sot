@@ -1,0 +1,3 @@
+set -e
+f=/work/rust/src/cmd/balance.rs
+perl -0pi -e 's/        let full = if rp\.post < j\.posts\.len\(\) \{\n            Value::Amount/        let full = if rp.post < j.posts.len() \&\& o.has("gain") {\n            rp.amount.clone()\n        } else if rp.post < j.posts.len() {\n            Value::Amount/; s/        if let Value::Amount\(a\) = &full \{\n            if budget_mode/        let amts: Vec<Amount> = match &full {\n            Value::Amount(a) => vec![a.clone()],\n            Value::Balance(b) if o.has("gain") => b.amounts.clone(),\n            _ => vec![],\n        };\n        for a in &amts {\n            let a = a;\n            if budget_mode/' $f

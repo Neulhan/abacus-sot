@@ -1,0 +1,12 @@
+-f m1.dat reg -V -S -amount
+-f m1.dat reg -V -S amount
+-f m1.dat reg -V --sort date
+-f m1.dat reg -V --sort payee
+-f m1.dat reg -V --sort account
+-f m1.dat reg -X EUR -S amount
+-f m1.dat reg -V -S total
+-f b.dat reg -V -S -amount
+-f b.dat reg -V -S payee
+-f z.dat reg -V -S amount
+-f z.dat reg -X EUR -S -amount
+-f m1.dat reg -B -S amount

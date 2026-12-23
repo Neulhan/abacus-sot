@@ -1,0 +1,19 @@
+-f m1.dat bal --unrealized -V
+-f m1.dat bal --unrealized -X EUR
+-f m1.dat bal --unrealized -X GBP
+-f m1.dat bal --unrealized -X $
+-f m1.dat bal --unrealized -V --flat
+-f m1.dat bal --unrealized -X EUR Assets
+-f m1.dat bal --unrealized -V --depth 1
+-f z.dat bal --unrealized -V
+-f z.dat bal --unrealized -X EUR
+-f c.dat bal --unrealized -V
+-f b.dat bal --unrealized -X EUR
+-f b.dat bal --unrealized -X $
+-f b.dat bal --unrealized -V -E
+-f b.dat bal --unrealized -V --empty
+-f b.dat bal --unrealized -V -S total
+-f b.dat bal --unrealized
+-f b.dat cleared --unrealized -V
+-f b.dat reg --unrealized -V
+-f m1.dat reg --unrealized -X EUR

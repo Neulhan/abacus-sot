@@ -1,0 +1,3 @@
+-f x/p1.dat reg -V
+-f x/p1.dat reg -X EUR
+-f x/p1.dat reg -X $

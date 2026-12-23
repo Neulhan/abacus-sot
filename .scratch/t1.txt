@@ -1,0 +1,38 @@
+-f s1.dat reg -p "2024/03"
+-f s1.dat reg -p "march 2024"
+-f s1.dat reg -p "from 2024/01/01 to 2024/03/06"
+-f s1.dat reg -p "last month"
+-f s1.dat reg -p "every week"
+-f s1.dat reg -p "monthly in 2024"
+-f s1.dat reg -p "2024/3/5"
+-f s1.dat reg -b 2024/03/01
+-f s1.dat reg -e 2024/03/06
+-f s1.dat reg -b mar -e apr
+-f s1.dat reg --daily
+-f s1.dat reg --weekly
+-f s1.dat reg --monthly
+-f s1.dat reg --quarterly
+-f s1.dat reg --yearly
+-f s1.dat reg -p "every 2 weeks"
+-f s1.dat reg -p "biweekly"
+-f s1.dat reg -p "q1 2024"
+-f s1.dat reg -p "2024-03-05"
+-f s1.dat reg -p "this year"
+-f s1.dat reg -p "foo"
+-f s1.dat reg -p "from"
+-f s1.dat reg -p "to 2024/02"
+-f s1.dat reg -p "2024/02/30"
+-f s1.dat reg -p "every 3rd day"
+-f s1.dat reg -p "monthly from 2024/01/15"
+-f s1.dat reg --date-format %Y-%m-%d
+-f s1.dat reg --date-format %A
+-f s1.dat reg --date-format %e%b
+-f s1.dat bal --monthly
+-f s1.dat bal -M --empty
+-f s1.dat reg -p "weekly from feb to apr"
+-f s1.dat reg -p "in 2024/03"
+-f s1.dat reg -b "2024/03/01 + 2"
+-f s1.dat reg -p "every wednesday"
+-f s1.dat reg -p "mon"
+-f s1.dat reg -p "monthly 3"
+-f s1.dat reg -p "5th"

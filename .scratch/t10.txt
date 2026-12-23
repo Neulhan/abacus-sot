@@ -1,0 +1,21 @@
+-f b.dat bal
+-f b.dat bal --flat
+-f b.dat reg
+-f b.dat print
+-f b.dat print --raw
+-f b.dat accounts
+-f b.dat bal --real
+-f b.dat reg --real
+-f b.dat bal --pending
+-f b.dat bal --cleared
+-f b.dat reg --related Rent
+-f b.dat reg --actual
+-f b.dat bal --actual
+-f b.dat csv
+-f b.dat tags
+-f b.dat stats
+-f b.dat equity
+-f b.dat xact Store
+-f b.dat bal --unbudgeted
+-f b.dat --strict bal
+-f b.dat --pedantic bal

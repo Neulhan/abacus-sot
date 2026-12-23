@@ -1,0 +1,6 @@
+-f a.dat reg -A
+-f a.dat reg -M -A
+-f a.dat reg --percent
+-f a.dat reg -T 'total*2'
+-f a.dat reg --total amount
+-f a.dat bal -t 'amount*2'

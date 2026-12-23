@@ -1,0 +1,8 @@
+2024/01/01 * Opening
+    Assets:Bank:Checking     $1,000.00
+    Assets:Bank:Savings      EUR 500.00
+    Equity:Open
+
+2024/03/05 Exchange
+    Assets:Bank:Savings      EUR -100.00 @ $1.15
+    Assets:Bank:Checking

@@ -1,0 +1,2 @@
+-f b.dat bal -P
+-f b.dat bal --flat --depth 2
