@@ -1,5 +1,6 @@
 // `balance`, `cleared`, `budget` commands.
 use crate::amount::*;
+use crate::balance::{average_lot_prices, fifo_lot_prices, lifo_lot_prices};
 use crate::cmds::*;
 use crate::expr;
 use crate::journal::*;
@@ -332,8 +333,15 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
     let mut infos: Vec<AcctInfo> =
         (0..j.accounts.len()).map(|_| AcctInfo { own: Balance::new(), visited: false, total: Balance::new(), to_display: false, zero: None }).collect();
     let mut grand = Balance::new();
+    let (kp, kd, kt) = lot_keep(o);
     for rp in &rps {
-        if let Value::Amount(a) = &rp.amount {
+        // Totals keep every lot annotation (sort keys see them); display strips them later.
+        let full = if rp.post < j.posts.len() {
+            Value::Amount(value_of_post_with(ctx, &j.posts[rp.post], Some((true, true, true))))
+        } else {
+            rp.amount.clone()
+        };
+        if let Value::Amount(a) = &full {
             if infos[rp.account].own.add_amount(a).is_err() {
                 continue;
             }
@@ -346,6 +354,21 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
             }
         }
     }
+    // display_total: averaged/fifo/lifo ordering first, then strip to the kept details
+    let disp_bal = |b: &Balance| -> Balance {
+        let mut r = b.clone();
+        if o.has("average_lot_prices") {
+            if let Ok(x) = average_lot_prices(&r) {
+                r = x;
+            }
+        }
+        if o.has("lots_fifo") {
+            r = fifo_lot_prices(&r);
+        } else if o.has("lots_lifo") {
+            r = lifo_lot_prices(&r);
+        }
+        r.strip_with(kp, kd, kt)
+    };
     let roots = sorted_children(j, None);
     for &r in &roots {
         compute_total(j, &mut infos, r, flat);
@@ -396,17 +419,17 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
             continue;
         }
         displayed += 1;
-        let total = if flat { infos[a].own.clone() } else { infos[a].total.clone() };
+        let total = disp_bal(&if flat { infos[a].own.clone() } else { infos[a].total.clone() });
         match &fmt {
             Some(f) => {
                 let spacer = if flat { String::new() } else { "  ".repeat(display_ancestors(j, &infos, a)) };
                 let part = partial_name(j, &infos, a, flat);
-                out.push_str(&account_format2(f, &j.accounts[a].full, &part, &spacer, depth_of(j, a), &total, &infos[a].own)?);
+                out.push_str(&account_format2(f, &j.accounts[a].full, &part, &spacer, depth_of(j, a), &total, &disp_bal(&infos[a].own))?);
             }
             None => {
                 match (&infos[a].zero, total.is_zero()) {
                     (Some(z), true) => out.push_str(&just(&z.to_string(), width, true)),
-                    _ => total.print(&mut out, width, width, true),
+                    _ => total.print_fit(&mut out, width, width, true, true),
                 }
                 out.push_str("  ");
                 if !flat {
@@ -423,13 +446,13 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
         match &fmt {
             Some(f) => {
                 if !f.contains("%/") {
-                    out.push_str(&account_format2(f, "", "", "", 0, &grand, &grand)?);
+                    out.push_str(&account_format2(f, "", "", "", 0, &disp_bal(&grand), &disp_bal(&grand))?);
                 }
             }
             None => {
                 out.push_str(&"-".repeat(width as usize));
                 out.push('\n');
-                grand.print(&mut out, width, width, true);
+                disp_bal(&grand).print_fit(&mut out, width, width, true, true);
                 out.push('\n');
             }
         }

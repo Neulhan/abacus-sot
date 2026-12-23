@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat --now 2000/01/01 stats | sed 's|^    /.*/|    |'

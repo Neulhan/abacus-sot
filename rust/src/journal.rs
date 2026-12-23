@@ -48,10 +48,18 @@ pub struct PostExt {
     /// timelog entry (`i`/`o`) data
     pub checkin: Option<DateTime>,
     pub checkout: Option<DateTime>,
+    /// the amount was inferred (POST_CALCULATED): `print` leaves it out
+    pub calculated: bool,
+    /// the cost was written `@@ total` (POST_COST_IN_FULL)
+    pub cost_in_full: bool,
+    /// the note came from its own line after the posting (ITEM_NOTE_ON_NEXT_LINE)
+    pub note_on_next_line: bool,
 }
 
 #[derive(Clone, Debug, Default)]
 pub struct XactExt {
+    /// the note came from its own line after the header (ITEM_NOTE_ON_NEXT_LINE)
+    pub note_on_next_line: bool,
     pub pos: Option<SourcePos>,
     /// `Y`/`apply` context in effect when parsed: apply account prefix, tag, etc.
     pub applied_account: Option<String>,
@@ -413,6 +421,8 @@ impl Journal {
                         None => {
                             if !xact.note.is_empty() {
                                 xact.note.push('\n');
+                            } else {
+                                xact.ext.note_on_next_line = true;
                             }
                             xact.note.push_str(note);
                             parse_tags(note, &mut xact.tags);
@@ -421,6 +431,8 @@ impl Journal {
                             let po = &mut self.posts[pi];
                             if !po.note.is_empty() {
                                 po.note.push('\n');
+                            } else {
+                                po.ext.note_on_next_line = true;
                             }
                             po.note.push_str(note);
                             let mut tg = vec![];
@@ -561,7 +573,7 @@ impl Journal {
                 tags: vec![],
                 generated: false,
                 cost_calculated: false,
-                ext: PostExt::default(),
+                ext: PostExt { cost_in_full, ..PostExt::default() },
             };
             if let Some(n) = &note {
                 parse_tags(n, &mut post.tags);
@@ -779,6 +791,7 @@ impl Journal {
         }
         // infer null posts
         if let Some(np) = null_post {
+            self.posts[np].ext.calculated = true;
             let amts: Vec<Amount> = balance.sorted().into_iter().cloned().collect();
             if !balance.is_realzero() {
                 let mut first = true;
@@ -805,6 +818,7 @@ impl Journal {
             balance = Balance::new();
         }
         if let Some(np) = vnull_post {
+            self.posts[np].ext.calculated = true;
             let amts: Vec<Amount> = vbalance.sorted().into_iter().cloned().collect();
             let mut first = true;
             for a in amts {

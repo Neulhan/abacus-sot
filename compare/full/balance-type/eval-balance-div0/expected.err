@@ -1,0 +1,4 @@
+While evaluating value expression:
+  ((10 USD + 5 EUR) / 0)
+  ^^^^^^^^^^^^^^^^^^^^^^
+Error: Divide by zero
