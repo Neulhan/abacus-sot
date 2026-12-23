@@ -1,4 +1,0 @@
--f a.dat select 'date, account, amount from posts'
--f a.dat select 'date, account, amount, total from posts'
--f a.dat select 'date, account from posts'
--f a.dat select 'date, account, amount from posts where amount == 0'

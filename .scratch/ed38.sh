@@ -1,2 +1,0 @@
-set -e
-perl -0pi -e 's/compare\/cases 158\/160/compare\/cases 159\/160/; s/, `register-multi_28`\(-X 환산의 `<Adjustment>` 행\)//; s/(\| 로트 가격 매도의 손익 \|)/| register -V\/-X 환산 (재평가 행·<Adjustment>) | 옮김 (compare\/full\/register\/filters-payee-exchange) | 재평가 행 날짜는 *환산된 총계에 든 상품*의 시세 변동일(그 상품의 시세와 그 상품으로 매겨진 시세)이고, 끝에서 오늘까지 한 번 더 본다. 환산 총계와 행 합계의 차이는 `<Adjustment>` 행으로 나온다. `-M` 은 기간 소계를 기간 끝 날로 환산 |\n$1/' /work/PROGRESS.md

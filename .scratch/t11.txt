@@ -1,7 +1,0 @@
--f d.dat reg "payee Landlord"
--f d.dat reg "expr amount>100"
--f d.dat reg "/Food/ and not /Cash/"
--f d.dat reg "Food or Rent"
--f d.dat reg "@Store"
--f d.dat reg "not Food"
--f d.dat reg Store

@@ -1,2 +1,0 @@
-set -e
-perl -0pi -e 's/            let v = if b\.amounts\.len\(\) == 1 \{\n                Value::Amount\(Amount::from_ratio\(b\.amounts\[0\]\.num\.clone\(\), b\.amounts\[0\]\.den\.clone\(\), b\.amounts\[0\]\.prec, 0\)\)/            let nz: Vec<\&Amount> = b.amounts.iter().filter(|a| !a.is_realzero()).collect();\n            let v = if nz.len() == 1 {\n                Value::Amount(Amount::from_ratio(nz[0].num.clone(), nz[0].den.clone(), nz[0].prec, 0))/' /work/rust/src/cmds.rs

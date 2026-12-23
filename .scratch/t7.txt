@@ -1,8 +1,0 @@
--f b.dat reg -X $
--f b.dat bal --strict
--f b.dat reg --depth 2
--f b.dat reg -S payee
--f b.dat payees
--f b.dat csv
--f b.dat tags -v
--f b.dat print -M

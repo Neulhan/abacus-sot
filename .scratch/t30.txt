@@ -1,3 +1,0 @@
--f z.dat reg -M --depth 1
--f z.dat reg -J
--f m1.dat reg --market --sort total

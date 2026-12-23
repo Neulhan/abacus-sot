@@ -1,7 +1,0 @@
--f b.dat reg --group-by 'tag("trip")'
--f b.dat reg --group-by 'format_date(date,"%Y-%m")' -M
--f b.dat reg --group-by payee -V
--f b.dat bal --group-by payee -V
--f b.dat bal --group-by account Food --flat
--f b.dat reg --group-by payee --no-titles
--f a.dat bal --group-by payee --group-title-format '== %(value)\n'

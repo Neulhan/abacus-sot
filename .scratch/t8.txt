@@ -1,5 +1,0 @@
--f b.dat reg -X EUR
--f b.dat bal --pivot payee
--f b.dat print -V
--f b.dat bal --percent
--f b.dat reg --pivot trip

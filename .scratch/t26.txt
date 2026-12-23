@@ -1,8 +1,0 @@
--f b.dat reg -n
--f b.dat reg -J
--f b.dat reg --market --sort total
--f b.dat reg --format "%D %P %a %t\n"
--f b.dat bal -P
--f b.dat bal --flat --depth 2
--f b.dat bal --dc
--f b.dat bal --unrealized -V

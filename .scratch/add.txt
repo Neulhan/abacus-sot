@@ -1,8 +1,0 @@
-echo ---
-"$ABACUS" -f b.dat reg --group-by payee
-echo ---
-"$ABACUS" -f b.dat reg --group-by 'tag("trip")' --no-titles
-echo ---
-"$ABACUS" -f b.dat bal --group-by payee
-echo ---
-"$ABACUS" -f b.dat reg --group-by year

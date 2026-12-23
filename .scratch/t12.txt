@@ -1,7 +1,0 @@
--f b.dat bal --pivot payee
--f b.dat reg --pivot payee
--f b.dat reg --pivot trip
--f b.dat print --pivot payee
--f b.dat bal --pivot trip
--f b.dat bal -G
--f b.dat reg -G

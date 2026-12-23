@@ -1,2 +1,0 @@
--f z.dat tags -v
--f b.dat tags -v

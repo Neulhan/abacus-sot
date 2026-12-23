@@ -1,2 +1,0 @@
--f s2.dat reg --sort -amount
--f s2.dat reg --sort amount

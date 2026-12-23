@@ -1,6 +1,0 @@
--f b.dat bal -G
--f b.dat reg -G
--f b.dat bal -G --flat
--f a.dat bal -G
--f a.dat reg -G -M
--f c.dat bal -G
