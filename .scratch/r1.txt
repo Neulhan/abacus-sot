@@ -1,6 +1,0 @@
-reg --average Food
-reg --by-payee
-reg --dow
-reg --format '%d|%P|%a|%t\n'
-reg --gain
-reg --sort -amount
