@@ -610,13 +610,32 @@ pub enum Mode {
 }
 
 pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
-    let j = ctx.j;
     let o = ctx.o;
-    let cleared_mode = mode == Mode::Cleared;
     let budget_mode = mode == Mode::Budget;
     let bflags = if budget_mode { budget_flags(o) | if budget_flags(o) == 0 { BUDGETED } else { 0 } } else { budget_flags(o) };
     let rps = if bflags != 0 { budget_entries(ctx, query, bflags)? } else { collect(ctx, query, false)? };
     let rps = crate::cmds::apply_related(ctx, rps);
+    if let (Some(g), Mode::Plain) = (o.get("group_by"), mode) {
+        let mut out = String::new();
+        let mut first_title = true;
+        for (key, grp) in crate::cmds::split_groups(ctx, rps, g)? {
+            let text = balance_report_rps(ctx, mode, grp)?;
+            if text.is_empty() {
+                continue;
+            }
+            crate::cmd::select::print_title(o, &mut out, &mut first_title, &key.print(-1, -1, false));
+            out.push_str(&text);
+        }
+        return Ok(out);
+    }
+    balance_report_rps(ctx, mode, rps)
+}
+
+fn balance_report_rps(ctx: &Ctx, mode: Mode, rps: Vec<RP>) -> Out<String> {
+    let j = ctx.j;
+    let o = ctx.o;
+    let cleared_mode = mode == Mode::Cleared;
+    let budget_mode = mode == Mode::Budget;
     let flat = o.has("flat");
     let empty = o.has("empty");
     if let Some(t) = o.get("total") {

@@ -565,7 +565,7 @@ fn group_rps(ctx: &Ctx, rps: Vec<RP>, group_by: &Option<Node>) -> Out<Groups> {
     Ok(groups)
 }
 
-fn print_title(o: &crate::opts::Opts, out: &mut String, first_title: &mut bool, title: &str) {
+pub(crate) fn print_title(o: &crate::opts::Opts, out: &mut String, first_title: &mut bool, title: &str) {
     if o.has("no_titles") {
         return;
     }

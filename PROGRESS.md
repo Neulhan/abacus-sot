@@ -13,10 +13,11 @@
 | 자동 거래 `=` | 옮김 (compare/full/balance/auto-xact*, csv/auto-xact-notes) | 조건(질의어 한 줄), 배수·식 금액, 태그 지연 적용, assert/check, 오류 문맥. 안 한 것: 계정 이름의 `$변수`·`%(…)`, 만든 뒤 균형 검증, `--strict` 의 태그 경고 줄 위치 |
 | `-G/--gain` (bal, reg) | 옮김 (compare/full/balance/lot-gain) | 시세 환산 − 비용. bal 은 최신 시세, reg 는 게시물 날짜 + 재평가 행 |
 | print -V/-M/-W/-D/--pivot | 옮김 (compare/full/print/rich) | -V 는 "Commodities revalued" 머리글만, 기간·--subtotal 은 `날짜 - 끝날짜` 머리글만, --pivot 은 게시물마다 머리글만 찍음 (임시 거래에 게시물이 없음) |
+| `--group-by EXPR` (reg, bal) | 옮김 (compare/full/register/filters-payee-exchange) | 값 순서로 묶어 묶음마다 제목 + 따로 누계. `-V` 재평가 행의 묶음 배치와 `--group-by-cumulative` 는 안 함 |
 | 로트 가격 매도의 손익 | 옮김 (compare/full/balance/lot-gain) | `{$150} @ $165` 매도가 손익만큼 빈 금액 게시물(`Income:Gains`)을 채우고 비용을 로트 기준으로 바꿈 |
 | `Payee:` 태그 | 옮김 | 게시물 수취인이 됨 (register 열, `-S payee`, `--by-payee`, `payees`, `csv`) |
 | cleared | 옮김 (compare/full/cleared 12개) | `-E` 의 0 금액 칸은 원본과 다름 |
-| register | 일부 | `--average`(기간 묶음 없을 때), `--by-payee`, `--dow`, `--format` 글자, `--sort total`, `--head/--tail`(합집합·음수), `-d/--only`(누계 뒤 거름), `--sort-xacts`, `-X` 날짜별 환산 옮김 (compare/full/register 20개). 안 한 것: `-A` 와 두 상품 자동 균형 게시물 / `-M`, `--sort -amount` (상품이 섞이고 주석 붙은 금액이 있을 때 정렬 순서), `register-multi_28`(-X 환산의 `<Adjustment>` 행), `-t/-T` 식, `--pivot`, `--group-by`, `--percent` |
+| register | 일부 | `--average`(기간 묶음 없을 때), `--by-payee`, `--dow`, `--format` 글자, `--sort total`, `--head/--tail`(합집합·음수), `-d/--only`(누계 뒤 거름), `--sort-xacts`, `-X` 날짜별 환산 옮김 (compare/full/register 20개). 안 한 것: `-A` 와 두 상품 자동 균형 게시물 / `-M`, `--sort -amount` (상품이 섞이고 주석 붙은 금액이 있을 때 정렬 순서), `register-multi_28`(-X 환산의 `<Adjustment>` 행), `-t/-T` 식, `--pivot`, `--percent` |
 | equity | 옮김 (compare/full/equity 17개) | 안 한 것: `--depth`, `-M` 같은 묶음 옵션 |
 | csv | 옮김 (compare/full/csv 18개) | 사용자 지정 `--format` 은 쓰는 함수가 functions.rs 에 있는 것만 됨 |
 | stats | 옮김 (compare/full/stats 18개) | `--verbose` 로그는 시간이 찍혀 재현 불가 (D04) |

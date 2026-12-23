@@ -259,3 +259,125 @@ Travel
 "2024/03/15","","Exchange","Assets:Bank:Checking","$","-115","*",""
 "2024/03/20","","Travel","Expenses:Travel","EUR","200","*",""
 "2024/03/20","","Travel","Assets:Bank:Checking","$","-230","*",""
+---
+Buy stock
+24-Jan-05 Buy stock             Assets:Brokerage        10.000 AAPL  10.000 AAPL
+                                Assets:Bank:Checking     $-1,500.00   $-1,500.00
+                                                                     10.000 AAPL
+
+Employer
+24-Feb-01 Employer              Assets:Bank:Checking      $3,000.00    $3,000.00
+                                Income:Salary            $-3,000.00            0
+
+Employer | January salary
+24-Jan-02 Employer | January .. Assets:Bank:Checking      $3,000.00    $3,000.00
+                                Income:Salary            $-3,000.00            0
+
+Exchange
+24-Mar-15 Exchange              Assets:Cash EUR          100,00 EUR   100,00 EUR
+                                Assets:Bank:Checking       $-115.00     $-115.00
+                                                                      100,00 EUR
+
+Rent
+24-Mar-01 Rent                  Expenses:Rent             $1,200.00    $1,200.00
+                                Assets:Bank:Checking     $-1,200.00            0
+
+Restaurant
+24-Jan-15 Restaurant            Expenses:Food:Dining      45,50 EUR    45,50 EUR
+                                Assets:Cash EUR          -45,50 EUR            0
+
+Sell stock
+24-Feb-10 Sell stock            Assets:Brokerage        -5.000 AAPL  -5.000 AAPL
+                                Assets:Bank:Checking        $825.00      $825.00
+                                                                     -5.000 AAPL
+                                Income:Gains                $-75.00      $750.00
+                                                                     -5.000 AAPL
+
+Someone
+24-Feb-14 Someone               Expenses:Gifts               $50.00       $50.00
+                                (Assets:Budget:Gifts)       $-50.00            0
+                                Assets:Bank:Checking        $-50.00      $-50.00
+
+Supermarket ; trip: weekly
+24-Jan-10 Supermarket ; trip:.. Expense:Food:Groceries       $85.30       $85.30
+                                Expense:Food:Groceries       $12.70       $98.00
+                                Assets:Bank:Checking        $-98.00            0
+
+Travel
+24-Mar-20 Travel                Expenses:Travel          200,00 EUR   200,00 EUR
+                                Assets:Bank:Checking       $-230.00     $-230.00
+                                                                      200,00 EUR
+---
+---
+Buy stock
+          $-1,500.00
+         10.000 AAPL  Assets
+          $-1,500.00    Bank:Checking
+         10.000 AAPL    Brokerage
+--------------------
+          $-1,500.00
+         10.000 AAPL
+
+Employer
+           $3,000.00  Assets:Bank:Checking
+          $-3,000.00  Income:Salary
+--------------------
+                   0
+
+Employer | January salary
+           $3,000.00  Assets:Bank:Checking
+          $-3,000.00  Income:Salary
+--------------------
+                   0
+
+Exchange
+            $-115.00
+          100,00 EUR  Assets
+            $-115.00    Bank:Checking
+          100,00 EUR    Cash EUR
+--------------------
+            $-115.00
+          100,00 EUR
+
+Rent
+          $-1,200.00  Assets:Bank:Checking
+           $1,200.00  Expenses:Rent
+--------------------
+                   0
+
+Restaurant
+          -45,50 EUR  Assets:Cash EUR
+           45,50 EUR  Expenses:Food:Dining
+--------------------
+                   0
+
+Sell stock
+             $825.00
+         -5.000 AAPL  Assets
+             $825.00    Bank:Checking
+         -5.000 AAPL    Brokerage
+             $-75.00  Income:Gains
+--------------------
+             $750.00
+         -5.000 AAPL
+
+Someone
+            $-100.00  Assets
+             $-50.00    Bank:Checking
+             $-50.00    Budget:Gifts
+              $50.00  Expenses:Gifts
+--------------------
+             $-50.00
+
+Supermarket ; trip: weekly
+             $-98.00  Assets:Bank:Checking
+              $98.00  Expenses:Food:Groceries
+--------------------
+                   0
+
+Travel
+            $-230.00  Assets:Bank:Checking
+          200,00 EUR  Expenses:Travel
+--------------------
+            $-230.00
+          200,00 EUR

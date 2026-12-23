@@ -265,6 +265,9 @@ pub fn cmd_register(ctx: &Ctx, query: &[String]) -> Out<String> {
     let bflags = crate::cmd::balance::budget_flags(o);
     let mut rps = if bflags != 0 { crate::cmd::balance::budget_entries(ctx, query, bflags)? } else { collect(ctx, query, true)? };
     rps = apply_related(ctx, rps);
+    if let Some(g) = o.get("group_by") {
+        return register_grouped(ctx, rps, g);
+    }
     DEFER_TAIL.with(|d| d.set(true));
     let rest = register_rest(ctx, rps);
     DEFER_TAIL.with(|d| d.set(false));
@@ -1181,4 +1184,79 @@ impl<'a> expr::Scope for RegScope<'a> {
     fn call(&self, name: &str, args: &[Value]) -> Option<Result<Value, String>> {
         generic_call(name, args)
     }
+}
+
+/// "While handling posting from FILE, line N:\n> source line\n" (error context of a posting)
+pub fn post_source_context(j: &Journal, pid: usize) -> String {
+    match &j.posts[pid].ext.pos {
+        Some(pos) => {
+            let text = std::fs::read_to_string(&pos.path)
+                .ok()
+                .and_then(|s| s.lines().nth(pos.line.saturating_sub(1)).map(|l| l.to_string()))
+                .unwrap_or_default();
+            format!("While handling posting from \"{}\", line {}:\n> {}\n", pos.path, pos.line, text)
+        }
+        None => String::new(),
+    }
+}
+
+/// `--group-by EXPR` (post_splitter): the posts are bucketed by the value of the expression,
+/// buckets in value order; every bucket goes through the rest of the chain on its own.
+pub fn split_groups(ctx: &Ctx, rps: Vec<RP>, expr_text: &str) -> Out<Vec<(Value, Vec<RP>)>> {
+    let j = ctx.j;
+    let node = parse_expr_full(expr_text)?;
+    let mut groups: Vec<(Value, Vec<RP>)> = vec![];
+    for r in rps {
+        if r.post >= j.posts.len() {
+            continue;
+        }
+        let key = {
+            let sc = crate::report::PostScope { j, p: &j.posts[r.post], date: r.date, depth: None };
+            match expr::evaluate(&node, &sc) {
+                Ok(v) => v,
+                Err(e) => return Err(Failure::Msg(format!("{}{}Error: {}\n", e.context, post_source_context(j, r.post), e.msg))),
+            }
+        };
+        if key.is_null() {
+            continue;
+        }
+        let mut at = groups.len();
+        let mut found = false;
+        for (idx, (k, _)) in groups.iter().enumerate() {
+            let (lt, gt) = crate::compare::lt_gt(&key, k).unwrap_or((false, false));
+            if !lt && !gt {
+                at = idx;
+                found = true;
+                break;
+            }
+            if lt {
+                at = idx;
+                break;
+            }
+        }
+        if found {
+            groups[at].1.push(r);
+        } else {
+            groups.insert(at, (key, vec![r]));
+        }
+    }
+    Ok(groups)
+}
+
+fn register_grouped(ctx: &Ctx, rps: Vec<RP>, expr_text: &str) -> Out<String> {
+    let groups = split_groups(ctx, rps, expr_text)?;
+    let mut out = String::new();
+    let mut first_title = true;
+    for (key, grp) in groups {
+        DEFER_TAIL.with(|d| d.set(true));
+        let rest = register_rest(ctx, grp);
+        DEFER_TAIL.with(|d| d.set(false));
+        let text = render_register(ctx, rest?)?;
+        if text.is_empty() {
+            continue;
+        }
+        crate::cmd::select::print_title(ctx.o, &mut out, &mut first_title, &key.print(-1, -1, false));
+        out.push_str(&text);
+    }
+    Ok(out)
 }

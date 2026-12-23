@@ -19,3 +19,9 @@ echo ---
 "$ABACUS" -f b.dat payees
 echo ---
 "$ABACUS" -f b.dat csv
+echo ---
+"$ABACUS" -f b.dat reg --group-by payee
+echo ---
+"$ABACUS" -f b.dat reg --group-by 'tag("trip")' --no-titles
+echo ---
+"$ABACUS" -f b.dat bal --group-by payee
