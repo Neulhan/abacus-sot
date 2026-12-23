@@ -348,13 +348,14 @@ impl Value {
                         r.add_amount(&x.mul(&b))?;
                     }
                 } else if a.amounts.len() == 1 {
-                    if comm_base(a.amounts[0].comm) == comm_base(b.comm) {
-                        r.add_amount(&a.amounts[0].mul(&b))?;
-                    } else {
-                        return Err("Cannot multiply a balance with annotated commodities by a commoditized amount".into());
-                    }
+                    // a single-amount balance is simplified first: plain amount * amount
+                    return Ok(Value::Amount(a.amounts[0].mul(&b)));
                 } else {
-                    return Err("Cannot multiply a multi-commodity balance by a commoditized amount".into());
+                    return Err(format!(
+                        "While multiplying {} with {}:\n\u{1}Cannot multiply a balance with an amount",
+                        o.print(-1, -1, false),
+                        self.print(-1, -1, false)
+                    ));
                 }
                 Ok(Value::Balance(r).simplify_keep())
             }
