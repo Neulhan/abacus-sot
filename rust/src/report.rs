@@ -40,7 +40,7 @@ pub fn pivot_journal(j: &Journal, tag: &str) -> Journal {
         let (value, old) = {
             let p = &nj.posts[pid];
             let x = &nj.xacts[p.xact];
-            let mut v = p.tags.iter().chain(x.tags.iter()).find(|(k, _)| k == tag).map(|(_, v)| v.clone()).unwrap_or_default();
+            let mut v = p.tags.iter().chain(x.tags.iter()).find(|(k, _)| k.eq_ignore_ascii_case(tag)).map(|(_, v)| v.clone()).unwrap_or_default();
             if v.is_empty() {
                 v = match tag {
                     "payee" | "desc" => x.payee.clone(),

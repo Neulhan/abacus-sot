@@ -717,7 +717,8 @@ fn render_register_inner(ctx: &Ctx, rps: Vec<RP>, j: &Journal, o: &crate::opts::
         }
         let tb = amt_of(&r.total);
         let key = (r.xact, r.label);
-        let first = last_key != Some(key);
+        // --pivot makes a temporary transaction for every posting
+        let first = last_key != Some(key) || o.has("pivot");
         last_key = Some(key);
         if let Some(f) = o.get("format") {
             out.push_str(&fmt_register_row(ctx, f, r, first, &tb, &ab)?);
