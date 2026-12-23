@@ -263,8 +263,10 @@ pub fn cmd_register(ctx: &Ctx, query: &[String]) -> Out<String> {
     let bflags = crate::cmd::balance::budget_flags(o);
     let mut rps = if bflags != 0 { crate::cmd::balance::budget_entries(ctx, query, bflags)? } else { collect(ctx, query, true)? };
     rps = apply_related(ctx, rps);
-    rps = register_rest(ctx, rps)?;
-    render_register(ctx, rps)
+    DEFER_TAIL.with(|d| d.set(true));
+    let rest = register_rest(ctx, rps);
+    DEFER_TAIL.with(|d| d.set(false));
+    render_register(ctx, rest?)
 }
 
 /// `--related` / `--related-all`: the posts of the matched transactions that were not
@@ -574,7 +576,45 @@ pub fn finish_register(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
     if let Some(se) = o.get("sort") {
         rps = sort_rps(ctx, rps, se)?;
     }
+    if DEFER_TAIL.with(|d| d.get()) {
+        // register: --head/--tail/--display/--only apply after the running totals
+        return Ok(rps);
+    }
     finish_register_tail(ctx, rps)
+}
+
+thread_local! {
+    static DEFER_TAIL: std::cell::Cell<bool> = std::cell::Cell::new(false);
+}
+
+/// `--display` / `--only`: hide the postings that do not match, keeping their totals.
+/// Rows made by interval grouping (no real posting) are kept.
+fn display_filter(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
+    let mut rps = rps;
+    for key in ["display", "only"] {
+        if let Some(e) = ctx.o.get(key) {
+            let n = parse_expr_full(e)?;
+            let mut keep = Vec::with_capacity(rps.len());
+            for r in rps.into_iter() {
+                if r.post == usize::MAX {
+                    keep.push(r);
+                    continue;
+                }
+                let p = &ctx.j.posts[r.post];
+                let sc = RegScope { j: ctx.j, p, r: &r };
+                match expr::evaluate(&n, &sc) {
+                    Ok(v) => {
+                        if v.to_bool().unwrap_or(false) {
+                            keep.push(r);
+                        }
+                    }
+                    Err(e) => return fail_expr(e),
+                }
+            }
+            rps = keep;
+        }
+    }
+    Ok(rps)
 }
 
 fn sort_rps(ctx: &Ctx, rps: Vec<RP>, se: &str) -> Out<Vec<RP>> {
@@ -622,33 +662,32 @@ fn finish_register_tail(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
     if (o.has("tail") || o.has("head")) && !o.has("empty") {
         rps.retain(|r| !amt_of(&r.amount).is_zero());
     }
-    if let Some(t) = o.get("tail") {
-        if let Ok(n) = t.trim().parse::<usize>() {
-            let mut xs: Vec<usize> = vec![];
-            for r in &rps {
-                if !xs.contains(&r.xact) {
-                    xs.push(r.xact);
-                }
+    let head: i64 = o.get("head").and_then(|h| h.trim().parse().ok()).unwrap_or(0);
+    let tail: i64 = o.get("tail").and_then(|t| t.trim().parse().ok()).unwrap_or(0);
+    if head != 0 || tail != 0 {
+        // truncate_xacts::flush: a group is a run of postings of the same xact
+        let mut idx: Vec<i64> = Vec::with_capacity(rps.len());
+        let mut i: i64 = 0;
+        for (k, r) in rps.iter().enumerate() {
+            if k > 0 && rps[k - 1].xact != r.xact {
+                i += 1;
             }
-            let skip = xs.len().saturating_sub(n);
-            let keep: Vec<usize> = xs[skip..].to_vec();
-            rps.retain(|r| keep.contains(&r.xact));
+            idx.push(i);
         }
-    }
-    if let Some(h) = o.get("head") {
-        if let Ok(n) = h.trim().parse::<usize>() {
-            let mut seen = vec![];
-            let mut keep = vec![];
-            for r in rps.into_iter() {
-                if !seen.contains(&r.xact) {
-                    seen.push(r.xact);
-                }
-                if seen.len() <= n {
-                    keep.push(r);
-                }
+        let l: i64 = if rps.is_empty() { 0 } else { i + 1 };
+        let mut n = 0;
+        rps.retain(|_| {
+            let i = idx[n];
+            n += 1;
+            let mut print = false;
+            if (head > 0 && i < head) || (head < 0 && i >= -head) {
+                print = true;
             }
-            rps = keep;
-        }
+            if !print && ((tail > 0 && l - i <= tail) || (tail < 0 && l - i > -tail)) {
+                print = true;
+            }
+            print
+        });
     }
     Ok(rps)
 }
@@ -770,6 +809,8 @@ fn render_register(ctx: &Ctx, mut rps: Vec<RP>) -> Out<String> {
             r.total = Value::Balance(run.clone());
         }
     }
+    let rps = display_filter(ctx, rps)?;
+    let rps = finish_register_tail(ctx, rps)?;
     render_register_inner(ctx, rps, j, o)
 }
 

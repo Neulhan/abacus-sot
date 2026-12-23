@@ -105,7 +105,9 @@ pub fn mark(
             if nonzero {
                 cond3 = match disp {
                     Some(n) => {
-                        let sc = DepthScope { depth: depth_of(j, a), total: infos[a].total.clone() };
+                        let redirect = !infos[a].visited && !j.accounts[a].children.is_empty();
+                        let own = if redirect { infos[a].total.clone() } else { infos[a].own.clone() };
+                        let sc = AcctScope { j, a, total: infos[a].total.clone(), own, latest: infos[a].latest_all };
                         match expr::evaluate(n, &sc) {
                             Ok(v) => v.to_bool().unwrap_or(false),
                             Err(e) => return fail_expr(e),

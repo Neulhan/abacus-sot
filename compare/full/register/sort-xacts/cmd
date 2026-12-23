@@ -1,1 +1,9 @@
 "$ABACUS" -f a.dat reg --sort-xacts "-amount"
+echo ---
+"$ABACUS" -f a.dat reg --head 1 --tail 1
+echo ---
+"$ABACUS" -f a.dat reg --head -3
+echo ---
+"$ABACUS" -f a.dat reg --only 'account=~/Food/'
+echo ---
+"$ABACUS" -f a.dat reg -d 'amount>5'
