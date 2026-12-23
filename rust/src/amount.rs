@@ -1038,6 +1038,7 @@ fn comm_flags_of(c: CommId) -> u32 {
 
 pub fn add_price(comm: CommId, when: DateTime, price: Amount) {
     let base = comm_base(comm);
+    crate::pool::note_edge(base, price.comm);
     with_pool(|p| {
         let pcomm = price.comm;
         let c = &mut p.comms[base];
