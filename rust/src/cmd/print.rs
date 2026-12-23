@@ -191,6 +191,10 @@ pub fn print_xact_with(ctx: &Ctx, xi: usize, out: &mut String, force_generated: 
         }
     }
 
+    if o.has("pivot") {
+        // transfer_details: the temporary transaction of a pivoted posting owns no postings
+        return Ok(());
+    }
     let count = x.posts.len();
     let mut account_width = opt_usize(ctx, "account_width", 36)?;
     for &pid in &x.posts {
@@ -339,7 +343,8 @@ fn print_raw(x: &Xact, out: &mut String) {
 }
 
 pub fn run(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
-    let rps = collect(ctx, args, false)?;
+    let mut rps = collect(ctx, args, false)?;
+    rps = crate::cmds::register_rest(ctx, rps)?;
     let mut rps = finish_register(ctx, rps)?;
     if !ctx.o.has("empty") {
         rps.retain(|r| !amt_of(&r.amount).is_zero());
@@ -348,6 +353,10 @@ pub fn run(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
         let node = crate::report::parse_expr_full(only)?;
         let mut keep = vec![];
         for r in rps.drain(..) {
+            if r.post >= ctx.j.posts.len() {
+                keep.push(r);
+                continue;
+            }
             let p = &ctx.j.posts[r.post];
             let sc = crate::report::PostScope { j: ctx.j, p, date: r.date, depth: None };
             match crate::expr::evaluate(&node, &sc) {
@@ -361,9 +370,32 @@ pub fn run(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
         }
         rps = keep;
     }
+    if rps.iter().any(|r| r.label.is_some()) {
+        // subtotal_posts makes temporary transactions that own no postings: only the header shows
+        let mut last: Option<(Date, Date)> = None;
+        let mut first = true;
+        for r in &rps {
+            if r.label == last {
+                continue;
+            }
+            last = r.label;
+            if let Some((s, e)) = r.label {
+                if !first {
+                    out.push('\n');
+                }
+                first = false;
+                let (sd, ed) = match ctx.o.get("date_format") {
+                    Some(f) => (strftime(f, s, 0), strftime(f, e, 0)),
+                    None => (format_date_written(s), strftime("%y-%b-%d", e, 0)),
+                };
+                out.push_str(&format!("{} - {}\n", sd, ed));
+            }
+        }
+        return Ok(());
+    }
     let mut xacts: Vec<usize> = vec![];
     for r in &rps {
-        if !xacts.contains(&r.xact) {
+        if ctx.o.has("pivot") || !xacts.contains(&r.xact) {
             xacts.push(r.xact);
         }
     }
@@ -374,7 +406,10 @@ pub fn run(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
             out.push('\n');
         }
         first = false;
-        if raw {
+        if xi >= ctx.j.xacts.len() {
+            let d = rps.iter().find(|r| r.xact == xi).map(|r| r.date).unwrap();
+            out.push_str(&format!("{} Commodities revalued\n", fmt_date(ctx, d)));
+        } else if raw {
             print_raw(&ctx.j.xacts[xi], out);
             out.push('\n');
         } else {

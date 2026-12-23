@@ -292,7 +292,7 @@ pub fn apply_related(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     out
 }
 
-fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
+pub fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
     let j = ctx.j;
     // all price-change dates
     let mut pdates: Vec<Date> = vec![];

@@ -1,1 +1,11 @@
 "$ABACUS" -f b.dat print
+echo ---
+"$ABACUS" -f b.dat print -V
+echo ---
+"$ABACUS" -f b.dat print -M
+echo ---
+"$ABACUS" -f b.dat print -W Food
+echo ---
+"$ABACUS" -f b.dat print -D
+echo ---
+"$ABACUS" -f b.dat print --pivot Payee

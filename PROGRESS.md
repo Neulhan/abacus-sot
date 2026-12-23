@@ -12,6 +12,7 @@
 | balance | 일부 | `-%/--percent`, `--pivot TAG`, `--actual/-L`, `-I`, `-n/--collapse`, `--prepend-format/width`, `-d` 의 계정 범위 옮김 (compare/full/balance 20개). 안 한 것: `--pivot` 금액 속성(주석 붙은 금액), `-% -E`, `--pivot-only`, `--account`, `-A`, `-t/-T` 식, `--by-payee`, `--anon`, `--total-data`, `--deviation`, 값 비교 오류의 `While converting` 문맥 줄 |
 | 자동 거래 `=` | 옮김 (compare/full/balance/auto-xact*, csv/auto-xact-notes) | 조건(질의어 한 줄), 배수·식 금액, 태그 지연 적용, assert/check, 오류 문맥. 안 한 것: 계정 이름의 `$변수`·`%(…)`, 만든 뒤 균형 검증, `--strict` 의 태그 경고 줄 위치 |
 | `-G/--gain` (bal, reg) | 옮김 (compare/full/balance/lot-gain) | 시세 환산 − 비용. bal 은 최신 시세, reg 는 게시물 날짜 + 재평가 행 |
+| print -V/-M/-W/-D/--pivot | 옮김 (compare/full/print/rich) | -V 는 "Commodities revalued" 머리글만, 기간·--subtotal 은 `날짜 - 끝날짜` 머리글만, --pivot 은 게시물마다 머리글만 찍음 (임시 거래에 게시물이 없음) |
 | 로트 가격 매도의 손익 | 옮김 (compare/full/balance/lot-gain) | `{$150} @ $165` 매도가 손익만큼 빈 금액 게시물(`Income:Gains`)을 채우고 비용을 로트 기준으로 바꿈 |
 | `Payee:` 태그 | 옮김 | 게시물 수취인이 됨 (register 열, `-S payee`, `--by-payee`, `payees`, `csv`) |
 | cleared | 옮김 (compare/full/cleared 12개) | `-E` 의 0 금액 칸은 원본과 다름 |
@@ -39,7 +40,7 @@
 - 기준: compare/cases 158/160, sot/cases 74/78. 끝났을 때도 같다 (회귀 없음). compare/full 23묶음 전부 통과.
 - 찾은 방법: 풍부한 장부(`.scratch/b.dat`, `c.dat`, `d.dat`)를 만들어 원본과 Rust 를 같은 명령줄로 돌려 다른 곳만 보는 스크립트(`.scratch/diffcmds.sh`)로 훑음. 다른 곳이 많을수록 공통 원인이 하나일 때가 많았다 (자동 거래 미적용, 손익 게시물, Payee 태그).
 - w/value 는 값 비교의 오류 문맥 줄(`While converting …`)을 원본대로 옮긴 브랜치다. 드문 경로라 옮기지 않았다. w/times, w/amount 는 main 에 이미 큰 부분이 들어 있어 따로 옮길 것이 안 보였다 (기간 식 38가지 비교 전부 같음).
-- 아직 다른 것 (퍼즈로 본 것): `print -M`, `--anon`, `tags -v`(시간이 찍힘), `select … group by`, `args`/`parse`/`format`/`template`(힙 주소), `-A` 와 갈라진 게시물.
+- 아직 다른 것 (퍼즈로 본 것): `--anon`(원본이 무작위 해시), `tags -v`(시간이 찍힘), `select … group by`, `args`/`parse`/`format`/`template`(힙 주소), `-A` 와 갈라진 게시물.
 
 ## 최근 갱신
 - period, emacs/lisp, bal --related, 옵션 이름 식별자(`date` 포함), 계정 범위 `date`(가족 최신 거래일) 정렬 지원.
