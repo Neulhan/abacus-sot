@@ -14,7 +14,7 @@
 | csv | 옮김 (compare/full/csv 18개) | 사용자 지정 `--format` 은 쓰는 함수가 functions.rs 에 있는 것(quoted, join, commodity, scrub, quantity)만 됨 |
 | stats | 일부 | 확인 필요 |
 | budget | 안 함 | |
-| tags | 안 함 | |
+| tags | 옮김 (compare/full/tags 16개) | |
 | prices / pricedb / pricemap | 있음 | 확인 필요 |
 | xml | 안 함 | |
 | select | 안 함 | w/query-select 에 큰 작업이 있음 |

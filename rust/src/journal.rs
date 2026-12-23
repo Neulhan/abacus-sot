@@ -2122,7 +2122,7 @@ impl Journal {
                 if a.comm == c.comm {
                     return Err(PErr { ctx: String::new(), msg: "A posting's cost must be of a different commodity than its amount".into(), line: last });
                 }
-                if !a.is_realzero() && a.has_commodity() {
+                if !a.is_realzero() && a.has_commodity() && !p.ext.cost_virtual {
                     if let Ok(unit) = c.div(a) {
                         let mut unit = unit.abs();
                         // pool.cc exchange: a per-unit price that keeps its precision is rounded to
