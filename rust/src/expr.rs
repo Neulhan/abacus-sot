@@ -427,20 +427,46 @@ impl Parser {
         let start = self.st.pos;
         match Amount::parse_bytes(&self.st.b[start..], flags) {
             Ok((a, used)) => {
+                // whitespace is only consumed together with a commodity symbol that follows it
+                let mut used = used;
+                while used > 0 && matches!(self.st.b[start + used - 1], b' ' | b'\t' | b'\n' | b'\r') {
+                    used -= 1;
+                }
                 self.st.pos = start + used;
                 self.st.clear();
                 Ok(Some(a))
             }
             Err(m) if m.is_empty() => Ok(None),
             Err(m) => {
-                // the quantity had been read before the failure was noticed
+                // what had been read before the failure was noticed: sign, quantity or symbol
                 let rest = &self.st.b[start..];
+                let skip_ws = |i: &mut usize| {
+                    while *i < rest.len() && matches!(rest[*i], b' ' | b'\t' | b'\n' | b'\r') {
+                        *i += 1;
+                    }
+                };
                 let mut i = 0;
+                skip_ws(&mut i);
                 if i < rest.len() && (rest[i] == b'-' || rest[i] == b'+') {
                     i += 1;
+                    skip_ws(&mut i);
                 }
-                while i < rest.len() && (rest[i].is_ascii_digit() || rest[i] == b',' || rest[i] == b'.' || rest[i] == b'\'') {
-                    i += 1;
+                if i < rest.len() && (rest[i].is_ascii_digit() || rest[i] == b'.') {
+                    while i < rest.len() && (rest[i].is_ascii_digit() || rest[i] == b',' || rest[i] == b'.' || rest[i] == b'\'') {
+                        i += 1;
+                    }
+                } else {
+                    let mut j = i;
+                    if let Ok(sym) = parse_symbol_at(rest, &mut j) {
+                        if !sym.is_empty() {
+                            i = j;
+                            // the quantity (or the whitespace in front of it) follows the symbol
+                            skip_ws(&mut i);
+                            while i < rest.len() && (rest[i].is_ascii_digit() || rest[i] == b',' || rest[i] == b'.' || rest[i] == b'\'' || (i == j && rest[i] == b'-')) {
+                                i += 1;
+                            }
+                        }
+                    }
                 }
                 self.st.pos = start + i;
                 self.st.clear();
@@ -1179,9 +1205,7 @@ impl Parser {
         }
         let mut acc: Option<P> = items.pop().unwrap_or(None);
         while let Some(it) = items.pop() {
-            if it.is_none() {
-                return Err("Syntax error".into());
-            }
+            // an empty statement in the middle is only caught by the compile pass
             acc = Some(mk(K::Seq, it, acc));
         }
         Ok(acc)
@@ -1524,7 +1548,7 @@ enum Def {
     Ext(String),
 }
 
-fn lookup_ident(op: &P, env: &Env) -> Def {
+fn lookup_ident(op: &P, env: &Env, for_call: bool) -> Def {
     let mut def = op.left.clone();
     if def.as_ref().map_or(true, |d| d.kind == K::Plug) {
         def = env.lookup(&op.name);
@@ -1535,13 +1559,15 @@ fn lookup_ident(op: &P, env: &Env) -> Def {
         }
         return Def::Op(d);
     }
-    if let Some(v) = env.ext.lookup(&op.name) {
-        return Def::Op(val_op(RV::V(v)));
+    if !for_call {
+        if let Some(v) = env.ext.lookup(&op.name) {
+            return Def::Op(val_op(RV::V(v)));
+        }
     }
     // definitions made by expressions live in the session scope, behind its own names
     let g = GLOBAL.with(|g| g.borrow().get(&op.name).cloned());
     if let Some(g) = g {
-        if env.ext.call(&op.name, &[]).is_none() {
+        if !ext_knows(env.ext, &op.name) {
             return Def::Op(g);
         }
     }
@@ -1585,7 +1611,7 @@ fn calc_inner(op: &P, env: &Env, locus: &Locus, depth: usize) -> CR<RV> {
             }
             Ok(RV::V(Value::Void))
         }
-        K::Ident => match lookup_ident(op, env) {
+        K::Ident => match lookup_ident(op, env, false) {
             Def::Op(d) => calc(&d, env, locus, d1),
             Def::Ext(name) => {
                 if let Some(v) = env.ext.lookup(&name) {
@@ -1613,8 +1639,28 @@ fn calc_inner(op: &P, env: &Env, locus: &Locus, depth: usize) -> CR<RV> {
             }
         }
         K::Lookup => {
-            let _ = calc(child(op, false)?, env, locus, d1)?;
-            Err(ce("Left operand does not evaluate to an object"))
+            // the left side is evaluated where only a scope is acceptable, and this engine has no
+            // scope values: whatever it yields is the wrong kind
+            let l = child(op, false)?;
+            let v = calc_val(l, env, locus, d1)?;
+            let expected = format!("Expected return of a scope, but received {}", v.label());
+            match l.kind {
+                K::Ident => {
+                    let internal = l.left.is_some() || env.lookup(&l.name).is_some() || !ext_knows(env.ext, &l.name);
+                    if !internal {
+                        // the failing node is a function definition, which is not part of the printed tree
+                        *locus.borrow_mut() = Some(mk(K::Plug, None, None));
+                    } else {
+                        *locus.borrow_mut() = Some(l.clone());
+                    }
+                    Err(ce(&expected))
+                }
+                K::Call => {
+                    *locus.borrow_mut() = Some(l.clone());
+                    Err(ce(&expected))
+                }
+                _ => Err(ce("Left operand does not evaluate to an object")),
+            }
         }
         K::Call => calc_call(op, env, locus, depth),
         K::Lambda => Ok(RV::Lam(op.clone())),
@@ -1823,7 +1869,7 @@ fn find_definition(op: &P, env: &Env, locus: &Locus, depth: usize, rec: usize) -
         return Err(ce("Function recursion_depth too deep (> 256)"));
     }
     if op.kind == K::Ident {
-        return match lookup_ident(op, env) {
+        return match lookup_ident(op, env, true) {
             Def::Ext(n) => Ok(Def::Ext(n)),
             Def::Op(d) => find_definition(&d, env, locus, depth, rec + 1),
         };
@@ -1869,6 +1915,9 @@ fn calc_call(op: &P, env: &Env, locus: &Locus, depth: usize) -> CR<RV> {
                 None => {
                     // an unknown callee is reported before any argument is looked at
                     *locus.borrow_mut() = Some(op.clone());
+                    if let Some(v) = env.ext.lookup(&ename) {
+                        return Err(CE { msg: format!("Cannot call {} as a function", v.label()), ctx: vec![] });
+                    }
                     return Err(CE { msg: format!("Unknown identifier '{}'", ename), ctx: vec![] });
                 }
                 Some(Ok(v)) => {
@@ -2113,7 +2162,7 @@ fn dump_op(op: &P, out: &mut String, depth: usize) {
         K::Value => {
             out.push_str("VALUE: ");
             match &op.val {
-                Some(RV::V(v)) => out.push_str(&v.dump(false)),
+                Some(RV::V(v)) => out.push_str(&v.dump(true)),
                 Some(RV::Lam(p)) => out.push_str(&format!("<#EXPR {}>", lam_text(p))),
                 None => {}
             }
