@@ -1,0 +1,1 @@
+"$ABACUS" -f - reg --sort -amount < a.dat

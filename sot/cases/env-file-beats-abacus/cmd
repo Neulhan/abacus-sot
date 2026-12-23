@@ -1,0 +1,1 @@
+env ABACUS_FILE=a.dat ABACUS=/nonexistent "$ABACUS" bal

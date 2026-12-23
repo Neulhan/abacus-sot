@@ -1,0 +1,16 @@
+24-Jan-01 Mondays               Assets:Bank:Checking       $949.995     $949.995
+                                Assets:Bank:Savings      EUR 500.00     $949.995
+                                                                      EUR 500.00
+                                Equity:Open             $-1,000.000
+                                                        EUR -500.00     $-50.005
+                                Expenses:Food:Dining         $7.505     $-42.500
+                                Expense:Food:Groceries      $42.500            0
+24-Mar-05 Tuesdays              Assets:Bank:Checking       $115.000     $115.000
+                                Assets:Bank:Savings     EUR -100.00     $115.000
+                                                                     EUR -100.00
+24-Feb-10 Saturdays             Assets:Bank:Checking      $-800.000    $-685.000
+                                                                     EUR -100.00
+                                (Budget:Rent)             $-800.000  $-1,485.000
+                                                                     EUR -100.00
+                                Expenses:Rent              $800.000    $-685.000
+                                                                     EUR -100.00

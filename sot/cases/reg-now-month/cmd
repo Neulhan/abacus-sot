@@ -1,0 +1,1 @@
+"$ABACUS" -f - reg --now 2024/02/15 -p 'this month' < a.dat

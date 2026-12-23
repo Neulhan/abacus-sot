@@ -1,0 +1,8 @@
+24-Jan-01 Opening               Assets:Bank:Checking     $1,000.000   $1,000.000
+                                Assets:Bank:Savings      EUR 500.00   $1,000.000
+                                                                      EUR 500.00
+                                Equity:Open             $-1,000.000   EUR 500.00
+                                Equity:Open             EUR -500.00            0
+24-Jan-15 Grocer                Expense:Food:Groceries      $42.500      $42.500
+                                Expenses:Food:Dining         $7.505      $50.005
+                                Assets:Bank:Checking       $-50.005            0

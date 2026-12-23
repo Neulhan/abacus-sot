@@ -1,0 +1,13 @@
+24-Jan-01 - 24-Jan-31  Assets:Bank:Checking         $949.995     $949.995
+                       Assets:Bank:Savings        EUR 500.00     $949.995
+                                                               EUR 500.00
+                       Equity:Open               $-1,000.000
+                                                 EUR -500.00     $-50.005
+                       Expenses:Food:Dining           $7.505     $-42.500
+                       Expenses:Food:Groceries       $42.500            0
+24-Feb-01 - 24-Feb-29  Assets:Bank:Checking        $-800.000    $-800.000
+                       (Budget:Rent)               $-800.000  $-1,600.000
+                       Expenses:Rent                $800.000    $-800.000
+24-Mar-01 - 24-Mar-31  Assets:Bank:Checking         $115.000    $-685.000
+                       Assets:Bank:Savings       EUR -100.00    $-685.000
+                                                              EUR -100.00

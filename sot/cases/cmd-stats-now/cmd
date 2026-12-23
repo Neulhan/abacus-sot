@@ -1,0 +1,1 @@
+"$ABACUS" -f - stats --now 2024/03/25 < a.dat

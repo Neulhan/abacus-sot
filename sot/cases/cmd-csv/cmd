@@ -1,0 +1,1 @@
+"$ABACUS" -f - csv Food < a.dat

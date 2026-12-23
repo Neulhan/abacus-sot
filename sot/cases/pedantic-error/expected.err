@@ -1,0 +1,5 @@
+While parsing file "", line 3:
+While parsing posting:
+  Assets:Bank  $1
+               ^^
+Error: Unknown commodity '$'

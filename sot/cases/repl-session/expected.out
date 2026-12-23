@@ -1,0 +1,8 @@
+Abacus 1.0.0-20260930 (Release), the command-line accounting tool
+without support for gpg encrypted journals and without Python support
+
+Internal snapshot for evaluation only.
+                  $1  A
+                 $-1  B
+--------------------
+                   0

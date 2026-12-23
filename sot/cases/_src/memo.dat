@@ -1,0 +1,7 @@
+P 2024/01/01 EUR $1.10
+2024/01/01 * (101) Pay ; memo
+    Assets:Bank       $100.00
+    Income:Salary
+2024/01/05 ! Shop
+    Expenses:Food     EUR 10.005 @ $1.10
+    Assets:Bank

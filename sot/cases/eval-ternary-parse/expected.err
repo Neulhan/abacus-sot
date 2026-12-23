@@ -1,0 +1,4 @@
+While evaluating value expression:
+  (a ? (b : c))
+   ^
+Error: Unknown identifier 'a'

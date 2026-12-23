@@ -1,0 +1,1 @@
+"$ABACUS" -f - tags < a.dat

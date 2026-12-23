@@ -1,0 +1,11 @@
+While parsing file "", line 4:
+Error: Directive 'zzz' requires an argument
+While parsing file "", line 6:
+While balancing transaction from streamed input:
+Unbalanced remainder is:
+                  $1
+Amount to balance against:
+                  $1
+Error: Transaction does not balance
+While parsing file "", line 7:
+Error: Directive 'yyy' requires an argument

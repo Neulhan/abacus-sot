@@ -1,0 +1,1 @@
+env COLUMNS=40 "$ABACUS" -f - reg < a.dat

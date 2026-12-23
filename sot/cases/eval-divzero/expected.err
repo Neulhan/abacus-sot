@@ -1,0 +1,4 @@
+While evaluating value expression:
+  (1 / 0)
+  ^^^^^^^
+Error: Divide by zero

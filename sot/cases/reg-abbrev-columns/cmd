@@ -1,0 +1,1 @@
+"$ABACUS" -f - reg --columns 60 Food < a.dat

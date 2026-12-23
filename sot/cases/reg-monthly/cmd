@@ -1,0 +1,1 @@
+"$ABACUS" -f - reg -M < a.dat

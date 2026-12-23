@@ -1,0 +1,1 @@
+"$ABACUS" -f - reg --format '%d|%P|%a|%t\n' < a.dat

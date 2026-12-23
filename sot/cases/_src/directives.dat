@@ -1,0 +1,11 @@
+account Assets:Bank
+  note hi
+alias B=Assets:Bank
+commodity $
+  format $1,000.00
+payee Foo
+define x=5
+Y2023
+1/2 Foo
+  B  $1,000
+  Inc

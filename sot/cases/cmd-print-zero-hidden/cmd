@@ -1,0 +1,1 @@
+"$ABACUS" -f - print Misc < a.dat

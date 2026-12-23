@@ -1,0 +1,1 @@
+"$ABACUS" -f - reg --head 2 < a.dat

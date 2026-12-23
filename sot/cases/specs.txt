@@ -1,0 +1,78 @@
+repl-session|ok|printf 'bal\nbogus\nquit\n' | "$ABACUS" -f a.dat
+nojournal-badverb||env -u ABACUS "$ABACUS" --args-only bogus
+nojournal-nocmd||env -u ABACUS "$ABACUS" --args-only
+errcount-three|twoerr|"$ABACUS" -f - bal < a.dat
+env-abacus-file|ok|env ABACUS=a.dat "$ABACUS" bal
+env-abacus-vs-f|ok|env ABACUS=a.dat "$ABACUS" -f - bal < a.dat
+env-file-beats-abacus|ok|env ABACUS_FILE=a.dat ABACUS=/nonexistent "$ABACUS" bal
+env-columns|ok|env COLUMNS=40 "$ABACUS" -f - reg < a.dat
+eval-rightfirst||"$ABACUS" eval "abc + def"
+eval-cmp-prints-1||"$ABACUS" eval "5 > 3"
+eval-div-int||"$ABACUS" eval "10 / 3"
+eval-div-amount||"$ABACUS" eval '$10 / 3'
+eval-mixed-commodity||"$ABACUS" eval '1 EUR + $1'
+eval-ternary-parse||"$ABACUS" eval "a ? b : c"
+eval-divzero||"$ABACUS" eval "1.0 / 0"
+format-badfmt||"$ABACUS" -f - reg --format '%(account' < a.dat
+query-dollar-escape|full|"$ABACUS" -f - bal '\$' < a.dat
+query-paren-missing|full|"$ABACUS" -f - bal '(Misc' < a.dat
+price-directive-trailing|pextra|"$ABACUS" -f - prices < a.dat
+price-directive-bad|pbad|"$ABACUS" -f - prices < a.dat
+assert-message|assert|"$ABACUS" -f - bal < a.dat
+unbalanced-message|unbal|"$ABACUS" -f - bal < a.dat
+strict-warnings|strict|"$ABACUS" --strict -f - bal < a.dat
+pedantic-error|strict|"$ABACUS" --pedantic -f - bal < a.dat
+auxdate-register|auxdate|"$ABACUS" -f - reg --effective < a.dat
+auxdate-print|auxdate|"$ABACUS" -f - print < a.dat
+usd-suffix|usd|"$ABACUS" -f - print < a.dat
+bal-flat|full|"$ABACUS" -f - bal --flat < a.dat
+bal-empty-zero|full|"$ABACUS" -f - bal -E < a.dat
+bal-value-latest-price|full|"$ABACUS" -f - bal -V < a.dat
+bal-x-eur|full|"$ABACUS" -f - bal -X EUR < a.dat
+bal-percent-multi|full|"$ABACUS" -f - bal --percent < a.dat
+bal-percent-short|full|"$ABACUS" -f - bal -% Expenses < a.dat
+bal-lots|full|"$ABACUS" -f - bal --lots < a.dat
+bal-pivot-payee|full|"$ABACUS" -f - bal --pivot payee < a.dat
+bal-sort-amount|full|"$ABACUS" -f - bal -S -amount < a.dat
+bal-cleared|full|"$ABACUS" -f - cleared < a.dat
+reg-zero-hidden|full|"$ABACUS" -f - reg Misc < a.dat
+reg-abbrev-columns|full|"$ABACUS" -f - reg --columns 60 Food < a.dat
+reg-monthly|full|"$ABACUS" -f - reg -M < a.dat
+reg-weekly|full|"$ABACUS" -f - reg -W < a.dat
+reg-yearly|full|"$ABACUS" -f - reg -Y < a.dat
+reg-dow|full|"$ABACUS" -f - reg --dow < a.dat
+reg-sort-amount|full|"$ABACUS" -f - reg --sort -amount < a.dat
+reg-average|full|"$ABACUS" -f - reg --average Food < a.dat
+reg-head|full|"$ABACUS" -f - reg --head 2 < a.dat
+reg-gain|full|"$ABACUS" -f - reg --gain < a.dat
+reg-by-payee|full|"$ABACUS" -f - reg --by-payee < a.dat
+reg-format-fields|full|"$ABACUS" -f - reg --format '%d|%P|%a|%t\n' < a.dat
+reg-format-unknownfn|full|"$ABACUS" -f - reg --format '%(nosuchfn)\n' < a.dat
+reg-now-month|full|"$ABACUS" -f - reg --now 2024/02/15 -p 'this month' < a.dat
+accounts-option-illegal|full|"$ABACUS" -f - accounts --tree < a.dat
+python-option|ok|"$ABACUS" -f - --python bal < a.dat
+python-command|ok|"$ABACUS" -f - python < a.dat
+init-file-missing|ok|"$ABACUS" -f - --init-file nothere bal < a.dat
+bogus-option|ok|"$ABACUS" -f - --bogusopt bal < a.dat
+payee-semicolon|memo|"$ABACUS" -f - payees < a.dat
+directives-mix|directives|"$ABACUS" -f - reg < a.dat
+cmd-print|full|"$ABACUS" -f - print < a.dat
+cmd-print-raw|full|"$ABACUS" -f - print --raw Grocer < a.dat
+cmd-print-zero-hidden|full|"$ABACUS" -f - print Misc < a.dat
+cmd-csv|full|"$ABACUS" -f - csv Food < a.dat
+cmd-equity|full|"$ABACUS" -f - equity Savings < a.dat
+cmd-prices|full|"$ABACUS" -f - prices < a.dat
+cmd-pricedb|full|"$ABACUS" -f - pricedb < a.dat
+cmd-pricemap|full|"$ABACUS" -f - pricemap < a.dat
+cmd-payees|full|"$ABACUS" -f - payees < a.dat
+cmd-commodities|full|"$ABACUS" -f - commodities < a.dat
+cmd-tags|full|"$ABACUS" -f - tags < a.dat
+cmd-select|full|"$ABACUS" -f - select 'account from posts where amount > 10' < a.dat
+cmd-period|full|"$ABACUS" period 'monthly from 2024/01'
+cmd-format-precmd|full|"$ABACUS" format '%a\n'
+cmd-xact|full|"$ABACUS" -f - xact 2024/04/01 Test Assets:Bank:Checking 5 Expenses:Misc < a.dat
+cmd-draft|full|"$ABACUS" -f - draft 2024/04/01 Grocer < a.dat
+cmd-generate-seed||"$ABACUS" generate --seed 1 -n 5
+cmd-echo|ok|"$ABACUS" -f - echo 'hello $x' < a.dat
+cmd-stats-now|full|"$ABACUS" -f - stats --now 2024/03/25 < a.dat
+precmd-no-journal-read||"$ABACUS" eval "1 + 2"

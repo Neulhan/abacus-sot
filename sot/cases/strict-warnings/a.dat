@@ -1,0 +1,4 @@
+account Assets:Bank
+2024/01/01 Foo
+  Assets:Bank  $1
+  Other  $-1

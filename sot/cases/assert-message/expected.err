@@ -1,0 +1,5 @@
+While parsing file "", line 2:
+While parsing posting:
+  A  $1 = $5
+          ^^
+Error: Balance assertion off by $4 (expected to see $1)

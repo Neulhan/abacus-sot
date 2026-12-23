@@ -1,0 +1,1 @@
+env ABACUS=a.dat "$ABACUS" -f - bal < a.dat
