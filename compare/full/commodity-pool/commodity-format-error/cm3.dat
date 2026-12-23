@@ -1,0 +1,6 @@
+commodity EUR
+    format 1000.0 USD
+
+2024/01/01 a
+    Assets:A      5 EUR
+    Equity

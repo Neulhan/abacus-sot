@@ -1,0 +1,1 @@
+env -u ABACUS ABACUS_FILE=a.dat "$ABACUS" bal

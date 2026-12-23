@@ -1,0 +1,14 @@
+          17,500 EUR
+             100 GBP  Assets
+           5,000 EUR
+             100 GBP    A
+          12,500 EUR    B
+         -17,500 EUR
+            -100 GBP  Equity
+--------------------
+                   0
+24-Jan-01 a                     Assets:A                  5,000 EUR    5,000 EUR
+                                Assets:B                 12,500 EUR   17,500 EUR
+                                Equity                  -17,500 EUR            0
+24-Jan-02 b                     Assets:A                    100 GBP      100 GBP
+                                Equity                     -100 GBP            0
