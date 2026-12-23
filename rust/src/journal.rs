@@ -54,6 +54,31 @@ pub struct PostExt {
     pub cost_in_full: bool,
     /// the note came from its own line after the posting (ITEM_NOTE_ON_NEXT_LINE)
     pub note_on_next_line: bool,
+    /// The note exactly as written after the `;` (leading blanks kept; several lines joined by
+    /// `\n`). `Post::note` has each line's leading blanks trimmed; `print` of the original keeps them.
+    pub note_raw: String,
+    /// The amount was written as a parenthesised value expression: its text (including the parens).
+    /// In an automated/periodic xact the expression is kept unevaluated and `amount` is None.
+    pub amount_expr: Option<String>,
+    /// `@ (…)` / `@@ (…)`: the cost was a value expression, its text
+    pub cost_expr: Option<String>,
+    /// the cost as written, before the xact balancing may change `cost` (POST_COST_VIRTUAL etc.)
+    pub given_cost: Option<Amount>,
+    /// `(@)` / `(@@)`: virtual cost (POST_COST_VIRTUAL)
+    pub cost_virtual: bool,
+    /// `@ =COST`: fixated cost (POST_COST_FIXATED)
+    pub cost_fixated: bool,
+    /// the amount carried its own lot annotation (POST_AMOUNT_USER_ANNOTATED / _USER_DATE)
+    pub amount_user_annotated: bool,
+    pub amount_user_date: bool,
+    /// payee set by a `Payee:` tag on the posting
+    pub payee: Option<String>,
+    /// `<Account>` (POST_DEFERRED)
+    pub deferred: bool,
+    /// tag keys that were not written in a note (added by `apply tag`); `print` skips the others
+    pub plain_tags: Vec<String>,
+    /// sequence number of the item within the parse (position_t::sequence)
+    pub sequence: usize,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -63,9 +88,15 @@ pub struct XactExt {
     pub pos: Option<SourcePos>,
     /// `Y`/`apply` context in effect when parsed: apply account prefix, tag, etc.
     pub applied_account: Option<String>,
+    /// note exactly as written (see `PostExt::note_raw`)
+    pub note_raw: String,
+    /// tag keys not written in a note (added by `apply tag`)
+    pub plain_tags: Vec<String>,
+    pub sequence: usize,
 }
 
 /// `= PREDICATE` automated transaction: template posts get added to matching xacts.
+/// Template posts keep an unevaluated `(expr)` amount in `ext.amount_expr` (amount None).
 #[derive(Clone, Debug, Default)]
 pub struct AutoXact {
     pub predicate: String,
@@ -73,6 +104,13 @@ pub struct AutoXact {
     pub note: String,
     pub tags: Vec<(String, String)>,
     pub pos: Option<SourcePos>,
+    /// `= NAME :: predicate`
+    pub name: Option<String>,
+    /// `= NAME disable` was seen (default false = enabled)
+    pub disabled: bool,
+    /// indented `assert`/`check`/`expr`/`eval` lines: (expression text, 'a' | 'c' | 'e')
+    pub check_exprs: Vec<(String, char)>,
+    pub note_on_next_line: bool,
 }
 
 /// `~ PERIOD` periodic transaction (used by --budget and --forecast).
@@ -160,6 +198,14 @@ pub struct Journal {
     pub default_commodity: Option<String>,
     /// source files read, in order (for `stats`)
     pub sources: Vec<String>,
+    /// `apply account/tag/year/...` entries in effect, outermost first (the parser reads them)
+    pub apply_stack: Vec<ApplyScope>,
+    /// files being parsed (outermost first): (path, line now being read), for `In file included from`
+    pub file_stack: Vec<(String, usize)>,
+    /// warnings printed while parsing: (number of `errors` that existed then, full text)
+    pub warnings: Vec<(usize, String)>,
+    /// running position_t::sequence counter
+    pub sequence: usize,
 }
 
 pub fn line_context(line: &str, pos: usize, end_pos: usize) -> String {
@@ -222,106 +268,135 @@ impl Journal {
         }
         name.to_string()
     }
-
-    pub fn parse_file_text(&mut self, text: &str, path: &str, depth: usize) {
-        let mut lines: Vec<&str> = text.split('\n').collect();
-        if lines.last() == Some(&"") {
-            lines.pop();
+    /// Warnings and errors in the order the original printed them.
+    pub fn diag_text(&self) -> String {
+        let mut s = String::new();
+        let mut wi = 0;
+        for (i, e) in self.errors.iter().enumerate() {
+            while wi < self.warnings.len() && self.warnings[wi].0 <= i {
+                s.push_str(&self.warnings[wi].1);
+                wi += 1;
+            }
+            s.push_str(e);
         }
-        let mut i = 0usize;
-        let abs = path.to_string();
-        while i < lines.len() {
-            let raw = lines[i].trim_end_matches('\r');
-            let ln = i + 1;
-            let first = raw.chars().next();
-            let c = match first {
-                None => {
-                    i += 1;
-                    continue;
+        while wi < self.warnings.len() {
+            s.push_str(&self.warnings[wi].1);
+            wi += 1;
+        }
+        s
+    }
+
+    /// Warning text of `context.warning(...)`: `Warning: "path", line N: message`.
+    pub fn warn_at(&mut self, path: &str, line: usize, msg: &str) {
+        let t = format!("Warning: \"{}\", line {}: {}\n", path, line, msg);
+        self.warnings.push((self.errors.len(), t));
+    }
+
+    /// `top_account()`: the account prefix the `apply account` stack gives.
+    fn top_prefix(&self) -> String {
+        let mut s = String::new();
+        for a in &self.apply_stack {
+            if let ApplyScope::Account(n) = a {
+                if !s.is_empty() {
+                    s.push(':');
                 }
-                Some(c) => c,
-            };
-            if c == ' ' || c == '\t' {
-                // stray indented line at top level: comment-ish; ignore if blank
-                i += 1;
-                continue;
+                s.push_str(n);
             }
-            if c.is_ascii_digit() {
-                // transaction
-                let start = i;
-                let mut j = i + 1;
-                while j < lines.len() {
-                    let l = lines[j];
-                    if l.starts_with(' ') || l.starts_with('\t') {
-                        if l.trim().is_empty() {
-                            break;
-                        }
-                        j += 1;
-                    } else {
-                        break;
-                    }
+        }
+        s
+    }
+
+    fn push_parse_error(&mut self, rd: &Rd, e: Pe) {
+        let mut s = String::new();
+        let n = self.file_stack.len();
+        for (k, (pp, ll)) in self.file_stack.iter().enumerate() {
+            if k + 1 < n {
+                s.push_str(&format!("In file included from \"{}\", line {}:\n", pp, ll));
+            }
+        }
+        s.push_str(&format!("While parsing file \"{}\", line {}:\n", rd.path, rd.next));
+        s.push_str(&e.ctx);
+        s.push_str(&format!("Error: {}\n", e.msg));
+        self.errors.push(s);
+    }
+
+    /// textual.cc `instance_t::parse`: read `text` (the file `path`) line by line.
+    pub fn parse_file_text(&mut self, text: &str, path: &str, depth: usize) {
+        let mut raw: Vec<&str> = text.split('\n').collect();
+        let final_newline = raw.last() == Some(&"");
+        if final_newline {
+            raw.pop();
+        }
+        let mut rd = Rd { raw, next: 0, path: path.to_string(), final_newline };
+        self.file_stack.push((path.to_string(), 0));
+        let mut error_flag = false;
+        while rd.next < rd.raw.len() && !rd.raw[rd.next].starts_with('^') {
+            if let Some(top) = self.file_stack.last_mut() {
+                top.1 = rd.next;
+            }
+            if let Err(e) = self.read_next_directive(&mut rd, &mut error_flag, depth) {
+                error_flag = true;
+                self.push_parse_error(&rd, e);
+            }
+        }
+        self.file_stack.pop();
+    }
+
+    fn read_next_directive(&mut self, rd: &mut Rd, error_flag: &mut bool, depth: usize) -> Result<(), Pe> {
+        let line_idx = rd.next;
+        let line = rd.read();
+        if let Some(top) = self.file_stack.last_mut() {
+            top.1 = rd.next;
+        }
+        if line.is_empty() {
+            return Ok(());
+        }
+        let c = match line.chars().next() {
+            Some(c) => c,
+            None => return Ok(()),
+        };
+        if !(c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\x0b' || c == '\x0c') {
+            *error_flag = false;
+        }
+        match c {
+            ' ' | '\t' => {
+                if !*error_flag {
+                    return Err(Pe::msg("Unexpected whitespace at beginning of line"));
                 }
-                let blk: Vec<&str> = lines[start..j].iter().map(|l| l.trim_end_matches('\r')).collect();
-                if let Err(e) = self.parse_xact(&blk, start + 1, &abs) {
-                    let mut s = format!("While parsing file \"{}\", line {}:\n", abs, e.line);
-                    s.push_str(&e.ctx);
-                    s.push_str(&format!("Error: {}\n", e.msg));
-                    self.errors.push(s);
+                Ok(())
+            }
+            ';' | '#' | '%' | '*' | '|' => Ok(()),
+            '0'..='9' => self.xact_directive(rd, &line, line_idx),
+            '=' => self.automated_xact_directive(rd, &line, line_idx),
+            '~' => self.period_xact_directive(rd, &line, line_idx),
+            _ => {
+                let mut j = rd.next;
+                let mut subs: Vec<&str> = vec![];
+                while j < rd.raw.len() && (rd.raw[j].starts_with(' ') || rd.raw[j].starts_with('\t')) {
+                    subs.push(rd.raw[j]);
+                    j += 1;
                 }
-                i = j;
-                continue;
-            }
-            match c {
-                ';' | '#' | '%' | '|' | '*' => {
-                    i += 1;
-                    continue;
+                let (word, arg) = match line.find(|c: char| c == ' ' || c == '\t') {
+                    Some(p) => (&line[..p], line[p..].trim()),
+                    None => (&line[..], ""),
+                };
+                let word = word.trim_start_matches(|c| c == '!' || c == '@');
+                let lines: Vec<&str> = rd.raw.clone();
+                let path = rd.path.clone();
+                let err = self.handle_directive(&line, c, word, arg, &subs, &lines, line_idx, &mut j, &path, depth);
+                let consumed_to = j.max(line_idx + 1);
+                if let Some(m) = err {
+                    // the error is reported at the line the directive was on
+                    let saved = rd.next;
+                    rd.next = line_idx + 1;
+                    let pe = Pe::msg(&m);
+                    self.push_parse_error(rd, pe);
+                    rd.next = saved;
+                    *error_flag = true;
                 }
-                '=' | '~' => {
-                    // automated / periodic xact: skip its body (automated ones register accounts)
-                    let mut j = i + 1;
-                    while j < lines.len() && (lines[j].starts_with(' ') || lines[j].starts_with('\t')) {
-                        if c == '=' {
-                            let t = lines[j].trim();
-                            if !t.is_empty() && !t.starts_with(';') {
-                                let t = t.trim_start_matches(|ch| ch == '*' || ch == '!').trim_start();
-                                let mut e = 0;
-                                let tb = t.as_bytes();
-                                while e < tb.len() && !(tb[e] == b'\t' || (tb[e] == b' ' && e + 1 < tb.len() && tb[e + 1] == b' ')) {
-                                    e += 1;
-                                }
-                                let mut nm = &t[..e];
-                                if (nm.starts_with('(') && nm.ends_with(')')) || (nm.starts_with('[') && nm.ends_with(']')) {
-                                    nm = &nm[1..nm.len() - 1];
-                                }
-                                let nm = self.expand_alias(nm);
-                                self.find_account(&nm, true);
-                            }
-                        }
-                        j += 1;
-                    }
-                    i = j;
-                    continue;
-                }
-                _ => {}
+                rd.next = consumed_to.max(rd.next);
+                Ok(())
             }
-            // directive
-            let line = raw;
-            let mut j = i + 1;
-            let mut subs: Vec<&str> = vec![];
-            while j < lines.len() && (lines[j].starts_with(' ') || lines[j].starts_with('\t')) {
-                subs.push(lines[j]);
-                j += 1;
-            }
-            let (word, arg) = match line.find(|c: char| c == ' ' || c == '\t') {
-                Some(p) => (&line[..p], line[p..].trim()),
-                None => (line, ""),
-            };
-            let word = word.trim_start_matches(|c| c == '!' || c == '@');
-            let err = self.handle_directive(line, c, word, arg, &subs, &lines, i, &mut j, path, depth);
-            if let Some(m) = err {
-                self.errors.push(format!("While parsing file \"{}\", line {}:\nError: {}\n", abs, ln, m));
-            }
-            i = j.max(i + 1);
         }
     }
 
@@ -330,291 +405,269 @@ impl Journal {
         crate::pool::parse_price_line(arg)
     }
 
-    fn parse_xact(&mut self, blk: &[&str], line0: usize, path: &str) -> Result<(), PErr> {
-        let header = blk[0];
-        let ctx_parse = |this: &Journal| -> String {
-            let _ = this;
-            if path.is_empty() {
-                "While parsing transaction:\n<no source context>\n".to_string()
-            } else {
-                format!("While parsing transaction:\n> {}\n", header)
-            }
-        };
-        let herr = |this: &Journal, msg: String| PErr { ctx: ctx_parse(this), msg, line: line0 };
-        // date
-        let hb = header.as_bytes();
-        let mut p = 0;
-        while p < hb.len() && !(hb[p] == b' ' || hb[p] == b'\t') && hb[p] != b'=' {
-            p += 1;
-        }
-        let dstr = &header[..p];
-        let date = parse_date(dstr).map_err(|m| herr(self, m))?;
-        let mut aux = None;
-        if p < hb.len() && hb[p] == b'=' {
-            let s = p + 1;
-            let mut q = s;
-            while q < hb.len() && !(hb[q] == b' ' || hb[q] == b'\t') {
-                q += 1;
-            }
-            aux = Some(parse_date(&header[s..q]).map_err(|m| herr(self, m))?);
-            p = q;
-        }
-        let mut rest = header[p..].trim_start();
-        let mut state = State::Uncleared;
-        let mut code = String::new();
-        let eat_state = |rest: &mut &str, state: &mut State| {
-            if rest.starts_with('*') {
-                *state = State::Cleared;
-                *rest = rest[1..].trim_start();
-            } else if rest.starts_with('!') {
-                *state = State::Pending;
-                *rest = rest[1..].trim_start();
-            }
-        };
-        eat_state(&mut rest, &mut state);
-        if rest.starts_with('(') {
-            if let Some(e) = rest.find(')') {
-                code = rest[1..e].to_string();
-                rest = rest[e + 1..].trim_start();
+    // ---- notes, tags -----------------------------------------------------------------------
+
+    /// `metadata_t::set_tag`: keys compare case-insensitively; an existing key keeps its value
+    /// unless `overwrite`.
+    fn set_tag(tags: &mut Vec<(String, String)>, key: &str, val: &str, overwrite: bool) {
+        for t in tags.iter_mut() {
+            if t.0.eq_ignore_ascii_case(key) {
+                if overwrite {
+                    t.1 = val.to_string();
+                }
+                return;
             }
         }
-        eat_state(&mut rest, &mut state);
-        // payee / note
-        let mut payee_end = rest.len();
-        let rb = rest.as_bytes();
-        let mut k = 0;
-        while k < rb.len() {
-            if rb[k] == b';' && k > 0 && (rb[k - 1] == b'\t' || (k > 1 && rb[k - 1] == b' ' && rb[k - 2] == b' ')) {
-                payee_end = k;
+        tags.push((key.to_string(), val.to_string()));
+    }
+
+    /// `metadata_t::parse_metadata_tags`
+    fn parse_metadata_tags(p: &str, overwrite: bool, tags: &mut Vec<(String, String)>) {
+        let p = p.trim_start_matches(|c| c == ' ' || c == '\t' || c == ';');
+        if !p.contains(':') {
+            return;
+        }
+        let b = p.as_bytes();
+        let mut pos = 0usize;
+        let mut first = true;
+        while pos < b.len() {
+            while pos < b.len() && (b[pos] == b' ' || b[pos] == b'\t') {
+                pos += 1;
+            }
+            if pos >= b.len() {
                 break;
             }
-            if rb[k] == b'\t' && k + 1 < rb.len() && rb[k + 1] == b';' {
-                payee_end = k + 1;
-                break;
+            let mut end = pos;
+            while end < b.len() && b[end] != b' ' && b[end] != b'\t' {
+                end += 1;
             }
-            k += 1;
-        }
-        let mut payee = rest[..payee_end].trim_end().to_string();
-        let note_text = if payee_end < rest.len() { rest[payee_end + 1..].trim().to_string() } else { String::new() };
-        if payee.is_empty() {
-            payee = "<Unspecified payee>".to_string();
-        }
-        let xi = self.xacts.len();
-        let mut xact = Xact { date, aux, state, code, payee, note: note_text.clone(), tags: vec![], posts: vec![], ext: XactExt::default() };
-        parse_tags(&note_text, &mut xact.tags);
-        let mut cur_note_target: Option<usize> = None; // None => xact
-        let mut post_ids: Vec<usize> = vec![];
-        let mut last_post_line = line0;
-        let mut assertions: Vec<(usize, Amount, usize, usize, String, usize)> = vec![]; // post, amount, pos, end, line text, line number
-        let first_post_idx = self.posts.len();
-        let _ = first_post_idx;
-        for (off, l) in blk.iter().enumerate().skip(1) {
-            let ln = line0 + off;
-            let t = l.trim_start();
-            if t.is_empty() {
+            let token = &p[pos..end];
+            let tb = token.as_bytes();
+            if tb.len() < 2 {
+                pos = end;
                 continue;
             }
-            if t.starts_with(';') || t.starts_with('#') || t.starts_with('%') || t.starts_with('|') || t.starts_with('*') {
-                if t.starts_with(';') {
-                    let note = t[1..].trim();
-                    match cur_note_target {
-                        None => {
-                            if !xact.note.is_empty() {
-                                xact.note.push('\n');
-                            } else {
-                                xact.ext.note_on_next_line = true;
+            if tb[0] == b':' && tb[tb.len() - 1] == b':' {
+                for name in token[1..token.len() - 1].split(':') {
+                    if !name.is_empty() {
+                        Journal::set_tag(tags, name, "", overwrite);
+                    }
+                }
+            } else if first && tb[tb.len() - 1] == b':' {
+                let mut index = 1;
+                let mut by_value = false;
+                if tb[tb.len() - 2] == b':' {
+                    by_value = true;
+                    index = 2;
+                }
+                let tag = &token[..token.len() - index];
+                let field = p[end..].trim_matches(|c| c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\x0b' || c == '\x0c');
+                let mut val = field.to_string();
+                if by_value {
+                    // `Key:: expression`: the value is the expression's result
+                    if let Ok(n) = crate::expr::parse(field) {
+                        struct S;
+                        impl crate::expr::Scope for S {
+                            fn lookup(&self, _n: &str) -> Option<Value> {
+                                None
                             }
-                            xact.note.push_str(note);
-                            parse_tags(note, &mut xact.tags);
+                            fn call(&self, n: &str, a: &[Value]) -> Option<Result<Value, String>> {
+                                crate::functions::call_builtin(n, a)
+                            }
                         }
-                        Some(pi) => {
-                            let po = &mut self.posts[pi];
-                            if !po.note.is_empty() {
-                                po.note.push('\n');
-                            } else {
-                                po.ext.note_on_next_line = true;
-                            }
-                            po.note.push_str(note);
-                            let mut tg = vec![];
-                            parse_tags(note, &mut tg);
-                            self.posts[pi].tags.extend(tg);
+                        if let Ok(v) = crate::expr::evaluate(&n, &S) {
+                            val = v.to_str();
                         }
                     }
                 }
-                continue;
+                Journal::set_tag(tags, tag, &val, overwrite);
+                break;
             }
-            last_post_line = ln;
-            let pctx = |msg: String, pos: usize, end: usize| PErr {
-                ctx: format!("While parsing posting:\n{}\n", line_context(t, pos, end)),
-                msg,
-                line: ln,
-            };
-            // posting
-            let mut s = t;
-            let mut pstate: Option<State> = None;
-            if s.starts_with('*') {
-                pstate = Some(State::Cleared);
-                s = s[1..].trim_start();
-            } else if s.starts_with('!') {
-                pstate = Some(State::Pending);
-                s = s[1..].trim_start();
+            first = false;
+            pos = end;
+        }
+    }
+
+    /// `item_t::parse_tags`: `[date]` / `[=auxdate]` plus the metadata tags. Dates found are
+    /// returned as (date, aux); the caller stores them.
+    fn item_parse_tags(p: &str, overwrite: bool, tags: &mut Vec<(String, String)>) -> Result<(Option<Date>, Option<Date>), String> {
+        let mut date = None;
+        let mut aux = None;
+        let d = p.trim_start_matches(|c| c == ' ' || c == '\t' || c == ';');
+        if let Some(bi) = d.find('[') {
+            let after = d.as_bytes().get(bi + 1).copied();
+            if (matches!(after, Some(c) if c.is_ascii_digit()) || after == Some(b'=')) && !d[..bi].contains(':') {
+                if let Some(ei) = d[bi..].find(']') {
+                    let inner = &d[bi + 1..bi + ei];
+                    if inner.len() < 256 {
+                        let mut first = inner;
+                        if let Some(eq) = inner.find('=') {
+                            first = &inner[..eq];
+                            aux = Some(parse_date(&inner[eq + 1..])?);
+                        }
+                        if !first.is_empty() {
+                            date = Some(parse_date(first)?);
+                        }
+                    }
+                }
             }
-            let base_off = t.len() - s.len();
-            let sb = s.as_bytes();
-            // account end
-            let mut e = 0;
-            while e < sb.len() {
-                if sb[e] == b'\t' || (sb[e] == b' ' && e + 1 < sb.len() && sb[e + 1] == b' ') {
+        }
+        Journal::parse_metadata_tags(p, overwrite, tags);
+        Ok((date, aux))
+    }
+
+    /// `item_t::append_note` for the transaction `x`.
+    fn xact_append_note(x: &mut Xact, p: &str, overwrite: bool) -> Result<(), String> {
+        if !x.note.is_empty() || !x.ext.note_raw.is_empty() {
+            x.note.push('\n');
+            x.ext.note_raw.push('\n');
+        }
+        x.note.push_str(p.trim_start());
+        x.ext.note_raw.push_str(p);
+        let (d, a) = Journal::item_parse_tags(p, overwrite, &mut x.tags)?;
+        if let Some(a) = a {
+            x.aux = Some(a);
+        }
+        if let Some(d) = d {
+            x.date = d;
+        }
+        Ok(())
+    }
+
+    fn post_append_note(po: &mut Post, p: &str, overwrite: bool) -> Result<(), String> {
+        if !po.note.is_empty() || !po.ext.note_raw.is_empty() {
+            po.note.push('\n');
+            po.ext.note_raw.push('\n');
+        }
+        po.note.push_str(p.trim_start());
+        po.ext.note_raw.push_str(p);
+        let (d, a) = Journal::item_parse_tags(p, overwrite, &mut po.tags)?;
+        if let Some(a) = a {
+            po.aux = Some(a);
+        }
+        if let Some(d) = d {
+            po.date = Some(d);
+        }
+        Ok(())
+    }
+
+    // ---- registering things the parser sees --------------------------------------------------
+
+    /// `journal_t::register_account` (+ the `apply account` prefix). Err = pedantic failure.
+    fn register_account(&mut self, name: &str, path: &str, line: usize) -> Result<usize, String> {
+        let expanded = self.expand_alias(name);
+        let full = if expanded != name {
+            expanded
+        } else {
+            let pre = self.top_prefix();
+            if pre.is_empty() {
+                name.to_string()
+            } else {
+                format!("{}:{}", pre, name)
+            }
+        };
+        if self.pedantic || self.strict {
+            let known = self.acct_map.get(&full).map_or(false, |&i| self.accounts[i].declared);
+            if !known {
+                let fb = full.as_bytes();
+                let mut tmpl = full.contains("%(");
+                if !tmpl {
+                    for i in 0..fb.len().saturating_sub(1) {
+                        if fb[i] == b'$' && (fb[i + 1].is_ascii_alphabetic() || fb[i + 1] == b'_') {
+                            tmpl = true;
+                            break;
+                        }
+                    }
+                }
+                if !tmpl {
+                    if self.pedantic {
+                        return Err(format!("Unknown account '{}'", full));
+                    }
+                    self.warn_at(path, line, &format!("Unknown account '{}'", full));
+                }
+            }
+        }
+        Ok(self.find_account(&full, false))
+    }
+
+    /// `journal_t::validate_payee` / `translate_payee_name`
+    fn translate_payee(&self, name: &str) -> String {
+        for (pat, to) in &self.payee_aliases {
+            if let Ok(r) = crate::regex::Regex::new(pat, true) {
+                if r.is_match(name) {
+                    if !to.is_empty() {
+                        return to.clone();
+                    }
                     break;
                 }
-                e += 1;
-            }
-            let mut acct = s[..e].to_string();
-            let mut virt = 0u8;
-            if acct.starts_with('(') && acct.ends_with(')') && acct.len() >= 2 {
-                virt = 1;
-                acct = acct[1..acct.len() - 1].to_string();
-            } else if acct.starts_with('[') && acct.ends_with(']') && acct.len() >= 2 {
-                virt = 2;
-                acct = acct[1..acct.len() - 1].to_string();
-            }
-            let acct = self.expand_alias(&acct);
-            if (self.pedantic || self.strict) && !self.acct_map.get(&acct).map_or(false, |&i| self.accounts[i].declared) {
-                return Err(pctx(format!("Unknown account '{}'", acct), 0, 0));
-            }
-            let rest = &s[e..];
-            let rest_trim = rest.trim_start();
-            let rest_off = base_off + e + (rest.len() - rest_trim.len());
-            // split note
-            let (body, note) = match rest_trim.find(';') {
-                Some(p) => (&rest_trim[..p], Some(rest_trim[p + 1..].trim().to_string())),
-                None => (rest_trim, None),
-            };
-            let body_trim_end = body.trim_end();
-            let mut amount: Option<Amount> = None;
-            let mut cost: Option<Amount> = None;
-            let mut assertion: Option<(Amount, usize, usize)> = None;
-            let mut cost_in_full = false;
-            if !body_trim_end.is_empty() {
-                let bb = body_trim_end.as_bytes();
-                let (a, used) = Amount::parse_bytes(bb, PARSE_NO_REDUCE).map_err(|m| pctx(m, rest_off, rest_off + bb.len()))?;
-                amount = Some(a);
-                let mut pos = used;
-                let skip = |pos: &mut usize| {
-                    while *pos < bb.len() && (bb[*pos] == b' ' || bb[*pos] == b'\t') {
-                        *pos += 1;
-                    }
-                };
-                skip(&mut pos);
-                if pos < bb.len() && (bb[pos] == b'@' || (bb[pos] == b'(' && pos + 1 < bb.len() && bb[pos + 1] == b'@')) {
-                    let mut vp = false;
-                    if bb[pos] == b'(' {
-                        vp = true;
-                        pos += 1;
-                    }
-                    let _ = vp;
-                    pos += 1;
-                    if pos < bb.len() && bb[pos] == b'@' {
-                        cost_in_full = true;
-                        pos += 1;
-                    }
-                    if vp && pos < bb.len() && bb[pos] == b')' {
-                        pos += 1;
-                    }
-                    skip(&mut pos);
-                    let (c, u2) = Amount::parse_bytes(&bb[pos..], PARSE_NO_MIGRATE).map_err(|m| pctx(m, 0, 0))?;
-                    pos += u2;
-                    let am = amount.as_ref().unwrap();
-                    let mut c = c;
-                    if cost_in_full {
-                        if am.sign() < 0 {
-                            c = c.neg();
-                        }
-                    } else {
-                        c = c.mul(am);
-                    }
-                    cost = Some(c);
-                    skip(&mut pos);
-                }
-                if pos < bb.len() && bb[pos] == b'=' {
-                    pos += 1;
-                    if pos < bb.len() && (bb[pos] == b'=' || bb[pos] == b'*' || bb[pos] == b'~') {
-                        pos += 1;
-                    }
-                    skip(&mut pos);
-                    let st = pos;
-                    let (a2, u3) = Amount::parse_bytes(&bb[pos..], PARSE_NO_REDUCE).map_err(|m| pctx(m, 0, 0))?;
-                    pos += u3;
-                    assertion = Some((a2, rest_off + st, rest_off + pos));
-                    skip(&mut pos);
-                }
-                if pos < bb.len() {
-                    let ch = body_trim_end[pos..].chars().next().unwrap();
-                    return Err(pctx(
-                        format!("Unexpected char '{}' (Note: inline math requires parentheses)", ch),
-                        rest_off,
-                        rest_off + body_trim_end.len(),
-                    ));
-                }
-            } else if let Some(_) = None::<()> {
-            }
-            let _ = cost_in_full;
-            let ai = self.find_account(&acct, false);
-            let mut post = Post {
-                xact: xi,
-                account: ai,
-                amount,
-                cost,
-                state: pstate,
-                virt,
-                date: None,
-                aux: None,
-                note: note.clone().unwrap_or_default(),
-                tags: vec![],
-                generated: false,
-                cost_calculated: false,
-                ext: PostExt { cost_in_full, ..PostExt::default() },
-            };
-            if let Some(n) = &note {
-                parse_tags(n, &mut post.tags);
-            }
-            let pid = self.posts.len();
-            self.posts.push(post);
-            post_ids.push(pid);
-            cur_note_target = Some(pid);
-            if let Some((a, ps, pe)) = assertion {
-                assertions.push((pid, a, ps, pe, t.to_string(), ln));
             }
         }
-        xact.posts = post_ids.clone();
+        name.to_string()
+    }
+
+    fn post_date(&self, pid: usize) -> Date {
+        let p = &self.posts[pid];
+        p.date.unwrap_or_else(|| self.xacts.get(p.xact).map(|x| x.date).unwrap_or(Date(0)))
+    }
+
+    // ---- xact_directive ------------------------------------------------------------------------
+
+    fn xact_directive(&mut self, rd: &mut Rd, header: &str, line_idx: usize) -> Result<(), Pe> {
+        let xi = self.xacts.len();
+        let first_post = self.posts.len();
+        let r = self.parse_xact(rd, header, line_idx, xi);
+        let (mut xact, post_ids) = match r {
+            Ok(v) => v,
+            Err(e) => {
+                self.posts.truncate(first_post);
+                return Err(e);
+            }
+        };
+        xact.posts = post_ids;
         self.xacts.push(xact);
-        // finalize
-        let res = self.finalize_xact(xi, path, line0, last_post_line, blk);
-        if let Err(e) = res {
-            // roll back
-            self.rollback(xi, first_post_idx);
+        if let Err(e) = self.add_xact(rd, xi, line_idx) {
+            self.rollback(xi, first_post);
             return Err(e);
         }
-        // register posts with accounts and check assertions
+        Ok(())
+    }
+
+    /// `journal_t::add_xact`: balance, apply automated xacts, check metadata, register posts.
+    fn add_xact(&mut self, rd: &Rd, xi: usize, line_idx: usize) -> Result<(), Pe> {
+        let line0 = line_idx + 1;
+        self.fin(rd, xi, line_idx)?;
+        if !self.auto_xacts.is_empty() {
+            match crate::xact::apply_automated(self, xi) {
+                Ok(_) => {}
+                Err(m) if m.starts_with("아직 안 됨") => {}
+                Err(m) => return Err(Pe::msg(&m)),
+            }
+        }
+        // check_all_metadata: unknown tags under --strict / --pedantic
+        if self.strict || self.pedantic {
+            let mut items: Vec<(usize, Vec<String>)> = vec![];
+            let x = &self.xacts[xi];
+            items.push((x.ext.pos.as_ref().map_or(line0, |p| p.line), x.tags.iter().map(|t| t.0.clone()).collect()));
+            for &pid in &x.posts {
+                let p = &self.posts[pid];
+                items.push((p.ext.pos.as_ref().map_or(line0, |q| q.line), p.tags.iter().map(|t| t.0.clone()).collect()));
+            }
+            for (ln, mut keys) in items {
+                keys.sort_by(|a, b| a.to_ascii_lowercase().cmp(&b.to_ascii_lowercase()));
+                for k in keys {
+                    if !self.tag_decls.iter().any(|d| *d == k) {
+                        if self.pedantic {
+                            return Err(Pe::msg(&format!("Unknown metadata tag '{}'", k)));
+                        }
+                        self.warn_at(&rd.path, ln, &format!("Unknown metadata tag '{}'", k));
+                    }
+                }
+            }
+        }
         let pids = self.xacts[xi].posts.clone();
         for pid in pids {
             let ai = self.posts[pid].account;
             self.accounts[ai].posts.push(pid);
-            // assertions
-            for (apid, a, ps, pe, text, ln) in &assertions {
-                if *apid == pid && !self.permissive {
-                    let total = self.account_total_upto(ai, pid, a.comm);
-                    let diff = a.sub(&total).unwrap_or_else(|_| Amount::zero());
-                    if !diff.is_zero() {
-                        let _ = text;
-                        return Err(PErr {
-                            ctx: format!("While parsing posting:\n{}\n", line_context(text, *ps, *pe)),
-                            msg: format!("Balance assertion off by {} (expected to see {})", diff, total),
-                            line: *ln,
-                        });
-                    }
-                }
-            }
         }
         Ok(())
     }
@@ -624,30 +677,1077 @@ impl Journal {
         self.posts.truncate(first_post);
     }
 
-    fn account_total_upto(&self, ai: usize, upto: usize, comm: CommId) -> Amount {
-        let mut tot = Amount::zero();
-        let mut tot_c = Amount::from_ratio(crate::bigint::BigInt::zero(), crate::bigint::BigInt::from_i64(1), 0, comm);
-        let _ = &mut tot;
-        for &p in &self.accounts[ai].posts {
-            if p > upto {
+    fn next_seq(&mut self) -> usize {
+        let s = self.sequence;
+        self.sequence += 1;
+        s
+    }
+
+    /// Context for an error thrown while the transaction (lines `line_idx..rd.next`) is being read.
+    fn xact_ctx(rd: &Rd, line_idx: usize, what: &str) -> String {
+        format!("While parsing {}:\n{}\n", what, rd.src_ctx(line_idx, rd.next))
+    }
+
+    /// textual_xacts.cc `parse_xact`: returns the xact (without `posts` filled) and its post ids.
+    fn parse_xact(&mut self, rd: &mut Rd, header: &str, line_idx: usize, xi: usize) -> Result<(Xact, Vec<usize>), Pe> {
+        let seq = self.next_seq();
+        let line0 = line_idx + 1;
+        let hb = header.as_bytes();
+        let mut x = Xact {
+            date: Date(0),
+            aux: None,
+            state: State::Uncleared,
+            code: String::new(),
+            payee: String::new(),
+            note: String::new(),
+            tags: vec![],
+            posts: vec![],
+            ext: XactExt::default(),
+        };
+        x.ext.sequence = seq;
+        let mut post_ids: Vec<usize> = vec![];
+        let hctx = |rd: &Rd| Journal::xact_ctx(rd, line_idx, "transaction");
+        let herr = |rd: &Rd, m: String| Pe { ctx: hctx(rd), msg: m };
+
+        // Phase 1: date (and `=auxdate`)
+        let mut tok_end = hb.len();
+        for (i, &c) in hb.iter().enumerate() {
+            if c == b' ' || c == b'\t' {
+                tok_end = i;
                 break;
             }
-            if let Some(a) = &self.posts[p].amount {
-                if a.comm == comm || comm_base(a.comm) == comm_base(comm) {
-                    tot_c = tot_c.add(a).unwrap_or(tot_c.clone());
+        }
+        let mut next: Option<usize> = if tok_end < hb.len() { Some(skip_ws_idx(hb, tok_end + 1)) } else { None };
+        let first = &header[..tok_end];
+        let (dpart, apart) = match first.find('=') {
+            Some(e) => (&first[..e], Some(&first[e + 1..])),
+            None => (first, None),
+        };
+        if let Some(a) = apart {
+            x.aux = Some(parse_date(a).map_err(|m| herr(rd, m))?);
+        }
+        x.date = parse_date(dpart).map_err(|m| herr(rd, m))?;
+
+        // Phase 2/3/3b: state, code, state
+        let eat_state = |next: &mut Option<usize>, state: &mut State| {
+            if let Some(n) = *next {
+                match hb.get(n) {
+                    Some(b'*') => {
+                        *state = State::Cleared;
+                        *next = Some(skip_ws_idx(hb, n + 1));
+                    }
+                    Some(b'!') => {
+                        *state = State::Pending;
+                        *next = Some(skip_ws_idx(hb, n + 1));
+                    }
+                    _ => {}
+                }
+            }
+        };
+        eat_state(&mut next, &mut x.state);
+        if let Some(n) = next {
+            if hb.get(n) == Some(&b'(') {
+                if let Some(off) = header[n..].find(')') {
+                    x.code = header[n + 1..n + off].to_string();
+                    next = Some(skip_ws_idx(hb, n + off + 1));
+                } else {
+                    next = Some(n + 1);
                 }
             }
         }
-        tot_c
+        if x.state == State::Uncleared {
+            eat_state(&mut next, &mut x.state);
+        }
+
+        // Phase 4: payee, up to a note separator
+        let mut note_at: Option<usize> = None;
+        match next {
+            Some(n) if n < hb.len() => {
+                let mut p = n;
+                let (mut spaces, mut tabs) = (0usize, 0usize);
+                let mut pay_end = hb.len();
+                while p < hb.len() {
+                    let c = hb[p];
+                    if c == b' ' {
+                        spaces += 1;
+                    } else if c == b'\t' {
+                        tabs += 1;
+                    } else if c == b';' && (tabs > 0 || spaces > 1) {
+                        let mut q = p - 1;
+                        while q > n && is_space_b(hb[q]) {
+                            q -= 1;
+                        }
+                        pay_end = q + 1;
+                        note_at = Some(p);
+                        break;
+                    } else {
+                        spaces = 0;
+                        tabs = 0;
+                    }
+                    p += 1;
+                }
+                let name = &header[n..pay_end];
+                x.payee = self.translate_payee(name);
+            }
+            _ => x.payee = "<Unspecified payee>".to_string(),
+        }
+
+        // Phase 5: inline note
+        if let Some(p) = note_at {
+            Journal::xact_append_note(&mut x, &header[p + 1..], false).map_err(|m| herr(rd, m))?;
+        }
+        x.ext.pos = Some(SourcePos { path: rd.path.clone(), line: line0, end_line: 0 });
+
+        // Phase 6: continuation lines
+        let mut last_post: Option<usize> = None; // index into post_ids
+        while rd.peek_ws() {
+            let line = rd.read();
+            let p = skip_ws_str(&line);
+            if p.is_empty() {
+                break;
+            }
+            let lead = line.len() - p.len();
+            let _ = lead;
+            if p.starts_with(';') {
+                // trailing note, goes to the last posting, else the xact
+                match last_post {
+                    Some(k) => {
+                        let pid = post_ids[k];
+                        let po = &mut self.posts[pid];
+                        Journal::post_append_note(po, &p[1..], true).map_err(|m| herr(rd, m))?;
+                        po.ext.note_on_next_line = true;
+                        if let Some(ps) = po.ext.pos.as_mut() {
+                            ps.end_line += 1;
+                        }
+                    }
+                    None => {
+                        Journal::xact_append_note(&mut x, &p[1..], true).map_err(|m| herr(rd, m))?;
+                        x.ext.note_on_next_line = true;
+                    }
+                }
+            } else if let Some((kind, rest)) = check_line(p) {
+                // `assert EXPR`, `check EXPR`, `expr EXPR`: evaluated when the expression needs no names
+                if kind != 'e' {
+                    if let Some(false) = eval_simple_bool(rest) {
+                        if kind == 'a' {
+                            return Err(herr(rd, format!("Transaction assertion failed: {}", rest)));
+                        } else {
+                            let (path, ln) = (rd.path.clone(), rd.next);
+                            self.warn_at(&path, ln, &format!("Transaction check failed: {}", rest));
+                        }
+                    }
+                }
+            } else {
+                let res = self.parse_post(rd, p, Some((xi, x.state, x.date)), &post_ids, false);
+                match res {
+                    Ok(post) => {
+                        let pid = self.posts.len();
+                        self.posts.push(post);
+                        post_ids.push(pid);
+                        last_post = Some(post_ids.len() - 1);
+                    }
+                    Err(e) => return Err(e),
+                }
+            }
+        }
+        if let Some(ps) = x.ext.pos.as_mut() {
+            ps.end_line = rd.next;
+        }
+
+        // Phase 7: `apply tag`
+        let tags: Vec<String> = self.apply_stack.iter().rev().filter_map(|a| if let ApplyScope::Tag(t) = a { Some(t.clone()) } else { None }).collect();
+        for t in tags {
+            let before: Vec<String> = x.tags.iter().map(|k| k.0.to_ascii_lowercase()).collect();
+            let (d, a) = Journal::item_parse_tags(&t, false, &mut x.tags).map_err(|m| herr(rd, m))?;
+            if let Some(a) = a {
+                x.aux = Some(a);
+            }
+            if let Some(d) = d {
+                x.date = d;
+            }
+            for k in &x.tags {
+                if !before.contains(&k.0.to_ascii_lowercase()) {
+                    x.ext.plain_tags.push(k.0.clone());
+                }
+            }
+        }
+        Ok((x, post_ids))
+    }
+}
+
+/// Reader over the lines of one file (the parts of `instance_t`/`parse_context_t` we need).
+pub struct Rd<'a> {
+    raw: Vec<&'a str>,
+    /// number of lines read so far = `context.linenum`
+    pub next: usize,
+    pub path: String,
+    final_newline: bool,
+}
+
+fn is_space_b(c: u8) -> bool {
+    c == b' ' || c == b'\t' || c == b'\n' || c == b'\r' || c == 0x0b || c == 0x0c
+}
+
+fn skip_ws_idx(b: &[u8], mut i: usize) -> usize {
+    while i < b.len() && (b[i] == b' ' || b[i] == b'\t') {
+        i += 1;
+    }
+    i
+}
+
+fn skip_ws_str(s: &str) -> &str {
+    s.trim_start_matches(|c| c == ' ' || c == '\t')
+}
+
+fn is_unicode_ws(c: char) -> bool {
+    matches!(
+        c as u32,
+        0x0085 | 0x00A0 | 0x1680 | 0x2000..=0x200A | 0x2028 | 0x2029 | 0x202F | 0x205F | 0x3000
+    )
+}
+
+/// `assert`/`check`/`expr`/`eval` lines inside an xact: (kind, expression text)
+fn check_line(p: &str) -> Option<(char, &str)> {
+    let b = p.as_bytes();
+    let sp = |i: usize| b.get(i).map_or(false, |c| is_space_b(*c));
+    let (kind, n) = if b.len() > 7 && p.starts_with("assert") && sp(6) {
+        ('a', 6)
+    } else if b.len() > 6 && p.starts_with("check") && sp(5) {
+        ('c', 5)
+    } else if b.len() > 5 && p.starts_with("expr") && sp(4) {
+        ('e', 4)
+    } else {
+        return None;
+    };
+    Some((kind, skip_ws_str(&p[n..])))
+}
+
+/// Evaluate an expression that does not need any item data; None if it can't be evaluated here.
+fn eval_simple_bool(text: &str) -> Option<bool> {
+    struct S;
+    impl crate::expr::Scope for S {
+        fn lookup(&self, _n: &str) -> Option<Value> {
+            None
+        }
+        fn call(&self, n: &str, a: &[Value]) -> Option<Result<Value, String>> {
+            crate::functions::call_builtin(n, a)
+        }
+    }
+    let n = crate::expr::parse(text).ok()?;
+    let v = crate::expr::evaluate(&n, &S).ok()?;
+    v.to_bool().ok()
+}
+
+impl<'a> Rd<'a> {
+    /// `read_line`: next line with trailing whitespace stripped (and the BOM on line 1).
+    fn read(&mut self) -> String {
+        let mut s: &str = self.raw[self.next];
+        if self.next == 0 {
+            if let Some(t) = s.strip_prefix('\u{feff}') {
+                s = t;
+            }
+        }
+        self.next += 1;
+        let s = s.trim_end_matches(|c| c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\x0b' || c == '\x0c');
+        let s = s.trim_end_matches(is_unicode_ws);
+        s.to_string()
     }
 
+    fn peek_ws(&self) -> bool {
+        self.next < self.raw.len() && (self.raw[self.next].starts_with(' ') || self.raw[self.next].starts_with('\t'))
+    }
+
+    /// The lines `from..to` (0-based, `to` exclusive) as `source_context` shows them (no prefix).
+    fn src_lines(&self, from: usize, to: usize) -> Vec<String> {
+        let mut content = String::new();
+        let to = to.min(self.raw.len());
+        for i in from..to {
+            content.push_str(self.raw[i]);
+            if i + 1 < self.raw.len() || self.final_newline {
+                content.push('\n');
+            }
+        }
+        let mut bytes = content.into_bytes();
+        let mut truncated = false;
+        if bytes.len() > 4096 {
+            bytes.truncate(4096);
+            truncated = true;
+        }
+        let content = String::from_utf8_lossy(&bytes).to_string();
+        let mut out: Vec<String> = content.split(|c| c == '\r' || c == '\n').filter(|l| !l.is_empty()).map(|l| l.to_string()).collect();
+        if truncated {
+            out.push("...(context truncated)".to_string());
+        }
+        out
+    }
+
+    /// `source_context(path, beg, end, "> ")`
+    fn src_ctx(&self, from: usize, to: usize) -> String {
+        if self.path.is_empty() || from >= to {
+            return "<no source context>".to_string();
+        }
+        let l = self.src_lines(from, to);
+        if l.is_empty() {
+            return "<no source context>".to_string();
+        }
+        l.iter().map(|s| format!("> {}", s)).collect::<Vec<_>>().join("\n")
+    }
+}
+
+/// A parse error: the context lines (already ending in `\n`) and the message.
+pub struct Pe {
+    pub ctx: String,
+    pub msg: String,
+}
+
+impl Pe {
+    fn msg(m: &str) -> Pe {
+        Pe { ctx: String::new(), msg: m.to_string() }
+    }
+}
+
+/// Index just past the `)` that closes the `(` at `start` (quotes are skipped).
+fn paren_end(b: &[u8], start: usize) -> Option<usize> {
+    let mut depth = 0i32;
+    let mut i = start;
+    while i < b.len() {
+        match b[i] {
+            b'(' => depth += 1,
+            b')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(i + 1);
+                }
+            }
+            q @ (b'"' | b'\'') => {
+                i += 1;
+                while i < b.len() && b[i] != q {
+                    if b[i] == b'\\' {
+                        i += 1;
+                    }
+                    i += 1;
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Evaluate a `(…)` amount expression: Ok(amount) or Err((message, context lines)).
+fn eval_amount_expr(text: &str) -> Result<Amount, (String, String)> {
+    struct S;
+    impl crate::expr::Scope for S {
+        fn lookup(&self, _n: &str) -> Option<Value> {
+            None
+        }
+        fn call(&self, n: &str, a: &[Value]) -> Option<Result<Value, String>> {
+            crate::functions::call_builtin(n, a)
+        }
+    }
+    // a partial parse (the expression is only part of the line) adds no context lines
+    let node = crate::expr::parse(text).map_err(|e| (e.msg, String::new()))?;
+    let v = crate::expr::evaluate(&node, &S).map_err(|e| (e.msg, e.context))?;
+    v.to_amount().map_err(|m| (m, String::new()))
+}
+
+/// One failure inside `parse_post`: message, `beg` column for the caret line, extra context first.
+struct PI {
+    msg: String,
+    beg: usize,
+    pre: String,
+}
+
+fn balance_to_amount(b: &Balance) -> Result<Amount, String> {
+    match b.amounts.len() {
+        0 => Ok(Amount::zero()),
+        1 => Ok(b.amounts[0].clone()),
+        _ => Err("Cannot convert a balance with multiple commodities to an amount".to_string()),
+    }
+}
+
+impl Journal {
+    /// textual_xacts.cc `compute_balance_diff`
+    fn compute_balance_diff(&self, amt: &Amount, account: usize, virt: u8, cutoff: Date, prev: &[usize], strip: bool) -> Balance {
+        let mut real_only = false;
+        if virt == 0 {
+            for &p in &self.accounts[account].posts {
+                if self.posts[p].virt == 0 {
+                    real_only = true;
+                    break;
+                }
+            }
+        }
+        let mut total = Balance::new();
+        let mut seen: Vec<usize> = vec![];
+        for &p in &self.accounts[account].posts {
+            if seen.contains(&p) {
+                continue;
+            }
+            seen.push(p);
+            let po = &self.posts[p];
+            if real_only && po.virt != 0 {
+                continue;
+            }
+            if let Some(a) = &po.amount {
+                if self.post_date(p) <= cutoff {
+                    let _ = total.add_amount(a);
+                }
+            }
+        }
+        if strip {
+            total = total.strip_with(false, false, false);
+        }
+        let mut diff = Balance::new();
+        let _ = diff.add_amount(amt);
+        let _ = diff.sub_balance(&total);
+        for &p in prev {
+            let po = &self.posts[p];
+            if po.account == account {
+                if let Some(a) = &po.amount {
+                    if !real_only || po.virt == 0 {
+                        let pa = if strip { a.strip_with(false, false, false) } else { a.clone() };
+                        let _ = diff.sub_amount(&pa);
+                    }
+                }
+            }
+        }
+        diff
+    }
+
+    /// textual_xacts.cc `parse_post`. `text` starts at the first non-blank for xact postings (and
+    /// includes the indentation for periodic xacts). `xctx` = (xact index, its state, its date) for
+    /// postings of a real xact.
+    fn parse_post(&mut self, rd: &Rd, text: &str, xctx: Option<(usize, State, Date)>, prev: &[usize], defer_expr: bool) -> Result<Post, Pe> {
+        let seq = self.next_seq();
+        let mut beg = 0usize;
+        match self.parse_post_inner(rd, text, xctx, prev, defer_expr, seq, &mut beg) {
+            Ok(p) => Ok(p),
+            Err(pi) => {
+                let mut ctx = pi.pre;
+                ctx.push_str(&format!("While parsing posting:\n{}\n", line_context(text, pi.beg, text.len())));
+                Err(Pe { ctx, msg: pi.msg })
+            }
+        }
+    }
+
+    fn parse_post_inner(
+        &mut self,
+        rd: &Rd,
+        text: &str,
+        xctx: Option<(usize, State, Date)>,
+        prev: &[usize],
+        defer_expr: bool,
+        seq: usize,
+        beg_out: &mut usize,
+    ) -> Result<Post, PI> {
+        let b = text.as_bytes();
+        let len = b.len();
+        let mut beg = 0usize;
+        macro_rules! bail {
+            ($m:expr) => {{
+                return Err(PI { msg: $m, beg, pre: String::new() });
+            }};
+        }
+        let _ = &beg_out;
+        let line_no = rd.next;
+        let mut post = Post {
+            xact: xctx.map_or(usize::MAX, |c| c.0),
+            account: 0,
+            amount: None,
+            cost: None,
+            state: None,
+            virt: 0,
+            date: None,
+            aux: None,
+            note: String::new(),
+            tags: vec![],
+            generated: false,
+            cost_calculated: false,
+            ext: PostExt::default(),
+        };
+        post.ext.sequence = seq;
+        post.ext.pos = Some(SourcePos { path: rd.path.clone(), line: line_no, end_line: line_no });
+
+        // Step 1: state flag
+        let mut p = skip_ws_idx(b, 0);
+        if p < len && b[p] == b'*' {
+            post.state = Some(State::Cleared);
+            p = skip_ws_idx(b, p + 1);
+        } else if p < len && b[p] == b'!' {
+            post.state = Some(State::Pending);
+            p = skip_ws_idx(b, p + 1);
+        }
+
+        // Step 2: account name
+        if p >= len || b[p] == b';' {
+            bail!("Posting has no account".to_string());
+        }
+        let mut next: Option<usize> = None;
+        let mut acct_end = len;
+        let mut i = p;
+        while i < len {
+            let c = b[i];
+            if c != b' ' && c != b'\t' {
+                i += 1;
+                continue;
+            }
+            if c == b'\t' {
+                acct_end = i;
+                next = Some(skip_ws_idx(b, i + 1));
+                break;
+            } else if i + 1 < len && b[i + 1] == b' ' {
+                acct_end = i;
+                next = Some(skip_ws_idx(b, i + 2));
+                break;
+            }
+            i += 1;
+        }
+        let mut e = acct_end;
+        while e > p && is_space_b(b[e - 1]) {
+            e -= 1;
+        }
+        let mut ns = p;
+        let mut ne = e;
+        if e > p + 0 && ((b[p] == b'[' && b[e - 1] == b']') || (b[p] == b'(' && b[e - 1] == b')')) {
+            post.virt = if b[p] == b'[' { 2 } else { 1 };
+            ns += 1;
+            ne = ne.saturating_sub(1);
+        } else if e > p && b[p] == b'<' && b[e - 1] == b'>' {
+            post.ext.deferred = true;
+            ns += 1;
+            ne = ne.saturating_sub(1);
+        }
+        let name = if ns <= ne { &text[ns..ne] } else { "" };
+        post.account = match self.register_account(name, &rd.path, line_no) {
+            Ok(a) => a,
+            Err(m) => bail!(m),
+        };
+
+        // Step 3: amount
+        if let Some(n) = next {
+            if n < len && b[n] != b';' && b[n] != b'=' {
+                beg = n;
+                let used;
+                if b[n] != b'(' {
+                    match Amount::parse_bytes(&b[n..], PARSE_NO_REDUCE) {
+                        Ok((a, u)) => {
+                            post.amount = Some(a);
+                            used = n + u;
+                        }
+                        Err(m) => bail!(m),
+                    }
+                } else {
+                    let end = match paren_end(b, n) {
+                        Some(e) => e,
+                        None => {
+                            let m = match crate::expr::parse(&text[n..]) {
+                                Err(e) => return Err(PI { msg: e.msg, beg, pre: String::new() }),
+                                Ok(_) => "Invalid token".to_string(),
+                            };
+                            bail!(m)
+                        }
+                    };
+                    let etext = &text[n..end];
+                    post.ext.amount_expr = Some(etext.to_string());
+                    if !defer_expr {
+                        match eval_amount_expr(etext) {
+                            Ok(a) => post.amount = Some(a),
+                            Err((m, c)) => return Err(PI { msg: m, beg, pre: c }),
+                        }
+                    }
+                    used = end;
+                }
+                if let Some(a) = post.amount.clone() {
+                    if a.has_commodity() {
+                        if let Some(an) = a.annotation() {
+                            post.ext.amount_user_annotated = true;
+                            if an.date.is_some() {
+                                post.ext.amount_user_date = true;
+                            }
+                        }
+                        let base = comm_base(a.comm);
+                        if post.ext.amount_expr.is_none() && comm_flags(base) & F_NO_MIGRATE != 0 && a.prec > comm_precision(base) {
+                            let m = format!(
+                                "Amount for commodity '{}' has {} decimal places but declared format only shows {}",
+                                comm_base_symbol(a.comm),
+                                a.prec,
+                                comm_precision(base)
+                            );
+                            if self.pedantic {
+                                bail!(m);
+                            } else if self.strict {
+                                self.warn_at(&rd.path, line_no, &m);
+                            }
+                        }
+                        if (self.strict || self.pedantic) && comm_flags(base) & F_KNOWN == 0 {
+                            let m = format!("Unknown commodity '{}'", comm_base_symbol(a.comm));
+                            if self.pedantic {
+                                bail!(m);
+                            }
+                            self.warn_at(&rd.path, line_no, &m);
+                        }
+                    }
+                }
+                next = if used >= len { None } else { Some(skip_ws_idx(b, used)) };
+
+                // Step 4: cost
+                if let Some(mut nx) = next {
+                    if nx < len && (b[nx] == b'@' || (b[nx] == b'(' && b.get(nx + 1) == Some(&b'@'))) {
+                        if b[nx] == b'(' {
+                            post.ext.cost_virtual = true;
+                            nx += 1;
+                        }
+                        nx += 1;
+                        let mut per_unit = true;
+                        if b.get(nx) == Some(&b'@') {
+                            per_unit = false;
+                            post.ext.cost_in_full = true;
+                            nx += 1;
+                        }
+                        if post.ext.cost_virtual && b.get(nx) == Some(&b')') {
+                            nx += 1;
+                        }
+                        let mut cp = skip_ws_idx(b, nx);
+                        if cp < len {
+                            let mut fixed = false;
+                            if b[cp] == b'=' {
+                                cp += 1;
+                                fixed = true;
+                                if cp >= len {
+                                    bail!("Posting is missing a cost amount".to_string());
+                                }
+                            }
+                            beg = cp;
+                            let mut cost: Amount;
+                            let cused;
+                            if b[cp] != b'(' {
+                                match Amount::parse_bytes(&b[cp..], PARSE_NO_MIGRATE) {
+                                    Ok((a, u)) => {
+                                        cost = a;
+                                        cused = cp + u;
+                                    }
+                                    Err(m) => bail!(m),
+                                }
+                            } else {
+                                let end = match paren_end(b, cp) {
+                                    Some(e) => e,
+                                    None => {
+                                        let m = match crate::expr::parse(&text[cp..]) {
+                                            Err(e) => return Err(PI { msg: e.msg, beg, pre: String::new() }),
+                                            Ok(_) => "Invalid token".to_string(),
+                                        };
+                                        bail!(m)
+                                    }
+                                };
+                                post.ext.cost_expr = Some(text[cp..end].to_string());
+                                match eval_amount_expr(&text[cp..end]) {
+                                    Ok(a) => cost = a,
+                                    Err((m, c)) => return Err(PI { msg: m, beg, pre: c }),
+                                }
+                                cused = end;
+                            }
+                            if cost.sign() < 0 {
+                                bail!("A posting's cost may not be negative".to_string());
+                            }
+                            cost = cost.unrounded();
+                            let am = post.amount.clone().unwrap_or_else(Amount::zero);
+                            if per_unit {
+                                let cc = cost.comm;
+                                cost = cost.mul(&am);
+                                cost.set_comm(cc);
+                            } else if am.sign() < 0 {
+                                cost = cost.neg();
+                            }
+                            if fixed {
+                                post.ext.cost_fixated = true;
+                            }
+                            post.ext.given_cost = Some(cost.clone());
+                            post.cost = Some(cost);
+                            next = if cused >= len { None } else { Some(skip_ws_idx(b, cused)) };
+                        } else {
+                            bail!("Expected a cost amount".to_string());
+                        }
+                    }
+                }
+            }
+        }
+
+        // Step 5: balance assignment / assertion
+        if let (Some((xi, _, xdate)), Some(nx)) = (xctx, next) {
+            if nx < len && b[nx] == b'=' {
+                let after = nx + 1;
+                beg = after;
+                let p2 = skip_ws_idx(b, after);
+                if p2 < len {
+                    beg = p2;
+                    let amt: Amount;
+                    let used;
+                    if b[p2] != b'(' {
+                        match Amount::parse_bytes(&b[p2..], 0) {
+                            Ok((a, u)) => {
+                                amt = a;
+                                used = p2 + u;
+                            }
+                            Err(m) => bail!(m),
+                        }
+                    } else {
+                        let end = match paren_end(b, p2) {
+                            Some(e) => e,
+                            None => {
+                                let m = match crate::expr::parse(&text[p2..]) {
+                                    Err(e) => return Err(PI { msg: e.msg, beg, pre: String::new() }),
+                                    Ok(_) => "Invalid token".to_string(),
+                                };
+                                bail!(m)
+                            }
+                        };
+                        match eval_amount_expr(&text[p2..end]) {
+                            Ok(a) => amt = a,
+                            Err((m, c)) => return Err(PI { msg: m, beg, pre: c }),
+                        }
+                        used = end;
+                    }
+                    let strip = !amt.has_annotation();
+                    let cutoff = post.date.unwrap_or(xdate);
+                    let _ = xi;
+                    let mut diff = self.compute_balance_diff(&amt, post.account, post.virt, cutoff, prev, strip);
+                    if amt.has_commodity() {
+                        diff = match diff.commodity_amount(amt.comm) {
+                            None => {
+                                let mut z = Balance::new();
+                                let _ = z.add_amount(&amt.sub(&amt).unwrap_or_else(|_| Amount::zero()));
+                                z
+                            }
+                            Some(w) => {
+                                let mut z = Balance::new();
+                                let _ = z.add_amount(&w);
+                                z
+                            }
+                        };
+                    }
+                    if post.amount.is_none() {
+                        if !diff.is_zero() {
+                            let na = if strip {
+                                let ann = self.compute_balance_diff(&amt, post.account, post.virt, cutoff, prev, false);
+                                match balance_to_amount(&ann) {
+                                    Ok(a) => a,
+                                    Err(_) => balance_to_amount(&diff).unwrap_or_else(|_| Amount::zero()),
+                                }
+                            } else {
+                                match balance_to_amount(&diff) {
+                                    Ok(a) => a,
+                                    Err(_) => balance_to_amount(&diff.strip_with(false, false, false)).unwrap_or_else(|_| Amount::zero()),
+                                }
+                            };
+                            post.amount = Some(na);
+                        } else {
+                            post.amount = Some(amt.sub(&amt).unwrap_or_else(|_| Amount::zero()));
+                        }
+                        post.ext.calculated = true;
+                        post.ext.assigned = Some(amt.clone());
+                    } else {
+                        let pa = post.amount.clone().unwrap_or_else(Amount::zero);
+                        let pa = if strip { pa.strip_with(false, false, false) } else { pa };
+                        let _ = diff.sub_amount(&pa);
+                        if !self.permissive && !diff.is_zero() {
+                            let mut tot = diff.neg();
+                            let _ = tot.add_amount(&amt);
+                            if strip {
+                                tot = tot.strip_with(false, false, false);
+                            }
+                            bail!(format!("Balance assertion off by {} (expected to see {})", diff.to_string(), tot.to_string()));
+                        }
+                        post.ext.assertion = Some(amt.clone());
+                    }
+                    next = if used >= len { None } else { Some(skip_ws_idx(b, used)) };
+                } else {
+                    bail!("Expected an balance assignment/assertion amount".to_string());
+                }
+            }
+        }
+
+        // Step 6: trailing note
+        if let Some(nx) = next {
+            if nx < len && b[nx] == b';' {
+                if let Err(m) = Journal::post_append_note(&mut post, &text[nx + 1..], true) {
+                    bail!(m);
+                }
+                next = None;
+            }
+        }
+
+        // Step 7: nothing may be left
+        if let Some(nx) = next {
+            if nx < len {
+                let ch = text[nx..].chars().next().unwrap_or(' ');
+                bail!(format!("Unexpected char '{}' (Note: inline math requires parentheses)", ch));
+            }
+        }
+        if let Some(ps) = post.ext.pos.as_mut() {
+            ps.end_line = rd.next;
+        }
+        // `Payee:` tag
+        if let Some((_, v)) = post.tags.iter().find(|t| t.0.eq_ignore_ascii_case("Payee")) {
+            if !v.is_empty() {
+                post.ext.payee = Some(self.translate_payee(v));
+            }
+        }
+        Ok(post)
+    }
+
+    // ---- automated (`=`) and periodic (`~`) transactions -------------------------------------
+
+    fn automated_xact_directive(&mut self, rd: &mut Rd, line: &str, line_idx: usize) -> Result<(), Pe> {
+        let seq = self.next_seq();
+        let b = line.as_bytes();
+        let actx = |rd: &Rd| Journal::xact_ctx(rd, line_idx, "automated transaction");
+        // Phase 1: the name / pattern
+        let mut p = skip_ws_idx(b, 1);
+        let mut name = String::new();
+        if p < b.len() && (b[p] == b'\'' || b[p] == b'"' || b[p] == b'/') {
+            let closing = b[p];
+            let mut found = false;
+            let mut bytes: Vec<u8> = vec![];
+            p += 1;
+            while p < b.len() {
+                if b[p] == b'\\' {
+                    p += 1;
+                    if p >= b.len() {
+                        return Err(Pe { ctx: actx(rd), msg: "Unexpected '\\' at end of pattern".to_string() });
+                    }
+                } else if b[p] == closing {
+                    p += 1;
+                    found = true;
+                    break;
+                }
+                bytes.push(b[p]);
+                p += 1;
+            }
+            name = String::from_utf8_lossy(&bytes).to_string();
+            if !found {
+                return Err(Pe { ctx: actx(rd), msg: format!("Expected '{}' at end of pattern", closing as char) });
+            }
+            if name.is_empty() {
+                return Err(Pe { ctx: actx(rd), msg: "Match pattern is empty".to_string() });
+            }
+        } else {
+            while p < b.len() && b[p] != b' ' && b[p] != b'\t' {
+                p += 1;
+            }
+            name = line[skip_ws_idx(b, 1)..p].to_string();
+        }
+        // Phase 2: command word
+        p = skip_ws_idx(b, p);
+        let cstart = p;
+        while p < b.len() && b[p] != b' ' && b[p] != b'\t' {
+            p += 1;
+        }
+        let command = line[cstart..p].to_string();
+        let name_re = crate::regex::Regex::new(&name, true).ok();
+        let mut has_match = false;
+        if command == "enable" || command == "disable" || command == "delete" {
+            let enable = command == "enable";
+            if command == "delete" {
+                let mut keep = vec![];
+                for a in std::mem::take(&mut self.auto_xacts) {
+                    let m = match (&a.name, &name_re) {
+                        (Some(n), Some(r)) => r.is_match(n),
+                        _ => false,
+                    };
+                    if m {
+                        has_match = true;
+                    } else {
+                        keep.push(a);
+                    }
+                }
+                self.auto_xacts = keep;
+            } else {
+                for a in self.auto_xacts.iter_mut() {
+                    if let (Some(n), Some(r)) = (&a.name, &name_re) {
+                        if r.is_match(n) {
+                            a.disabled = !enable;
+                            has_match = true;
+                        }
+                    }
+                }
+            }
+            if !has_match {
+                let (path, ln) = (rd.path.clone(), rd.next);
+                self.warn_at(
+                    &path,
+                    ln,
+                    &format!("Automated transaction command '{}' with mask '{}' didn't match any automated transaction.", command, name),
+                );
+            }
+            return Ok(());
+        }
+        // Phase 4: the predicate
+        let mut xact_name: Option<String> = None;
+        let mut qs = 1usize;
+        if command == "::" {
+            qs = p;
+            xact_name = Some(name.clone());
+        }
+        let qs = skip_ws_idx(b, qs);
+        let query = &line[qs..];
+        if query.starts_with('=') {
+            let rest = query.trim_start_matches('=').trim_start_matches(|c| c == ' ' || c == '\t');
+            if rest.is_empty() || rest.starts_with(';') {
+                return Err(Pe {
+                    ctx: actx(rd),
+                    msg: "Lines beginning with '=' are automated transactions, not dividers; for a comment or divider line, use ';' instead".to_string(),
+                });
+            }
+        }
+        if query.trim().is_empty() {
+            return Err(Pe { ctx: actx(rd), msg: "Expected predicate after '='".to_string() });
+        }
+        if let Some(xn) = &xact_name {
+            if self.auto_xacts.iter().any(|a| a.name.as_deref() == Some(xn.as_str())) {
+                return Err(Pe { ctx: actx(rd), msg: format!("Automated transaction with name '{}' already exists", xn) });
+            }
+        }
+        let mut ae = AutoXact { predicate: query.to_string(), name: xact_name, ..AutoXact::default() };
+        ae.pos = Some(SourcePos { path: rd.path.clone(), line: line_idx + 1, end_line: 0 });
+        let _ = seq;
+        // Phase 5: continuation lines
+        let mut last_post: Option<usize> = None;
+        while rd.peek_ws() {
+            let l = rd.read();
+            let p = skip_ws_str(&l);
+            if p.is_empty() {
+                break;
+            }
+            let mut tmp_err = |this: &mut Journal, rd: &Rd, m: String| -> Pe {
+                let _ = this;
+                Pe { ctx: actx(rd), msg: m }
+            };
+            if p.starts_with(';') {
+                let body = &p[1..];
+                if !ae.note.is_empty() {
+                    ae.note.push('\n');
+                }
+                ae.note.push_str(body.trim_start());
+                match Journal::item_parse_tags(body, true, &mut ae.tags) {
+                    Ok(_) => {}
+                    Err(m) => return Err(tmp_err(self, rd, m)),
+                }
+                match last_post {
+                    Some(k) => {
+                        ae.posts[k].ext.note_on_next_line = true;
+                        if let Some(ps) = ae.posts[k].ext.pos.as_mut() {
+                            ps.end_line += 1;
+                        }
+                    }
+                    None => ae.note_on_next_line = true,
+                }
+            } else if let Some((kind, rest)) = {
+                let b = p.as_bytes();
+                let sp = |i: usize| b.get(i).map_or(false, |c| is_space_b(*c));
+                if b.len() > 7 && p.starts_with("assert") && sp(6) {
+                    Some(('a', skip_ws_str(&p[6..])))
+                } else if b.len() > 6 && p.starts_with("check") && sp(5) {
+                    Some(('c', skip_ws_str(&p[5..])))
+                } else if b.len() > 5 && ((p.starts_with("expr") && sp(4)) || (p.starts_with("eval") && sp(4))) {
+                    Some(('e', skip_ws_str(&p[4..])))
+                } else {
+                    None
+                }
+            } {
+                ae.check_exprs.push((rest.to_string(), kind));
+            } else {
+                let post = self.parse_post(rd, p, None, &[], true)?;
+                ae.posts.push(post);
+                last_post = Some(ae.posts.len() - 1);
+            }
+        }
+        if let Some(ps) = ae.pos.as_mut() {
+            ps.end_line = rd.next;
+        }
+        // Until xact::apply_automated really adds the generated postings (which is what makes
+        // these accounts show up in the original), treat the template accounts as declared.
+        for p in &ae.posts {
+            self.accounts[p.account].declared = true;
+        }
+        self.auto_xacts.push(ae);
+        Ok(())
+    }
+
+    fn period_xact_directive(&mut self, rd: &mut Rd, line: &str, line_idx: usize) -> Result<(), Pe> {
+        let _ = self.next_seq();
+        let pctx = |rd: &Rd| Journal::xact_ctx(rd, line_idx, "periodic transaction");
+        let period = skip_ws_str(&line[1..]).to_string();
+        if let Err(m) = parse_period(&period) {
+            return Err(Pe { ctx: pctx(rd), msg: m });
+        }
+        let mut pe = PeriodXact { period: period.clone(), payee: period, ..PeriodXact::default() };
+        pe.pos = Some(SourcePos { path: rd.path.clone(), line: line_idx + 1, end_line: 0 });
+        // parse_posts: notes are skipped, every other line is a posting (with its indentation)
+        let mut posts: Vec<Post> = vec![];
+        while rd.peek_ws() {
+            let l = rd.read();
+            let p = skip_ws_str(&l);
+            if p.is_empty() {
+                break;
+            }
+            if !p.starts_with(';') {
+                let post = self.parse_post(rd, &l, None, &[], false)?;
+                posts.push(post);
+            }
+        }
+        if posts.is_empty() {
+            return Ok(());
+        }
+        // balance it like an ordinary xact, then take the posts back out
+        let xi = self.xacts.len();
+        let first_post = self.posts.len();
+        let mut ids = vec![];
+        for mut p in posts {
+            p.xact = xi;
+            ids.push(self.posts.len());
+            self.posts.push(p);
+        }
+        let x = Xact {
+            date: Date(0),
+            aux: None,
+            state: State::Uncleared,
+            code: String::new(),
+            payee: pe.payee.clone(),
+            note: String::new(),
+            tags: vec![],
+            posts: ids,
+            ext: XactExt::default(),
+        };
+        self.xacts.push(x);
+        let res = self.fin(rd, xi, line_idx);
+        let all: Vec<usize> = self.xacts[xi].posts.clone();
+        let out: Vec<Post> = all.iter().map(|&i| self.posts[i].clone()).collect();
+        self.rollback(xi, first_post);
+        res?;
+        pe.posts = out;
+        if let Some(ps) = pe.pos.as_mut() {
+            ps.end_line = rd.next;
+        }
+        self.period_xacts.push(pe);
+        Ok(())
+    }
+}
+
+impl Journal {
+    /// Run the balancing code on xact `xi` (lines `line_idx..rd.next` of `rd`).
+    fn fin(&mut self, rd: &Rd, xi: usize, line_idx: usize) -> Result<(), Pe> {
+        let lines = rd.src_lines(line_idx, rd.next);
+        let lr: Vec<&str> = lines.iter().map(|s| s.as_str()).collect();
+        self.finalize_xact(xi, &rd.path, line_idx + 1, rd.next, &lr).map_err(|e| Pe { ctx: e.ctx, msg: e.msg })
+    }
     fn item_ctx(&self, path: &str, line0: usize, last: usize, blk: &[&str]) -> String {
         if path.is_empty() {
             return "While balancing transaction from streamed input:\n".to_string();
         }
         let mut s = String::new();
-        let end_line = line0 + blk.len() - 1;
-        let _ = last;
+        let end_line = last;
         if line0 != end_line {
             s.push_str(&format!("While balancing transaction from \"{}\", lines {}-{}:\n", path, line0, end_line));
         } else {
@@ -883,25 +1983,7 @@ fn value_ctx(b: &Balance) -> String {
     s
 }
 
+/// `parse_tags` of a note: the metadata tags it declares (kept for other modules).
 pub fn parse_tags(note: &str, out: &mut Vec<(String, String)>) {
-    // :tag1:tag2: form
-    let n = note.trim();
-    let words: Vec<&str> = n.split_whitespace().collect();
-    for w in &words {
-        if w.len() > 2 && w.starts_with(':') && w.ends_with(':') {
-            for t in w.split(':').filter(|s| !s.is_empty()) {
-                out.push((t.to_string(), String::new()));
-            }
-        }
-    }
-    // key: value
-    if let Some(p) = n.find(':') {
-        let key = &n[..p];
-        if !key.is_empty() && !key.contains(char::is_whitespace) && !n[..p].starts_with(':') {
-            let val = n[p + 1..].trim();
-            if !val.is_empty() || true {
-                out.push((key.to_string(), val.to_string()));
-            }
-        }
-    }
+    let _ = Journal::item_parse_tags(note, false, out);
 }

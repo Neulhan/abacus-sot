@@ -629,7 +629,11 @@ impl Shell {
         }
         if !j.errors.is_empty() {
             let n = j.errors.len();
-            return Err(Stop::Exit { out: String::new(), err: j.errors.concat(), code: (n % 256) as i32 });
+            return Err(Stop::Exit { out: String::new(), err: j.diag_text(), code: (n % 256) as i32 });
+        }
+        if !j.warnings.is_empty() {
+            write_err(&j.diag_text());
+            j.warnings.clear();
         }
         Ok(())
     }
