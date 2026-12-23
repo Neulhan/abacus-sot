@@ -6,7 +6,21 @@ pub struct Opts {
     pub map: HashMap<String, String>,
     pub order: Vec<String>,
     pub files: Vec<String>,
+    /// canonical option name -> where it came from (`-f`, `--file=x`, `$file`, ...), for `--options`
+    pub sources: HashMap<String, String>,
+    /// the next `--file` replaces the list instead of adding to it (session_t::flush_on_next_data_file)
+    pub flush_files: bool,
 }
+
+/// Why option processing / startup stopped.
+pub enum Stop {
+    /// Ordinary failure: the complete stderr text; exit code 1.
+    Fail(String),
+    /// Quick exit (`--version`, `--help`): stdout text, stderr text, exit code.
+    Exit { out: String, err: String, code: i32 },
+}
+
+pub const VERSION_TEXT: &str = "Abacus 1.0.0-20260930 (Release), the command-line accounting tool\nwithout support for gpg encrypted journals and without Python support\n\nInternal snapshot for evaluation only.\n";
 
 impl Opts {
     pub fn has(&self, n: &str) -> bool {
@@ -123,9 +137,21 @@ fn alias(n: &str) -> &str {
     }
 }
 
-fn find_long(n: &str) -> Option<(String, bool)> {
+fn is_session(n: &str) -> bool {
+    SESSION.iter().any(|(s, _)| *s == n)
+}
+
+/// Resolve a long option name (hyphens or underscores) to (canonical name, takes_arg).
+/// `global` says whether the global scope is searched too (command line, not REPL lines or init files).
+/// A one-character name is the short option of that letter, as in the original.
+fn find_long(n: &str, global: bool) -> Option<(String, bool)> {
+    let mut chars = n.chars();
+    if let (Some(c), None) = (chars.next(), chars.next()) {
+        return short_name(c, global).map(|(s, a)| (s.to_string(), a));
+    }
     let n = alias(n);
-    for tbl in [GLOBAL, SESSION, REPORT] {
+    let tbls: &[&[(&str, bool)]] = if global { &[GLOBAL, SESSION, REPORT] } else { &[SESSION, REPORT] };
+    for tbl in tbls {
         for (name, a) in tbl.iter() {
             if *name == n {
                 return Some((n.to_string(), *a));
@@ -135,11 +161,17 @@ fn find_long(n: &str) -> Option<(String, bool)> {
     None
 }
 
-fn short_name(c: char) -> Option<(&'static str, bool)> {
+fn short_name(c: char, global: bool) -> Option<(&'static str, bool)> {
+    if matches!(c, 'h' | 'i' | 'v') {
+        if !global {
+            return None;
+        }
+    }
     Some(match c {
         'h' => ("help", false),
         'i' => ("init_file", true),
         'v' => ("verbose", false),
+        'g' => ("getquote", true),
         'f' => ("file", true),
         'Q' => ("download", false),
         'Z' => ("price_exp", true),
@@ -187,109 +219,251 @@ fn short_name(c: char) -> Option<(&'static str, bool)> {
 
 /// Option side effects (aliases that expand into others).
 fn apply(o: &mut Opts, name: &str, val: &str) {
+    if name == "period" {
+        on_period(o, val);
+        return;
+    }
     o.set(name, val);
     match name {
-        "daily" => o.set("period", "daily"),
-        "weekly" => o.set("period", "weekly"),
-        "monthly" => o.set("period", "monthly"),
-        "quarterly" => o.set("period", "quarterly"),
-        "yearly" => o.set("period", "yearly"),
-        "basis" | "gain" | "market" | "exchange" => o.set("revalued", ""),
+        "daily" => on_period(o, "daily"),
+        "weekly" => on_period(o, "weekly"),
+        "monthly" => on_period(o, "monthly"),
+        "quarterly" => on_period(o, "quarterly"),
+        "yearly" => on_period(o, "yearly"),
+        "basis" | "gain" | "market" | "exchange" | "historical" => o.set("revalued", ""),
         _ => {}
     }
 }
 
-pub struct ParseResult {
-    pub opts: Opts,
-    pub args: Vec<String>,
+/// `period_` handler: a second `-p`/`-D`/... appends to the value.
+fn on_period(o: &mut Opts, v: &str) {
+    let old = o.get("period").cloned();
+    match old {
+        Some(old) => o.set("period", &format!("{} {}", old, v)),
+        None => o.set("period", v),
+    }
 }
 
-pub fn process_args(argv: &[String], opts: &mut Opts) -> Result<Vec<String>, String> {
+fn desc(name: &str) -> String {
+    format!("--{}", name.replace('_', "-"))
+}
+
+/// Does the date text parse as a datetime with a time part, or as a period with a beginning?
+fn check_begin(s: &str, what: &str) -> Result<(), String> {
+    if crate::times::parse_datetime(s).is_ok() {
+        return Ok(());
+    }
+    match crate::times::parse_period(s) {
+        Ok(iv) => {
+            if iv.begin().is_some() {
+                Ok(())
+            } else {
+                Err(format!("Could not determine {} '{}'", what, s))
+            }
+        }
+        Err(m) => Err(m),
+    }
+}
+
+/// Pin the report epoch (`--now`).
+pub fn set_now(s: &str) -> Result<(), String> {
+    if let Ok(dt) = crate::times::parse_datetime(s) {
+        crate::times::EPOCH.with(|e| *e.borrow_mut() = Some(dt));
+        return Ok(());
+    }
+    let iv = crate::times::parse_period(s)?;
+    match iv.begin() {
+        Some(d) => {
+            crate::times::EPOCH.with(|e| *e.borrow_mut() = Some(crate::times::DateTime { date: d, secs: 0 }));
+            Ok(())
+        }
+        None => Err(format!("Could not determine beginning of period '{}'", s)),
+    }
+}
+
+/// The checks the original's option handlers do when the option is set.
+fn validate(name: &str, val: &str) -> Result<(), String> {
+    match name {
+        "account_rewrite" | "payee_rewrite" => {
+            if !val.contains('=') {
+                return Err(format!("{} requires PATTERN=REPLACEMENT", desc(name)));
+            }
+        }
+        "now" => set_now(val)?,
+        "begin" => check_begin(val, "beginning of period")?,
+        "end" => check_begin(val, "end of period")?,
+        "gain_since" => {
+            check_begin(val, "the gain reference date").map_err(|m| if m.starts_with("Could not determine") { format!("Could not determine the gain reference date '{}'", val) } else { m })?
+        }
+        "lot_matching" => {
+            if !matches!(val, "fifo" | "lifo" | "none") {
+                return Err(format!("Unknown lot-matching policy '{}': must be 'fifo', 'lifo', or 'none'", val));
+            }
+        }
+        "hashes" => {
+            if !matches!(val, "sha512" | "SHA512" | "sha512_half" | "SHA512_Half") {
+                return Err("Unrecognized hash type".to_string());
+            }
+        }
+        "truncate" => {
+            if !matches!(val, "leading" | "middle" | "trailing") {
+                return Err(format!("Unrecognized truncation style: '{}'", val));
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// Set one option (the handler `on(whence, value)`): `value` is None when no argument was supplied.
+/// Errors are the bare message; callers add the "While parsing ..." context.
+fn process_option(o: &mut Opts, name: &str, takes: bool, value: Option<&str>, whence: &str) -> Result<(), Stop> {
+    let fail = |m: String| Stop::Fail(m);
+    let v: String = if takes {
+        match value {
+            Some(v) => v.to_string(),
+            None => return Err(fail(format!("No argument provided for {}", desc(name)))),
+        }
+    } else {
+        String::new()
+    };
+    validate(name, &v).map_err(|m| fail(m))?;
+    match name {
+        "version" => return Err(Stop::Exit { out: VERSION_TEXT.to_string(), err: String::new(), code: 0 }),
+        "help" => return Err(Stop::Exit { out: String::new(), err: "execlp: man: No such file or directory\n".to_string(), code: 0 }),
+        "file" => {
+            if o.flush_files {
+                o.files.clear();
+                o.flush_files = false;
+            }
+            o.files.push(v.clone());
+        }
+        _ => {}
+    }
+    apply(o, name, &v);
+    o.sources.insert(name.to_string(), whence.to_string());
+    match name {
+        "daily" | "weekly" | "monthly" | "quarterly" | "yearly" => {
+            o.sources.insert("period".to_string(), whence.to_string());
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// Context line + message in the original's layout.
+fn ctx_fail(s: Stop, ctx: &str) -> Stop {
+    match s {
+        Stop::Fail(m) => Stop::Fail(format!("{}\nError: {}\n", ctx, m)),
+        o => o,
+    }
+}
+
+fn plain_fail(s: Stop) -> Stop {
+    match s {
+        Stop::Fail(m) => Stop::Fail(format!("Error: {}\n", m)),
+        o => o,
+    }
+}
+
+/// Process one `NAME[=VALUE]`-less long option from a configuration file line or the environment.
+/// `name` has hyphens or underscores. Returns Ok(false) when no such option exists.
+pub fn set_named(o: &mut Opts, name: &str, value: Option<&str>, whence: &str, global: bool) -> Result<bool, Stop> {
+    let norm = name.replace('-', "_");
+    match find_long(&norm, global) {
+        None => Ok(false),
+        Some((nm, takes)) => {
+            process_option(o, &nm, takes, value, whence)?;
+            o.set(&format!("{}__typed", nm), &format!("--{}", name));
+            Ok(true)
+        }
+    }
+}
+
+/// ABACUS_* environment variables, applied to the global scope then the report scope.
+pub fn process_environment(o: &mut Opts, envs: &[(String, String)]) -> Result<(), Stop> {
+    for global in [true, false] {
+        for (k, v) in envs {
+            if let Some(rest) = k.strip_prefix("ABACUS_") {
+                let name: String = rest.chars().map(|c| if c == '_' { '-' } else { c.to_ascii_lowercase() }).collect();
+                set_named(o, &name, Some(v), &format!("${}", name), global)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Parse the command line (or a REPL line). Options are applied to `opts`; the rest is returned.
+pub fn process_args(argv: &[String], opts: &mut Opts, global: bool) -> Result<Vec<String>, Stop> {
     let mut rest = vec![];
+    let mut anywhere = true;
     let mut i = 0;
     while i < argv.len() {
         let a = &argv[i];
         i += 1;
-        if a == "--" {
-            while i < argv.len() {
-                rest.push(argv[i].clone());
-                i += 1;
-            }
-            break;
+        if !anywhere || !a.starts_with('-') {
+            rest.push(a.clone());
+            continue;
         }
-        if a.starts_with("--") && a.len() > 2 {
+        if a.starts_with("--") {
+            if a.len() == 2 {
+                anywhere = false;
+                continue;
+            }
             let body = &a[2..];
             let (name, val) = match body.find('=') {
-                Some(p) => (&body[..p], Some(body[p + 1..].to_string())),
+                Some(p) => (&body[..p], Some(&body[p + 1..])),
                 None => (body, None),
             };
             let norm: String = name.replace('-', "_");
-            let (nm, takes) = match find_long(&norm) {
+            let found = if name.len() > 127 { None } else { find_long(&norm, global) };
+            let (nm, takes) = match found {
                 Some(x) => x,
-                None => {
-                    // --no-xxx / unknown
-                    return Err(format!("Illegal option --{}", body));
-                }
+                None => return Err(plain_fail(Stop::Fail(format!("Illegal option --{}", body)))),
             };
-            let v = if takes {
-                match val {
-                    Some(v) => v,
-                    None => {
-                        if i < argv.len() {
-                            i += 1;
-                            argv[i - 1].clone()
-                        } else {
-                            return Err(format!("While parsing option '--{}'\nError: Missing option argument", name));
-                        }
-                    }
-                }
-            } else {
-                val.unwrap_or_default()
-            };
-            if nm == "file" {
-                opts.files.push(v.clone());
-            }
-            apply(opts, &nm, &v);
-            opts.set(&format!("{}__typed", nm), &format!("--{}", name));
-        } else if a.starts_with('-') && a.len() > 1 {
-            let chars: Vec<char> = a[1..].chars().collect();
-            let mut k = 0;
-            while k < chars.len() {
-                let c = chars[k];
-                k += 1;
-                match short_name(c) {
-                    None => {
-                        if a.len() == 1 + c.len_utf8() {
-                            return Err(format!("Illegal option -{}", c));
-                        }
-                        return Err(format!("Illegal option -{}", c));
-                    }
-                    Some((nm, takes)) => {
-                        let v = if takes {
-                            if k < chars.len() {
-                                let s: String = chars[k..].iter().collect();
-                                k = chars.len();
-                                s
-                            } else if i < argv.len() {
-                                i += 1;
-                                argv[i - 1].clone()
-                            } else {
-                                return Err(format!("While parsing option '-{}'\nError: No argument provided for --{}", c, nm));
-                            }
-                        } else {
-                            String::new()
-                        };
-                        if nm == "file" {
-                            opts.files.push(v.clone());
-                        }
-                        apply(opts, nm, &v);
-                        opts.set(&format!("{}__typed", nm), &format!("-{}", c));
-                    }
+            let mut value = val.map(|s| s.to_string());
+            if takes && value.is_none() {
+                i += 1;
+                if i <= argv.len() {
+                    value = Some(argv[i - 1].clone());
                 }
             }
+            let ctx = format!("While parsing option '--{}'", body);
+            process_option(opts, &nm, takes, value.as_deref(), &format!("--{}", body)).map_err(|s| ctx_fail(s, &ctx))?;
+            opts.set(&format!("{}__typed", nm), &format!("--{}", body));
+        } else if a.len() == 1 {
+            return Err(plain_fail(Stop::Fail("illegal option --".to_string())));
         } else {
-            rest.push(a.clone());
+            let mut queue = vec![];
+            for c in a[1..].chars() {
+                match short_name(c, global) {
+                    None => return Err(plain_fail(Stop::Fail(format!("Illegal option -{}", c)))),
+                    Some((nm, takes)) => queue.push((c, nm, takes)),
+                }
+            }
+            for (c, nm, takes) in queue {
+                let mut value = None;
+                if takes {
+                    i += 1;
+                    if i <= argv.len() {
+                        value = Some(argv[i - 1].clone());
+                    }
+                }
+                let ctx = format!("While parsing option '-{}'", c);
+                process_option(opts, nm, takes, value.as_deref(), &format!("-{}", c)).map_err(|s| ctx_fail(s, &ctx))?;
+                opts.set(&format!("{}__typed", nm), &format!("-{}", c));
+            }
         }
     }
     Ok(rest)
 }
+
+/// The names that live in the session scope (kept across REPL lines).
+pub fn session_names() -> Vec<&'static str> {
+    SESSION.iter().map(|(n, _)| *n).collect()
+}
+
+pub fn is_session_name(n: &str) -> bool {
+    is_session(n)
+}
+
