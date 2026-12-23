@@ -149,16 +149,52 @@ fn date_text(ctx: &Ctx, d: Date) -> String {
     }
 }
 
-fn parse_limit_date(s: &str) -> Out<Date> {
-    match parse_date(s) {
-        Ok(d) => Ok(d),
-        Err(m) => fail_msg(&m),
+/// A `--begin` / `--end` bound: a whole day, or an instant when a time of day was given.
+#[derive(Clone, Copy)]
+enum Bound {
+    Day(Date),
+    Instant(DateTime),
+}
+
+/// `-b` / `-e` argument as report.h reads it (`short` is the option spelling for the error).
+fn parse_bound(s: &str, begin: bool) -> Out<Bound> {
+    let name = if begin { "-b" } else { "-e" };
+    let with_ctx = |m: &str| -> Out<Bound> { fail_raw(format!("While parsing option '{}'\nError: {}\n", name, m)) };
+    if s.contains(':') || s.contains('@') {
+        if let Ok(dt) = parse_datetime(&s.replace('@', " ")) {
+            return Ok(Bound::Instant(dt));
+        }
+    }
+    let iv = match parse_period(s) {
+        Ok(iv) => iv,
+        Err(m) => return with_ctx(&m),
+    };
+    match iv.begin() {
+        Some(mut d) => {
+            if begin && !iv.begin_has_year() && d > current_date() {
+                d = d.add_years(-1);
+            }
+            Ok(Bound::Day(d))
+        }
+        None => with_ctx(&format!("Could not determine {} of period '{}'", if begin { "beginning" } else { "end" }, s)),
+    }
+}
+
+fn count_arg(o: &crate::opts::Opts, key: &str) -> Out<Option<i64>> {
+    match o.get(key) {
+        Some(t) => match t.trim().parse::<i32>() {
+            Ok(n) => Ok(Some(n as i64)),
+            Err(_) => fail_msg("bad lexical cast: source type value could not be interpreted as target"),
+        },
+        None => Ok(None),
     }
 }
 
 /// Run the report chain over the synthetic postings.
 fn collect_rows(ctx: &Ctx, args: &[String]) -> Out<Vec<PRow>> {
     let o = ctx.o;
+    count_arg(o, "head")?;
+    count_arg(o, "tail")?;
     let interval = match o.get("period") {
         Some(p) => match parse_period(p) {
             Ok(iv) => Some(iv),
@@ -176,11 +212,19 @@ fn collect_rows(ctx: &Ctx, args: &[String]) -> Out<Vec<PRow>> {
     };
     let mut lo: Option<Date> = None;
     let mut hi: Option<Date> = None;
+    let mut lo_t: Option<DateTime> = None;
+    let mut hi_t: Option<DateTime> = None;
     if let Some(b) = o.get("begin") {
-        lo = Some(parse_limit_date(b)?);
+        match parse_bound(b, true)? {
+            Bound::Day(d) => lo = Some(d),
+            Bound::Instant(t) => lo_t = Some(t),
+        }
     }
     if let Some(e) = o.get("end") {
-        hi = Some(parse_limit_date(e)?);
+        match parse_bound(e, false)? {
+            Bound::Day(d) => hi = Some(d),
+            Bound::Instant(t) => hi_t = Some(t),
+        }
     }
     if let Some(iv) = &interval {
         if let Some(b) = iv.range_begin() {
@@ -198,6 +242,16 @@ fn collect_rows(ctx: &Ctx, args: &[String]) -> Out<Vec<PRow>> {
         }
         if let Some(h) = hi {
             if r.date >= h {
+                return false;
+            }
+        }
+        if let Some(l) = lo_t {
+            if r.when < l {
+                return false;
+            }
+        }
+        if let Some(h) = hi_t {
+            if r.when >= h {
                 return false;
             }
         }
@@ -344,6 +398,11 @@ fn collect_rows(ctx: &Ctx, args: &[String]) -> Out<Vec<PRow>> {
         });
     }
 
+    // the display predicate: zero amounts are hidden unless --empty
+    if !o.has("empty") {
+        rows.retain(|r| !r.amount.is_zero());
+    }
+
     // head / tail count transactions
     let nx = |rows: &Vec<PRow>| -> Vec<usize> {
         // index of the xact group each row belongs to (consecutive runs)
@@ -418,6 +477,9 @@ fn one(ctx: &Ctx, args: &[String], out: &mut String, pricedb: bool) -> Out<()> {
 }
 
 fn scrub(b: &Balance) -> String {
+    if b.amounts.len() == 1 {
+        return b.amounts[0].to_string();
+    }
     let mut s = String::new();
     b.print(&mut s, -1, -1, false);
     s

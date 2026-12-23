@@ -26,6 +26,15 @@ pub fn commodity_value_expr(comm: CommId) -> Option<String> {
     EXTRAS.with(|e| e.borrow().value_exprs.get(&b).cloned())
 }
 
+/// Give the commodity a valuation expression (`value` sub-directive, or a `P` line with a
+/// multi-commodity expression).
+pub fn set_value_expr(comm: CommId, text: &str) {
+    let b = comm_base(comm);
+    EXTRAS.with(|e| {
+        e.borrow_mut().value_exprs.insert(b, text.to_string());
+    });
+}
+
 /// Apply a `commodity X` sub-directive: `format`, `nomarket`, `note`, `default`, `alias`, `value`.
 /// `arg` is the text after the keyword (empty when there is none). An unknown keyword is ignored.
 /// Errors are the parse errors of the original (the caller adds the "While parsing file" lines).

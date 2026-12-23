@@ -667,7 +667,34 @@ pub fn parse_price_line(arg: &str) -> Result<(), String> {
         rest = time_field;
         when = current_time();
     }
-    let (price, _) = Amount::parse(rest.trim_start(), PARSE_NO_MIGRATE)?;
+    if !(1400..=9999).contains(&when.date.year()) {
+        return Err("Year is out of valid range: 1400..9999".into());
+    }
+    let price_text = rest.trim_start();
+    let price = if price_text.starts_with('(') {
+        // a valuation expression instead of a plain amount
+        let node = match crate::expr::parse(price_text) {
+            Ok(n) => n,
+            Err(e) => return Err(e.render()),
+        };
+        let v = match crate::expr::evaluate(&node, &crate::report::EvalScope) {
+            Ok(v) => v,
+            Err(e) => return Err(e.render()),
+        };
+        if let crate::value::Value::Balance(b) = &v {
+            if b.amounts.len() > 1 {
+                // several commodities: the symbol gets this as its valuation expression
+                let parts: Vec<String> = b.amounts.iter().map(|a| a.to_string()).collect();
+                let c = find_or_create_comm(&symbol);
+                crate::commodity::set_value_expr(c, &format!("({})", parts.join(" + ")));
+                add_comm_flags(c, F_KNOWN);
+                return Ok(());
+            }
+        }
+        v.to_amount()?
+    } else {
+        Amount::parse(price_text, PARSE_NO_MIGRATE)?.0
+    };
     if price.has_commodity() {
         let pc = price.comm;
         let fl = comm_flags(pc);
