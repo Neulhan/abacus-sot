@@ -1,0 +1,16 @@
+24-Jan-01 Budget transaction    Expenses:Food                 $-300        $-300
+24-Jan-01 Budget transaction    Assets:Bank                    $300            0
+24-Jan-01 Budget transaction    Expenses:Insurance           $-1200       $-1200
+24-Jan-01 Budget transaction    Assets:Bank                   $1200            0
+24-Jan-07 Budget transaction    Expenses:Fun                   $-20         $-20
+24-Jan-07 Budget transaction    Assets:Cash                     $20            0
+24-Jan-10 Dinner                Expenses:Food                   $60          $60
+                                Assets:Bank                    $-60            0
+24-Jan-12 Movie                 Expenses:Fun                    $25          $25
+                                Assets:Cash                    $-25            0
+24-Jan-14 Budget transaction    Expenses:Fun                   $-20         $-20
+24-Jan-14 Budget transaction    Assets:Cash                     $20            0
+24-Jan-21 Budget transaction    Expenses:Fun                   $-20         $-20
+24-Jan-21 Budget transaction    Assets:Cash                     $20            0
+24-Jan-28 Budget transaction    Expenses:Fun                   $-20         $-20
+24-Jan-28 Budget transaction    Assets:Cash                     $20            0

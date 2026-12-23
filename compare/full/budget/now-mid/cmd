@@ -1,0 +1,1 @@
+"$ABACUS" -f bud.dat budget -p 2024/01 --now 2024/06/01

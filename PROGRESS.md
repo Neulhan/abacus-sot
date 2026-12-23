@@ -13,7 +13,7 @@
 | equity | 옮김 (compare/full/equity 17개) | 안 한 것: `--depth`, `-M` 같은 묶음 옵션 |
 | csv | 옮김 (compare/full/csv 18개) | 사용자 지정 `--format` 은 쓰는 함수가 functions.rs 에 있는 것(quoted, join, commodity, scrub, quantity)만 됨 |
 | stats | 일부 | 확인 필요 |
-| budget | 안 함 | |
+| budget | 옮김 (compare/full/budget 20개) | `budget`, `bal --budget/--add-budget/--unbudgeted`, `reg --budget`. 안 한 것: `--forecast`, `-E` 와 두 상품 0 칸, `budget --add-budget` 의 빈 예산 칸(VOID), 합성 거래에 질의가 계정 말고 걸릴 때 |
 | tags | 옮김 (compare/full/tags 16개) | |
 | prices / pricedb / pricemap | 있음 | 확인 필요 |
 | xml | 안 함 | |

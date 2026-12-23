@@ -260,7 +260,8 @@ fn trunc_account(j: &Journal, a: usize, depth: usize) -> usize {
 pub fn cmd_register(ctx: &Ctx, query: &[String]) -> Out<String> {
     let j = ctx.j;
     let o = ctx.o;
-    let mut rps = collect(ctx, query, true)?;
+    let bflags = crate::cmd::balance::budget_flags(o);
+    let mut rps = if bflags != 0 { crate::cmd::balance::budget_entries(ctx, query, bflags)? } else { collect(ctx, query, true)? };
     if o.has("related") {
         // posts of matched xacts that were not themselves matched
         let all: Vec<usize> = (0..j.posts.len()).collect();

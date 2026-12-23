@@ -326,6 +326,227 @@ pub fn account_format(ctx: &Ctx, fmt: &str, acct: &str, total: &Balance, amount:
     Ok(out)
 }
 
+const BUDGETED: u8 = 1;
+const UNBUDGETED: u8 = 2;
+
+pub fn budget_flags(o: &crate::opts::Opts) -> u8 {
+    let mut f = 0;
+    if o.has("budget") {
+        f |= BUDGETED;
+    }
+    if o.has("add_budget") {
+        f |= BUDGETED | UNBUDGETED;
+    }
+    if o.has("unbudgeted") {
+        f |= UNBUDGETED;
+    }
+    f
+}
+
+fn query_matches_account(q: &Q, name: &str) -> bool {
+    match q {
+        Q::Account(r) => r.is_match(name),
+        Q::And(a, b) => query_matches_account(a, name) && query_matches_account(b, name),
+        Q::Or(a, b) => query_matches_account(a, name) || query_matches_account(b, name),
+        Q::Not(a) => !query_matches_account(a, name),
+        _ => true,
+    }
+}
+
+/// budget_posts (filters.cc): the real posts of budgeted accounts, rolled up to the budgeted
+/// account, with generated "Budget transaction" posts (negated period-xact amounts) in between.
+pub fn budget_entries(ctx: &Ctx, query: &[String], flags: u8) -> Out<Vec<RP>> {
+    let j = ctx.j;
+    let o = ctx.o;
+    let mut real = collect(ctx, query, false)?;
+    real.sort_by(|a, b| a.date.cmp(&b.date));
+    let q = match build_query(query) {
+        Ok(q) => q,
+        Err(m) => return fail_msg(&m),
+    };
+    let mut begin: Option<Date> = None;
+    let mut end: Option<Date> = None;
+    if let Some(p) = o.get("period") {
+        if let Ok(iv) = parse_period(p) {
+            begin = iv.range_begin();
+            end = iv.range_end();
+        }
+    }
+    if let Some(b) = o.get("begin") {
+        if let Ok(iv) = parse_period(b) {
+            begin = iv.begin().or(begin);
+        }
+    }
+    if let Some(e) = o.get("end") {
+        if let Ok(iv) = parse_period(e) {
+            end = iv.begin().or(end);
+        }
+    }
+    let origin = begin;
+    let terminus = match end {
+        Some(e) => e.add_days(-1),
+        None => today(),
+    };
+    // pending periodic posts
+    struct Pending {
+        iv: Interval,
+        acct: usize,
+        amount: Option<Amount>,
+    }
+    let mut pending: Vec<Pending> = vec![];
+    for px in &j.period_xacts {
+        for p in &px.posts {
+            if p.generated && !p.ext.calculated {
+                continue;
+            }
+            let mut iv = match parse_period(&px.period) {
+                Ok(i) => i,
+                Err(m) => return fail_msg(&m),
+            };
+            if iv.duration.is_none() {
+                iv.duration = Some(Duration { q: Quantum::Months, len: 1 });
+            }
+            pending.push(Pending { iv, acct: p.account, amount: p.amount.clone() });
+        }
+    }
+    let mut out: Vec<RP> = vec![];
+    let mut seq = 0usize;
+    let mut report_items = |pending: &mut Vec<Pending>, date: Date, out: &mut Vec<RP>| -> Out<()> {
+        pending.retain(|p| !(p.iv.finish.is_some() && p.iv.start.is_none() && p.iv.finish.unwrap() < date));
+        if pending.is_empty() {
+            return Ok(());
+        }
+        loop {
+            let mut reported = false;
+            for p in pending.iter_mut() {
+                if p.iv.finish.is_some() && p.iv.start.is_none() {
+                    continue;
+                }
+                let b = match p.iv.start {
+                    Some(b) => b,
+                    None => {
+                        let at = p.iv.range_begin().or(origin).unwrap_or(date);
+                        match p.iv.find_period(at, false, true) {
+                            Ok(true) => {}
+                            Ok(false) => continue,
+                            Err(m) => return fail_msg(&m),
+                        }
+                        match p.iv.start {
+                            Some(b) => b,
+                            None => return fail_msg("Failed to find period for periodic transaction"),
+                        }
+                    }
+                };
+                if b <= date && p.iv.finish.map_or(true, |f| b < f) {
+                    if let Err(m) = p.iv.inc() {
+                        return fail_msg(&m);
+                    }
+                    reported = true;
+                    let name = &j.accounts[p.acct].full;
+                    let in_query = q.as_ref().map_or(true, |q| query_matches_account(q, name));
+                    let in_range = begin.map_or(true, |x| b >= x) && end.map_or(true, |x| b < x);
+                    if in_query && in_range {
+                        if let Some(a) = &p.amount {
+                            seq += 1;
+                            out.push(RP {
+                                post: usize::MAX,
+                                xact: usize::MAX - 1 - seq,
+                                account: p.acct,
+                                date: b,
+                                amount: Value::Amount(a.neg()),
+                                total: Value::Void,
+                                label: None,
+                                acct_name: Some(format!("{}\0Budget transaction", name)),
+                            });
+                        }
+                    }
+                }
+            }
+            if !reported {
+                break;
+            }
+        }
+        Ok(())
+    };
+    for mut r in real {
+        // is the post's account (or an ancestor) a budgeted account?
+        let mut found: Option<usize> = None;
+        'outer: for p in &pending {
+            let mut cur = Some(r.account);
+            while let Some(a) = cur {
+                if a == p.acct {
+                    found = Some(a);
+                    break 'outer;
+                }
+                cur = j.accounts[a].parent;
+            }
+        }
+        match found {
+            Some(a) => {
+                if flags & BUDGETED != 0 {
+                    r.account = a;
+                    report_items(&mut pending, r.date, &mut out)?;
+                    out.push(r);
+                }
+            }
+            None => {
+                if flags & UNBUDGETED != 0 {
+                    out.push(r);
+                }
+            }
+        }
+    }
+    if flags & BUDGETED != 0 {
+        report_items(&mut pending, terminus, &mut out)?;
+    }
+    Ok(out)
+}
+
+/// The three amount cells of the budget format (actual, budget, remaining) joined by single
+/// spaces, and the percentage text of the fourth cell.
+fn budget_cells(actual: &Balance, budget: &Balance, w: i32) -> (String, String) {
+    let mut s = String::new();
+    actual.print_fit(&mut s, w, -1, true, false);
+    s.push(' ');
+    let mut neg = Balance::new();
+    for a in &budget.amounts {
+        let _ = neg.add_amount(&a.neg());
+    }
+    neg.print_fit(&mut s, w, w + 1 + w, true, false);
+    s.push(' ');
+    let mut sum = Balance::new();
+    let _ = sum.add_balance(budget);
+    let _ = sum.add_balance(actual);
+    sum.print_fit(&mut s, w, w + 1 + w + 1 + w, true, false);
+    // (budget and quantity(budget)) ? (100% * quantity(actual)) / -quantity(budget) : 0
+    let single = |b: &Balance| -> Option<Amount> {
+        if b.amounts.len() == 1 {
+            let mut a = b.amounts[0].clone();
+            a.set_comm(0);
+            Some(a)
+        } else {
+            None
+        }
+    };
+    let pct = match single(budget) {
+        Some(q1) if !q1.is_zero() => {
+            let q0 = single(actual).unwrap_or_else(Amount::zero);
+            if q0.is_zero() {
+                return (s, "0".to_string());
+            }
+            match Amount::parse("100%", 0) {
+                Ok((h, _)) => match h.mul(&q0).div(&q1.neg()) {
+                    Ok(r) => r.to_string(),
+                    Err(_) => "0".to_string(),
+                },
+                Err(_) => "0".to_string(),
+            }
+        }
+        _ => "0".to_string(),
+    };
+    (s, pct)
+}
+
 /// The `percent(scrub(total), scrub(display_parent.total))` of `--percent`, as a balance.
 fn percent_of(row: &Balance, parent: &Balance) -> Out<Balance> {
     if parent.is_zero() {
@@ -373,16 +594,23 @@ fn percent_of(row: &Balance, parent: &Balance) -> Out<Balance> {
 }
 
 pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
-    balance_report(ctx, query, false)
+    balance_report(ctx, query, Mode::Plain)
 }
 
-pub fn balance_report(ctx: &Ctx, query: &[String], cleared_mode: bool) -> Out<String> {
+#[derive(Clone, Copy, PartialEq)]
+pub enum Mode {
+    Plain,
+    Cleared,
+    Budget,
+}
+
+pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
     let j = ctx.j;
     let o = ctx.o;
-    if o.has("budget") {
-        return Ok(String::new());
-    }
-    let rps = collect(ctx, query, false)?;
+    let cleared_mode = mode == Mode::Cleared;
+    let budget_mode = mode == Mode::Budget;
+    let bflags = if budget_mode { budget_flags(o) | if budget_flags(o) == 0 { BUDGETED } else { 0 } } else { budget_flags(o) };
+    let rps = if bflags != 0 { budget_entries(ctx, query, bflags)? } else { collect(ctx, query, false)? };
     let flat = o.has("flat");
     let empty = o.has("empty");
     if let Some(t) = o.get("total") {
@@ -411,6 +639,13 @@ pub fn balance_report(ctx: &Ctx, query: &[String], cleared_mode: bool) -> Out<St
             rp.amount.clone()
         };
         if let Value::Amount(a) = &full {
+            if budget_mode && rp.post == usize::MAX {
+                // generated budget post: the second column
+                let _ = infos[rp.account].cl_own.add_amount(a);
+                let _ = grand_cl.add_amount(a);
+                infos[rp.account].visited = true;
+                continue;
+            }
             if infos[rp.account].own.add_amount(a).is_err() {
                 continue;
             }
@@ -498,6 +733,23 @@ pub fn balance_report(ctx: &Ctx, query: &[String], cleared_mode: bool) -> Out<St
             continue;
         }
         displayed += 1;
+        if budget_mode {
+            let (t, c) = if flat { (infos[a].own.clone(), infos[a].cl_own.clone()) } else { (infos[a].total.clone(), infos[a].cl_total.clone()) };
+            let w = widths(ctx).amount;
+            let (cells, pct) = budget_cells(&disp_bal(&t), &disp_bal(&c), w);
+            out.push_str(&cells);
+            out.push(' ');
+            out.push_str(&just(&pct, 5, true));
+            out.push_str("  ");
+            if !flat {
+                for _ in 0..display_ancestors(j, &infos, a) {
+                    out.push_str("  ");
+                }
+            }
+            out.push_str(&partial_name(j, &infos, a, flat));
+            out.push('\n');
+            continue;
+        }
         if cleared_mode {
             let dw = widths(ctx).date;
             let (t, c) = if flat { (infos[a].own.clone(), infos[a].cl_own.clone()) } else { (infos[a].total.clone(), infos[a].cl_total.clone()) };
@@ -551,7 +803,16 @@ pub fn balance_report(ctx: &Ctx, query: &[String], cleared_mode: bool) -> Out<St
             }
         }
     }
-    if cleared_mode && displayed > 1 && !o.has("no_total") {
+    if budget_mode && displayed > 1 && !o.has("no_total") {
+        let w = widths(ctx).amount;
+        let d = "-".repeat(w.max(0) as usize);
+        out.push_str(&format!("{} {} {} -----\n", d, d, d));
+        let (cells, pct) = budget_cells(&disp_bal(&grand), &disp_bal(&grand_cl), w);
+        out.push_str(&cells);
+        out.push(' ');
+        out.push_str(&just(&pct, 5, true));
+        out.push('\n');
+    } else if cleared_mode && displayed > 1 && !o.has("no_total") {
         let dw = widths(ctx).date;
         out.push_str(&format!("----------------  ------------------    {}\n", "-".repeat(dw.max(0) as usize)));
         disp_bal(&grand).print_fit(&mut out, 16, 16, true, false);
@@ -560,7 +821,7 @@ pub fn balance_report(ctx: &Ctx, query: &[String], cleared_mode: bool) -> Out<St
         out.push_str("    ");
         out.push_str(&just("", dw, false));
         out.push('\n');
-    } else if displayed > 1 && !o.has("no_total") && !o.has("percent") && !cleared_mode {
+    } else if displayed > 1 && !o.has("no_total") && !o.has("percent") && !cleared_mode && !budget_mode {
         match &fmt {
             Some(f) => {
                 if !f.contains("%/") {
@@ -658,13 +919,14 @@ impl SimplifyZero for Value {
 }
 
 /// `budget`: balance with budget posts (original sets budget flags, then runs the balance report).
-pub fn run_budget(_ctx: &Ctx, _args: &[String], _out: &mut String) -> Out<()> {
-    not_yet("cmd::budget")
+pub fn run_budget(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
+    out.push_str(&balance_report(ctx, args, Mode::Budget)?);
+    Ok(())
 }
 
 /// `cleared`: cleared/uncleared balance report.
 pub fn run_cleared(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
-    out.push_str(&balance_report(ctx, args, true)?);
+    out.push_str(&balance_report(ctx, args, Mode::Cleared)?);
     Ok(())
 }
 

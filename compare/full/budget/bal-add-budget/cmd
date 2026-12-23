@@ -1,0 +1,1 @@
+"$ABACUS" -f bud2.dat --now 2024/12/15 bal --add-budget
