@@ -15,6 +15,8 @@
 | print -V/-M/-W/-D/--pivot | 옮김 (compare/full/print/rich) | -V 는 "Commodities revalued" 머리글만, 기간·--subtotal 은 `날짜 - 끝날짜` 머리글만, --pivot 은 게시물마다 머리글만 찍음 (임시 거래에 게시물이 없음) |
 | `--group-by EXPR` (reg, bal) | 옮김 (compare/full/register/filters-payee-exchange) | 값 순서로 묶어 묶음마다 제목 + 따로 누계. `-V` 재평가 행의 묶음 배치와 `--group-by-cumulative` 는 안 함 |
 | register -V/-X 환산 (재평가 행·<Adjustment>) | 옮김 (compare/full/register/filters-payee-exchange) | 재평가 행 날짜는 *환산된 총계에 든 상품*의 시세 변동일(그 상품의 시세와 그 상품으로 매겨진 시세)이고, 끝에서 오늘까지 한 번 더 본다. 환산 총계와 행 합계의 차이는 `<Adjustment>` 행으로 나온다. `-M` 은 기간 소계를 기간 끝 날로 환산 |
+| bal `--unrealized` -V/-X | 옮김 (compare/full/balance/lot-gain) | (환산한 전체 값 − 각 게시물의 비용(없으면 금액)을 그 거래일 시세로 환산한 합)의 부호를 바꾼 금액이 `Equity:Unrealized Gains`(양수일 때) 또는 `Losses` 게시물로 들어감. `cleared` 의 빈 칸 처리와 `-S total` 정렬은 다름 |
+| flat + depth, `bal -P` | 옮김 | --flat 에서 깊이로 잘려 자식 줄이 없는 계정은 하위 합계를 보임. 잔액에서 `--by-payee` 는 아무것도 안 찍음 |
 | 로트 가격 매도의 손익 | 옮김 (compare/full/balance/lot-gain) | `{$150} @ $165` 매도가 손익만큼 빈 금액 게시물(`Income:Gains`)을 채우고 비용을 로트 기준으로 바꿈 |
 | `Payee:` 태그 | 옮김 | 게시물 수취인이 됨 (register 열, `-S payee`, `--by-payee`, `payees`, `csv`) |
 | cleared | 옮김 (compare/full/cleared 12개) | `-E` 의 0 금액 칸은 원본과 다름 |

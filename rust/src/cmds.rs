@@ -605,7 +605,7 @@ fn rps_after(ctx: &Ctx, rps: Vec<RP>) -> Out<Vec<RP>> {
                 }
                 let mut r = rps[i].clone();
                 r.amount = Value::Balance(bal);
-                r.acct_name = Some("<Total>".to_string());
+                r.acct_name = Some(format!("<Total>\0{}", j.xacts[r.xact].payee));
                 out.push(r);
             }
             i = k;
@@ -842,12 +842,12 @@ fn render_register_inner2(ctx: &Ctx, rps: Vec<RP>, j: &Journal, o: &crate::opts:
         let single_amt = if ab.amounts.len() == 1 { Some(ab.amounts[0].clone()) } else { None };
         if o.has("amount_data") || o.has("total_data") {
             let b = if o.has("amount_data") { &ab } else { &tb };
-            let v = if b.amounts.len() == 1 {
-                Value::Amount(Amount::from_ratio(b.amounts[0].num.clone(), b.amounts[0].den.clone(), b.amounts[0].prec, 0))
-            } else if b.amounts.is_empty() {
-                Value::Int(0)
+            let nz: Vec<&Amount> = b.amounts.iter().filter(|a| !a.is_realzero()).collect();
+            let v = if nz.len() == 1 {
+                Value::Amount(Amount::from_ratio(nz[0].num.clone(), nz[0].den.clone(), nz[0].prec, 0))
             } else {
-                Value::Balance(b.clone())
+                // fn_quantity: a balance of several commodities has no quantity
+                Value::Int(0)
             };
             out.push_str(&format!("{} {}\n", strftime("%Y-%m-%d", r.date, 0), v.print(-1, -1, false)));
             continue;
@@ -1201,7 +1201,7 @@ fn fmt_register_row(ctx: &Ctx, f: &str, r: &RP, first: bool, tb: &Balance, ab: &
     let (payee, code, note, state_cleared, aux) = if r.post != usize::MAX {
         let x = &j.xacts[r.xact];
         let p = &j.posts[r.post];
-        (x.payee.clone(), x.code.clone(), if p.note.is_empty() { x.note.clone() } else { p.note.clone() }, p.state.unwrap_or(x.state) == State::Cleared, x.aux)
+        (crate::scope::post_payee(j, r.post), x.code.clone(), if p.note.is_empty() { x.note.clone() } else { p.note.clone() }, p.state.unwrap_or(x.state) == State::Cleared, x.aux)
     } else {
         (String::new(), String::new(), String::new(), false, None)
     };

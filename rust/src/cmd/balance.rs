@@ -22,6 +22,8 @@ pub struct AcctInfo {
     latest: Option<Date>,
     /// latest date of any post accumulated into this account (the `date` of an account)
     latest_all: Option<Date>,
+    /// --flat: no child line is shown, so the line carries the whole subtree (`total`)
+    flat_sub: bool,
 }
 
 pub fn sorted_children(j: &Journal, a: Option<usize>) -> Vec<usize> {
@@ -97,6 +99,22 @@ pub fn mark(
     let own_visited = infos[a].visited;
     let known = empty && j.accounts[a].declared;
     if own_visited || (!flat && visited > 0) || (flat && visited > 0 && to_display == 0) || known {
+        if flat && visited > 0 && to_display == 0 {
+            // flat_total_expr: no child is displayed (--depth), so the line shows the whole subtree
+            let mut t = infos[a].own.clone();
+            let mut c = infos[a].cl_own.clone();
+            fn sub(j: &Journal, infos: &Vec<AcctInfo>, a: usize, t: &mut Balance, c: &mut Balance) {
+                for &k in &j.accounts[a].children {
+                    let _ = t.add_balance(&infos[k].own);
+                    let _ = c.add_balance(&infos[k].cl_own);
+                    sub(j, infos, k, t, c);
+                }
+            }
+            sub(j, infos, a, &mut t, &mut c);
+            infos[a].total = t;
+            infos[a].cl_total = c;
+            infos[a].flat_sub = true;
+        }
         let cond1 = !flat && to_display > 1;
         let cond2 = !flat && to_display == 1 && !j.accounts[a].posts.is_empty();
         let mut cond3 = false;
@@ -602,6 +620,70 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
     balance_report(ctx, query, Mode::Plain)
 }
 
+/// filters.cc uses_cost_baseline: the accounts report values every holding from its cost.
+fn unrealized_applies(o: &crate::opts::Opts) -> bool {
+    o.has("unrealized")
+        && (o.has("market") || o.has("exchange"))
+        && o.get("exchange").map_or(true, |e| !e.contains(|c| c == ',' || c == '=' || c == ':'))
+        && !["historical", "immediate", "gain", "plopen", "percent", "average", "deviation", "period", "dow", "by_payee", "forecast_while", "anon", "pivot", "pivot_only", "account", "payee", "date", "inject", "price", "basis", "amount", "total", "display_total", "subtotal", "monthly", "weekly", "daily", "yearly", "quarterly"]
+            .iter()
+            .any(|k| o.has(k))
+}
+
+/// `--unrealized` under -V/-X: the market value of the whole journal less its value at cost
+/// (each posting's cost, valued on its transaction's date) goes to `Equity:Unrealized Gains`
+/// (or `Losses`) with the opposite sign.  Returns the journal with that account and the rows.
+fn unrealized_rows(ctx: &Ctx, rps: &[RP]) -> Option<(Journal, Vec<RP>)> {
+    let j = ctx.j;
+    let o = ctx.o;
+    let target = o.get("exchange").filter(|s| !s.is_empty()).map(|s| find_or_create_comm(s.split('=').next().unwrap()));
+    let mut valued = Balance::new();
+    let mut baseline = Balance::new();
+    let mut last: Option<usize> = None;
+    for r in rps {
+        if r.post >= j.posts.len() {
+            continue;
+        }
+        let p = &j.posts[r.post];
+        let _ = valued.add_balance(&amt_of(&r.amount));
+        let c = p.cost.clone().or_else(|| p.amount.clone()).unwrap_or_else(Amount::zero);
+        let raw = c.strip_annotations();
+        let _ = baseline.add_amount(&market_value(&raw, target, Some(j.xacts[p.xact].date)));
+        last = Some(r.post);
+    }
+    let last = last?;
+    let mut diff = valued.clone();
+    let _ = diff.sub_balance(&baseline);
+    if diff.is_zero() {
+        return None;
+    }
+    let negative = diff.amounts.iter().find(|a| !a.is_zero()).map_or(false, |a| a.sign() < 0);
+    let name = if negative {
+        o.get("unrealized_losses").cloned().unwrap_or_else(|| "Equity:Unrealized Losses".to_string())
+    } else {
+        o.get("unrealized_gains").cloned().unwrap_or_else(|| "Equity:Unrealized Gains".to_string())
+    };
+    let mut nj = j.clone();
+    let acct = nj.find_account(&name, false);
+    let mut rows = vec![];
+    for a in diff.neg().amounts.iter().filter(|a| !a.is_zero()) {
+        let mut p = nj.posts[last].clone();
+        p.account = acct;
+        p.amount = Some(a.clone());
+        p.cost = None;
+        p.virt = 0;
+        p.generated = true;
+        p.state = Some(State::Uncleared);
+        p.tags.clear();
+        let pid = nj.posts.len();
+        nj.posts.push(p);
+        nj.accounts[acct].posts.push(pid);
+        let src = rps.iter().rev().find(|r| r.post == last).unwrap();
+        rows.push(RP { post: pid, xact: src.xact, account: acct, date: src.date, amount: Value::Amount(a.clone()), total: Value::Void, label: None, acct_name: None });
+    }
+    Some((nj, rows))
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Mode {
     Plain,
@@ -611,10 +693,22 @@ pub enum Mode {
 
 pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
     let o = ctx.o;
+    if o.has("by_payee") {
+        // by_payee_posts hands the accounts report nothing it can total
+        return Ok(String::new());
+    }
     let budget_mode = mode == Mode::Budget;
     let bflags = if budget_mode { budget_flags(o) | if budget_flags(o) == 0 { BUDGETED } else { 0 } } else { budget_flags(o) };
     let rps = if bflags != 0 { budget_entries(ctx, query, bflags)? } else { collect(ctx, query, false)? };
     let rps = crate::cmds::apply_related(ctx, rps);
+    if mode != Mode::Budget && bflags == 0 && unrealized_applies(o) {
+        if let Some((nj, extra)) = unrealized_rows(ctx, &rps) {
+            let ctx2 = Ctx { j: &nj, o };
+            let mut all = rps;
+            all.extend(extra);
+            return balance_report_rps(&ctx2, mode, all);
+        }
+    }
     if let (Some(g), Mode::Plain) = (o.get("group_by"), mode) {
         let mut out = String::new();
         let mut first_title = true;
@@ -652,6 +746,7 @@ fn balance_report_rps(ctx: &Ctx, mode: Mode, rps: Vec<RP>) -> Out<String> {
             cl_total: Balance::new(),
             latest: None,
             latest_all: None,
+            flat_sub: false,
         })
         .collect();
     let mut grand = Balance::new();
@@ -788,7 +883,7 @@ fn balance_report_rps(ctx: &Ctx, mode: Mode, rps: Vec<RP>) -> Out<String> {
         }
         displayed += 1;
         if budget_mode {
-            let (t, c) = if flat { (infos[a].own.clone(), infos[a].cl_own.clone()) } else { (infos[a].total.clone(), infos[a].cl_total.clone()) };
+            let (t, c) = if flat && !infos[a].flat_sub { (infos[a].own.clone(), infos[a].cl_own.clone()) } else { (infos[a].total.clone(), infos[a].cl_total.clone()) };
             let w = widths(ctx).amount;
             let (cells, pct) = budget_cells(&disp_bal(&t), &disp_bal(&c), w);
             out.push_str(&cells);
@@ -806,7 +901,7 @@ fn balance_report_rps(ctx: &Ctx, mode: Mode, rps: Vec<RP>) -> Out<String> {
         }
         if cleared_mode {
             let dw = widths(ctx).date;
-            let (t, c) = if flat { (infos[a].own.clone(), infos[a].cl_own.clone()) } else { (infos[a].total.clone(), infos[a].cl_total.clone()) };
+            let (t, c) = if flat && !infos[a].flat_sub { (infos[a].own.clone(), infos[a].cl_own.clone()) } else { (infos[a].total.clone(), infos[a].cl_total.clone()) };
             disp_bal(&t).print_fit(&mut out, 16, 16, true, false);
             out.push_str("  ");
             disp_bal(&c).print_fit(&mut out, 18, 36, true, false);
@@ -826,7 +921,7 @@ fn balance_report_rps(ctx: &Ctx, mode: Mode, rps: Vec<RP>) -> Out<String> {
             out.push('\n');
             continue;
         }
-        let mut total = disp_bal(&if flat { infos[a].own.clone() } else { infos[a].total.clone() });
+        let mut total = disp_bal(&if flat && !infos[a].flat_sub { infos[a].own.clone() } else { infos[a].total.clone() });
         let percent = o.has("percent") && !flat;
         if percent {
             let parent = match j.accounts[a].parent {

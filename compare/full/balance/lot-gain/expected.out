@@ -92,3 +92,69 @@
 24-Feb-10 Commodities revalued  <Revalued>                   $50.00      $150.00
 24-Feb-10 Sell stock            Assets:Brokerage            $-75.00       $75.00
 24-Mar-01 Commodities revalued  <Revalued>                   $25.00      $100.00
+---
+           $4,494.67  Assets
+           $3,632.00    Bank:Checking
+             $850.00    Brokerage
+             $-50.00    Budget:Gifts
+              $62.68    Cash EUR
+            $-100.00  Equity:Unrealized Gains
+           $1,630.33  Expenses
+             $150.33    Food
+              $52.32      Dining
+              $98.00      Groceries
+              $50.00    Gifts
+           $1,200.00    Rent
+             $230.00    Travel
+          $-6,075.00  Income
+             $-75.00    Gains
+          $-6,000.00    Salary
+--------------------
+             $-50.00
+---
+        3.908,41 EUR  Assets
+        3.158,26 EUR    Bank:Checking
+          739,13 EUR    Brokerage
+          -43,48 EUR    Budget:Gifts
+           54,50 EUR    Cash EUR
+          -88,93 EUR  Equity:Unrealized Gains
+        1.417,67 EUR  Expenses
+          130,72 EUR    Food
+           45,50 EUR      Dining
+           85,22 EUR      Groceries
+           43,48 EUR    Gifts
+        1.043,48 EUR    Rent
+          200,00 EUR    Travel
+       -5.282,61 EUR  Income
+          -65,22 EUR    Gains
+       -5.217,39 EUR    Salary
+--------------------
+          -45,45 EUR
+---
+            $-446.33  Assets:Bank:Checking
+             $857.50  Assets:Brokerage
+             $333.56  Assets:Cash
+              $77.67  Equity:Unrealized Losses
+              $51.89  Expenses:Food:Dining
+            $1200.00  Expenses:Rent
+             $425.71  Expenses:Travel
+           $-2500.00  Income:Salary
+--------------------
+                   0
+---
+           $3,632.00  Assets:Bank
+          5.000 AAPL  Assets:Brokerage
+             $-50.00  Assets:Budget
+           54,50 EUR  Assets:Cash EUR
+              $98.00
+           45,50 EUR  Expenses:Food
+              $50.00  Expenses:Gifts
+           $1,200.00  Expenses:Rent
+          200,00 EUR  Expenses:Travel
+             $-75.00  Income:Gains
+          $-6,000.00  Income:Salary
+--------------------
+          $-1,145.00
+          5.000 AAPL
+          300,00 EUR
+---

@@ -11,3 +11,13 @@ echo ---
 "$ABACUS" -f b.dat bal -G
 echo ---
 "$ABACUS" -f b.dat reg -G
+echo ---
+"$ABACUS" -f b.dat bal --unrealized -V
+echo ---
+"$ABACUS" -f b.dat bal --unrealized -X EUR
+echo ---
+"$ABACUS" -f m1.dat bal --unrealized -X $ --flat
+echo ---
+"$ABACUS" -f b.dat bal --flat --depth 2
+echo ---
+"$ABACUS" -f b.dat bal -P
