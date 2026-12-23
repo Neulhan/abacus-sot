@@ -510,6 +510,21 @@ pub fn price_at(comm: CommId, when: Option<DateTime>, in_terms_of: Option<CommId
         }
     }
     let moment = effective_moment(when);
+    if let Some(text) = crate::commodity::commodity_value_expr(base) {
+        // commodity_t::find_price_from_expr: the `value` expression gives the price directly
+        let node = match crate::expr::parse(&text) {
+            Ok(n) => n,
+            Err(e) => return fail_expr(e),
+        };
+        let v = match crate::expr::evaluate(&node, &crate::report::EvalScope) {
+            Ok(v) => v,
+            Err(e) => return fail_expr(e),
+        };
+        return match v.to_amount() {
+            Ok(a) => Ok(Some((moment, a))),
+            Err(m) => fail_msg(&m),
+        };
+    }
     let point = match target {
         Some(t) => graph_find_price_to(base, t, moment, None),
         None => graph_find_price_any(base, moment, None),

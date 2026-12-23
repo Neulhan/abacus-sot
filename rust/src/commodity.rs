@@ -54,6 +54,10 @@ pub fn apply_commodity_subdirective(comm: CommId, keyword: &str, arg: &str) -> O
             });
         }
         "value" => {
+            // the expression is parsed right away (which also creates the commodities it names)
+            if let Err(e) = crate::expr::parse(arg) {
+                return fail_expr(e);
+            }
             EXTRAS.with(|e| {
                 e.borrow_mut().value_exprs.insert(comm, arg.to_string());
             });
