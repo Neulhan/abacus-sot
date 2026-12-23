@@ -179,7 +179,7 @@ fn takes_arg(n: &str) -> bool {
 fn report_options_text(o: &Opts, verb: &str) -> String {
     let mut sources = o.sources.clone();
     let mut map = o.map.clone();
-    if !verb.starts_with('b') && !verb.starts_with('r') {
+    if !verb.is_empty() && !verb.starts_with('b') && !verb.starts_with('r') {
         sources.insert("base".to_string(), "?normalize".to_string());
     }
     if matches!(verb, "print" | "xact" | "dump") {
@@ -459,9 +459,19 @@ impl Shell {
         let abs = abs_path(path);
         let mut errors: Vec<String> = vec![];
         let mut blanked = String::new();
+        let mut prev_option = true;
         for (idx, raw) in text.split('\n').enumerate() {
             let n = idx + 1;
             let l = raw.trim_end_matches(|c| c == ' ' || c == '\t' || c == '\r');
+            let indented = l.starts_with(' ') || l.starts_with('\t');
+            if indented && !l.trim().is_empty() && prev_option {
+                errors.push(format!("While parsing file \"{}\", line {}:\nError: Unexpected whitespace at beginning of line\n", abs, n));
+                blanked.push('\n');
+                continue;
+            }
+            if !l.trim().is_empty() {
+                prev_option = l.starts_with('-');
+            }
             if !l.starts_with('-') {
                 blanked.push_str(raw);
                 blanked.push('\n');
@@ -529,7 +539,7 @@ impl Shell {
         if !errors.is_empty() {
             return Err(Stop::Exit { out: String::new(), err: errors.concat(), code: (errors.len() % 256) as i32 });
         }
-        if !j.xacts.is_empty() || !j.auto_xacts.is_empty() || !j.period_xacts.is_empty() {
+        if !j.posts.is_empty() || !j.auto_xacts.is_empty() || !j.period_xacts.is_empty() {
             return Err(Stop::Fail(format!("Exception during initialization: Transactions found in initialization file '\"{}\"'\n", shown)));
         }
         self.init = Some((abs, blanked));
@@ -642,6 +652,9 @@ impl Shell {
         let verb = args[0].clone();
         let rest: Vec<String> = args[1..].to_vec();
         if is_precommand(&verb) {
+            if o.has("options") {
+                out.push_str(&report_options_text(o, ""));
+            }
             return match verb.as_str() {
                 "push" => {
                     self.stack.push(o.clone());

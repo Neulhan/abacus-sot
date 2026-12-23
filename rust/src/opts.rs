@@ -386,6 +386,16 @@ pub fn process_environment(o: &mut Opts, envs: &[(String, String)]) -> Result<()
         for (k, v) in envs {
             if let Some(rest) = k.strip_prefix("ABACUS_") {
                 let name: String = rest.chars().map(|c| if c == '_' { '-' } else { c.to_ascii_lowercase() }).collect();
+                if global {
+                    // global pass: only the global scope's own options
+                    let is_global = match find_long(&name.replace('-', "_"), true) {
+                        Some((nm, _)) => GLOBAL.iter().any(|(g, _)| *g == nm),
+                        None => false,
+                    };
+                    if !is_global {
+                        continue;
+                    }
+                }
                 set_named(o, &name, Some(v), &format!("${}", name), global)?;
             }
         }
