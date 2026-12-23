@@ -1,0 +1,1 @@
+"$ABACUS" --init-file nothere -f a.dat bal

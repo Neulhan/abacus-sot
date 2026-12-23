@@ -1,0 +1,1 @@
+printf -- '-f\nbal\n' | "$ABACUS" -f a.dat

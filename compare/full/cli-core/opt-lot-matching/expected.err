@@ -1,0 +1,2 @@
+While parsing option '--lot-matching'
+Error: Unknown lot-matching policy 'x': must be 'fifo', 'lifo', or 'none'
