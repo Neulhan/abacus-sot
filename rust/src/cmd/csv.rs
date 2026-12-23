@@ -117,6 +117,7 @@ pub fn run(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
                         ("cleared", Value::Bool(state == State::Cleared)),
                         ("pending", Value::Bool(state == State::Pending)),
                     ],
+                    post: None,
                 };
                 let letter = |c: char| -> Option<Value> {
                     Some(match c {

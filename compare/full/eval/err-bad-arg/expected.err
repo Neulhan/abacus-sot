@@ -1,0 +1,5 @@
+While evaluating value expression:
+  to_amount("abc")
+  ^^^^^^^^^^^^^^^^
+While calling function 'to_amount abc':
+Error: No quantity specified for amount

@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat reg Food --format '%(payee)|%(has_tag("food"))|%(tag("food"))|\n'

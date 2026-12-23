@@ -746,7 +746,10 @@ impl Shell {
                 };
                 let ctx = Ctx { j, o };
                 match crate::cmd::lookup(&verb) {
-                    Some(crate::cmd::Cmd::Report(f)) => f(&ctx, &rest, out).map_err(fail_stop),
+                    Some(crate::cmd::Cmd::Report(f)) => {
+                        crate::functions::set_options(ctx.o);
+                        f(&ctx, &rest, out).map_err(fail_stop)
+                    }
                     _ => Err(Stop::Fail(format!("Error: Unrecognized command '{}'\n", verb))),
                 }
             }

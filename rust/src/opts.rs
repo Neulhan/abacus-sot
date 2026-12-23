@@ -507,3 +507,8 @@ pub fn is_session_name(n: &str) -> bool {
     is_session(n)
 }
 
+/// An option named inside an expression (`flat`, `depth`): (canonical name, takes_arg), as the original's lookup_option.
+pub fn lookup_option_name(n: &str) -> Option<(String, bool)> {
+    find_long(&n.replace('-', "_"), false)
+}
+

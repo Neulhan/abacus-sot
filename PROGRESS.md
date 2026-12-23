@@ -27,6 +27,7 @@
 | convert | 옮김 (compare/full/convert 19개) | CSV 읽기, `--invert/--auto-match/--account/--rich-data/--csv-separator`, `payee`/`alias`/`account … payee` 규칙, UUID 중복 건너뛰기. 오류 글자에 절대 경로가 들어가 비교 항목에는 못 넣음. sot/spec/convert.md |
 | emacs / lisp | 안 함 | |
 | format / period / query / template | 안 함 | 사전 명령 (sot/cases 의 cmd-format-precmd, cmd-period) |
+| 식 함수 표 / post 범위 이름 | 옮김 (compare/full/eval 20개) | w/expr-functions 의 functions.rs, scope.rs 를 옮김 (round, truncated, format_date, to_*, tag/has_tag, cost 등). `--limit`·정렬·`--format` 에서 쓰임. 안 한 것: `--limit` 오류의 `While handling posting` 줄(절대 경로), `index`/`count`(보고서 누계), `%(xact)`, 계정 범위(AccountScope)·거래 범위(XactScope)는 어디에도 연결 안 함 |
 | accounts, commodities, payees | 있음 | accounts 는 질의어 파서를 씀 |
 | args, echo, eval, generate, parse, script, source, reload | 있음 | generate-seed 는 난수 재현 문제 |
 

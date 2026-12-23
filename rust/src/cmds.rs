@@ -901,6 +901,8 @@ fn fix_left(_line: String, fmt: &str, date: Date, dw: i32, pw: i32, payee: &str,
 
 pub struct FmtScope<'a> {
     pub vars: Vec<(&'a str, Value)>,
+    /// the post this row shows: names not in `vars` are looked up in it (tag, index, cost, ...)
+    pub post: Option<(&'a Journal, usize)>,
 }
 impl<'a> expr::Scope for FmtScope<'a> {
     fn lookup(&self, name: &str) -> Option<Value> {
@@ -912,10 +914,16 @@ impl<'a> expr::Scope for FmtScope<'a> {
         match name {
             "today" => Some(Value::Date(today())),
             "now" => Some(Value::DateTime(current_time())),
-            _ => None,
+            _ => {
+                let (j, i) = self.post?;
+                crate::functions::with_current_opts(|o| crate::scope::PostScope2 { j, o, post: i }.lookup(name))
+            }
         }
     }
     fn call(&self, name: &str, args: &[Value]) -> Option<Result<Value, String>> {
+        if let Some((j, i)) = self.post {
+            return crate::functions::with_current_opts(|o| crate::scope::PostScope2 { j, o, post: i }.call(name, args));
+        }
         generic_call(name, args)
     }
 }
@@ -927,7 +935,11 @@ fn print_val(v: &Value, min: usize, max: usize, left: bool) -> String {
             v.print(w, w, !left)
         }
         _ => {
-            let mut s = v.print(-1, -1, false);
+            // a format element writes a boolean as a word (`eval` shows 1 / 0)
+            let mut s = match v {
+                Value::Bool(b) => (if *b { "true" } else { "false" }).to_string(),
+                _ => v.print(-1, -1, false),
+            };
             if max > 0 {
                 s = truncate(&s, max, 0);
             }
@@ -1031,6 +1043,7 @@ fn fmt_register_row(ctx: &Ctx, f: &str, r: &RP, first: bool, tb: &Balance, ab: &
             ("note", Value::Str(note.clone())),
             ("cleared", Value::Bool(state_cleared)),
         ],
+        post: if r.post != usize::MAX { Some((j, r.post)) } else { None },
     };
     render_fmt(fmt, &letter, &sc, "While handling posting from streamed input:\n")
 }

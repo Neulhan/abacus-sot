@@ -105,11 +105,31 @@ impl<'a> expr::Scope for PostScope<'a> {
             "code" => Some(Value::Str(self.j.xacts[p.xact].code.clone())),
             "note" => Some(Value::Str(p.note.clone())),
             "cost" => Some(Value::Amount(p.cost.clone().or_else(|| p.amount.clone()).unwrap_or_else(Amount::zero))),
-            _ => None,
+            _ => {
+                let i = self.index()?;
+                crate::functions::with_current_opts(|o| crate::scope::PostScope2 { j: self.j, o, post: i }.lookup(name))
+            }
         }
     }
     fn call(&self, name: &str, args: &[Value]) -> Option<Result<Value, String>> {
+        if let Some(i) = self.index() {
+            return crate::functions::with_current_opts(|o| crate::scope::PostScope2 { j: self.j, o, post: i }.call(name, args));
+        }
         generic_call(name, args)
+    }
+}
+
+impl<'a> PostScope<'a> {
+    /// The index of `p` in `j.posts` (None for a post that was made up for the report).
+    fn index(&self) -> Option<usize> {
+        let base = self.j.posts.as_ptr() as usize;
+        let at = self.p as *const Post as usize;
+        let size = std::mem::size_of::<Post>();
+        if at >= base && (at - base) % size == 0 && (at - base) / size < self.j.posts.len() {
+            Some((at - base) / size)
+        } else {
+            None
+        }
     }
 }
 

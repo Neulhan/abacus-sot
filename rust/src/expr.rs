@@ -1653,7 +1653,11 @@ fn calc_inner(op: &P, env: &Env, locus: &Locus, depth: usize) -> CR<RV> {
                         if locus.borrow().is_none() {
                             *locus.borrow_mut() = Some(mk(K::Plug, None, None));
                         }
-                        Err(from_res(m))
+                        // a bare name is not an O_CALL: no "While calling function" line
+                        let mut ce = from_res(m);
+                        let own = format!("While calling function '{} ", name);
+                        ce.ctx.retain(|l| !l.starts_with(&own));
+                        Err(ce)
                     }
                     None => {
                         if name == "date" {
@@ -2327,7 +2331,7 @@ fn calc_call(op: &P, env: &Env, locus: &Locus, depth: usize) -> CR<RV> {
                     Ok(RV::V(v))
                 }
                 Some(Err(m)) => match err {
-                    Some(e) if m.starts_with("Too few arguments to function") => Err(e),
+                    Some(e) if split_msg(m.clone()).1.starts_with("Too few arguments to function") => Err(e),
                     _ => Err(from_res(m)),
                 },
             }
@@ -2336,7 +2340,11 @@ fn calc_call(op: &P, env: &Env, locus: &Locus, depth: usize) -> CR<RV> {
     match r {
         Ok(v) => Ok(v),
         Err(mut e) => {
-            e.ctx.push(format!("While calling function '{} {}':", name, args.text()));
+            // the function library already added its own line (it knows which arguments it touched)
+            let own = format!("While calling function '{} ", name);
+            if !e.ctx.last().map_or(false, |l| l.starts_with(&own)) {
+                e.ctx.push(format!("While calling function '{} {}':", name, args.text()));
+            }
             Err(e)
         }
     }

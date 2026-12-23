@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat reg Food --format '%(format_date(date, "%d/%m")) %(justify(payee, 12)) %(truncated(account, 10))\n'

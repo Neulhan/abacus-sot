@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat reg --limit 'tag("trip") == "A"'

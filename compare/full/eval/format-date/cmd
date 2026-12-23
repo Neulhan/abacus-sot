@@ -1,0 +1,1 @@
+"$ABACUS" eval 'format_date([2024/03/05], "%Y-%m-%d")'

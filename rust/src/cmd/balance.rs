@@ -269,6 +269,7 @@ pub fn account_format2(fmt: &str, acct: &str, partial: &str, spacer: &str, depth
             ("amount", av.clone()),
             ("display_amount", av.clone()),
         ],
+        post: None,
     };
     render_fmt(fmt, &letter, &sc, "")
 }

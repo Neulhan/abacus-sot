@@ -35,11 +35,14 @@ pub fn run_echo(_o: &Opts, args: &[String], out: &mut String) -> Out<()> {
 
 /// `eval`: print the value of the expression, nothing when it is null.
 pub fn run_eval(_o: &Opts, args: &[String], out: &mut String) -> Out<()> {
+    crate::functions::set_options(_o);
     let text = join_args(args);
     if text.trim().is_empty() {
         return Ok(());
     }
-    out.push_str(&crate::cmds::cmd_eval(&text)?);
+    let result = crate::cmds::cmd_eval(&text);
+    out.push_str(&crate::functions::take_printed());
+    out.push_str(&result?);
     Ok(())
 }
 

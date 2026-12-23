@@ -1,0 +1,1 @@
+"$ABACUS" eval 'round(3.456) + floor(3.8) + ceiling(3.2)'

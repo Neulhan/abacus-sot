@@ -1,0 +1,1 @@
+"$ABACUS" eval 'to_amount("abc")'
