@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat --now=2024/06/15 xact yesterday Foo Expenses:Rent 5

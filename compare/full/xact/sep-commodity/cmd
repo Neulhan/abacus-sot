@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat xact 2024/03/01 Foo Expenses:Food 10 EUR Assets:Bank:Checking

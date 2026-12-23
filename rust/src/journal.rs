@@ -1994,6 +1994,14 @@ impl Journal {
         s
     }
 
+    /// Balance a transaction made by `xact`/`draft`: Err is the complete stderr text.
+    pub fn finalize_draft(&mut self, xi: usize) -> Result<(), String> {
+        self.finalize_xact(xi, "", 0, 0, &[]).map_err(|e| {
+            let c = e.ctx.strip_prefix("While balancing transaction from streamed input:\n").unwrap_or(&e.ctx).to_string();
+            format!("{}Error: {}\n", c, e.msg)
+        })
+    }
+
     fn finalize_xact(&mut self, xi: usize, path: &str, line0: usize, last: usize, blk: &[&str]) -> Result<(), PErr> {
         let pids = self.xacts[xi].posts.clone();
         let mk_err = |this: &Journal, msg: String, ln: usize| PErr { ctx: this.item_ctx(path, line0, last, blk), msg, line: ln };

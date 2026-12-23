@@ -1,0 +1,1 @@
+"$ABACUS" -f a.dat xact on notadate Foo Expenses:Rent 5
