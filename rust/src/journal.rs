@@ -1052,6 +1052,211 @@ fn eval_amount_expr(text: &str) -> Result<Amount, (String, String)> {
     v.to_amount().map_err(|m| (m, String::new()))
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum QTok {
+    Term,
+    LParen,
+    RParen,
+    And,
+    Or,
+    Not,
+    Payee,
+    Code,
+    Note,
+    Meta,
+    Expr,
+    Other,
+}
+
+/// A small part of `query_t::parse_args` for an automated xact's predicate: the lexer's pattern
+/// errors and the "`X` operator not followed by argument" family. Err = message;
+/// Ok(false) = empty predicate.
+fn validate_predicate(q: &str) -> Result<bool, String> {
+    let cs: Vec<char> = q.chars().collect();
+    let mut toks: Vec<QTok> = vec![];
+    let mut terms: Vec<String> = vec![];
+    let mut i = 0usize;
+    while i < cs.len() {
+        let c = cs[i];
+        match c {
+            ' ' | '\t' | '\r' | '\n' => {
+                i += 1;
+            }
+            '\'' | '"' | '/' => {
+                let closing = c;
+                let mut found = false;
+                let mut pat = String::new();
+                i += 1;
+                while i < cs.len() {
+                    if cs[i] == '\\' {
+                        i += 1;
+                        if i >= cs.len() {
+                            return Err("Unexpected '\\' at end of pattern".to_string());
+                        }
+                        if closing == '/' && cs[i] != '/' && cs[i] != '\\' {
+                            pat.push('\\');
+                        }
+                    } else if cs[i] == closing {
+                        i += 1;
+                        found = true;
+                        break;
+                    }
+                    pat.push(cs[i]);
+                    i += 1;
+                }
+                if !found {
+                    return Err(format!("Expected '{}' at end of pattern", closing));
+                }
+                if pat.is_empty() {
+                    return Err("Match pattern is empty".to_string());
+                }
+                if closing == '/' {
+                    terms.push(pat);
+                }
+                toks.push(QTok::Term);
+            }
+            '(' => {
+                toks.push(QTok::LParen);
+                i += 1;
+            }
+            ')' => {
+                toks.push(QTok::RParen);
+                i += 1;
+            }
+            '&' => {
+                toks.push(QTok::And);
+                i += 1;
+            }
+            '|' => {
+                toks.push(QTok::Or);
+                i += 1;
+            }
+            '!' => {
+                toks.push(QTok::Not);
+                i += 1;
+            }
+            '@' => {
+                toks.push(QTok::Payee);
+                i += 1;
+            }
+            '#' => {
+                toks.push(QTok::Code);
+                i += 1;
+            }
+            '%' => {
+                toks.push(QTok::Meta);
+                i += 1;
+            }
+            '=' => {
+                if i == 0 {
+                    toks.push(QTok::Note);
+                } else {
+                    toks.push(QTok::Other);
+                }
+                i += 1;
+                if i < cs.len() && cs[i] == '=' && !matches!(toks.last(), Some(QTok::Note)) {
+                    i += 1;
+                }
+            }
+            _ => {
+                let mut consume_next = false;
+                if c == '\\' {
+                    consume_next = true;
+                    i += 1;
+                }
+                let mut ident = String::new();
+                while i < cs.len() {
+                    let d = cs[i];
+                    if matches!(d, ' ' | '\t' | '\r' | '\n') {
+                        break;
+                    }
+                    if d == ')' && !consume_next {
+                        break;
+                    }
+                    if matches!(d, '(' | '&' | '|' | '!' | '@' | '#' | '%' | '=') && !consume_next && toks.last() != Some(&QTok::Expr) {
+                        break;
+                    }
+                    ident.push(d);
+                    i += 1;
+                }
+                toks.push(match ident.as_str() {
+                    "and" => QTok::And,
+                    "or" => QTok::Or,
+                    "not" => QTok::Not,
+                    "code" => QTok::Code,
+                    "desc" | "payee" => QTok::Payee,
+                    "note" => QTok::Note,
+                    "tag" | "meta" | "data" => QTok::Meta,
+                    "show" | "only" | "bold" | "for" | "since" | "until" => QTok::Other,
+                    "expr" => QTok::Expr,
+                    _ => {
+                        terms.push(ident.clone());
+                        QTok::Term
+                    }
+                });
+            }
+        }
+    }
+    if toks.is_empty() {
+        return Ok(false);
+    }
+    if matches!(toks[0], QTok::And | QTok::Or) {
+        return Ok(false);
+    }
+    let sym = |t: QTok| match t {
+        QTok::Not => "not",
+        QTok::And => "and",
+        QTok::Or => "or",
+        QTok::Payee => "payee",
+        QTok::Code => "code",
+        QTok::Note => "note",
+        QTok::Meta => "meta",
+        _ => "expr",
+    };
+    for k in 0..toks.len() {
+        let t = toks[k];
+        let nxt = toks.get(k + 1).copied();
+        match t {
+            QTok::Payee | QTok::Code | QTok::Note | QTok::Meta | QTok::Expr => {
+                if nxt != Some(QTok::Term) && nxt != Some(QTok::LParen) {
+                    return Err(format!("{} operator not followed by argument", sym(t)));
+                }
+            }
+            QTok::Not => {
+                if matches!(nxt, None | Some(QTok::And) | Some(QTok::Or) | Some(QTok::RParen)) {
+                    return Err(format!("{} operator not followed by argument", sym(t)));
+                }
+            }
+            QTok::And | QTok::Or => {
+                if matches!(nxt, None | Some(QTok::RParen)) {
+                    return Err(format!("{} operator not followed by argument", sym(t)));
+                }
+            }
+            _ => {}
+        }
+    }
+    let lp = toks.iter().filter(|t| **t == QTok::LParen).count();
+    let rp = toks.iter().filter(|t| **t == QTok::RParen).count();
+    if lp > rp && toks.len() > 1 {
+        return Err("Missing ')'".to_string());
+    }
+    if toks == [QTok::LParen] {
+        terms.push("(".to_string());
+    }
+    for t in &terms {
+        // a pattern that does not compile has no context lines
+        if let Err(m) = crate::regex::Regex::new(t, true) {
+            let m = if m == "Missing ')'" {
+                format!("Unmatched marking parenthesis ( or \\(.  The error occurred while parsing the regular expression: '{}>>>HERE>>>'.", t)
+            } else {
+                m
+            };
+            return Err(format!("\u{1}{}", m));
+        }
+    }
+    Ok(true)
+}
+
 /// One failure inside `parse_post`: message, `beg` column for the caret line, extra context first.
 struct PI {
     msg: String,
@@ -1515,7 +1720,7 @@ impl Journal {
                 if b[p] == b'\\' {
                     p += 1;
                     if p >= b.len() {
-                        return Err(Pe { ctx: actx(rd), msg: "Unexpected '\\' at end of pattern".to_string() });
+                        return Err(Pe::msg("Unexpected '\\' at end of pattern"));
                     }
                 } else if b[p] == closing {
                     p += 1;
@@ -1527,10 +1732,10 @@ impl Journal {
             }
             name = String::from_utf8_lossy(&bytes).to_string();
             if !found {
-                return Err(Pe { ctx: actx(rd), msg: format!("Expected '{}' at end of pattern", closing as char) });
+                return Err(Pe::msg(&format!("Expected '{}' at end of pattern", closing as char)));
             }
             if name.is_empty() {
-                return Err(Pe { ctx: actx(rd), msg: "Match pattern is empty".to_string() });
+                return Err(Pe::msg("Match pattern is empty"));
             }
         } else {
             while p < b.len() && b[p] != b' ' && b[p] != b'\t' {
@@ -1601,8 +1806,15 @@ impl Journal {
                 });
             }
         }
-        if query.trim().is_empty() {
-            return Err(Pe { ctx: actx(rd), msg: "Expected predicate after '='".to_string() });
+        match validate_predicate(query) {
+            Err(m) => {
+                return Err(match m.strip_prefix('\u{1}') {
+                    Some(r) => Pe::msg(r),
+                    None => Pe { ctx: actx(rd), msg: m },
+                })
+            }
+            Ok(false) => return Err(Pe { ctx: actx(rd), msg: "Expected predicate after '='".to_string() }),
+            Ok(true) => {}
         }
         if let Some(xn) = &xact_name {
             if self.auto_xacts.iter().any(|a| a.name.as_deref() == Some(xn.as_str())) {
@@ -1725,7 +1937,14 @@ impl Journal {
         let all: Vec<usize> = self.xacts[xi].posts.clone();
         let out: Vec<Post> = all.iter().map(|&i| self.posts[i].clone()).collect();
         self.rollback(xi, first_post);
-        res?;
+        if let Err(e) = res {
+            // only the "Unbalanced remainder" lines, then the periodic xact's own context
+            let keep = match e.ctx.find("Unbalanced remainder is:") {
+                Some(k) => e.ctx[k..].to_string(),
+                None => String::new(),
+            };
+            return Err(Pe { ctx: format!("{}{}", keep, pctx(rd)), msg: e.msg });
+        }
         pe.posts = out;
         if let Some(ps) = pe.pos.as_mut() {
             ps.end_line = rd.next;
