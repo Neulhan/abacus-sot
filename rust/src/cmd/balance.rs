@@ -362,7 +362,7 @@ pub fn budget_entries(ctx: &Ctx, query: &[String], flags: u8) -> Out<Vec<RP>> {
     real.sort_by(|a, b| a.date.cmp(&b.date));
     let q = match build_query(query) {
         Ok(q) => q,
-        Err(m) => return fail_msg(&m),
+        Err(m) => return Err(query_error(m)),
     };
     let mut begin: Option<Date> = None;
     let mut end: Option<Date> = None;

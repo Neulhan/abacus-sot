@@ -451,7 +451,7 @@ pub fn collect(ctx: &Ctx, query: &[String], need_dates: bool) -> Out<Vec<RP>> {
     let o = ctx.o;
     let q = match build_query(query) {
         Ok(q) => q,
-        Err(m) => return fail_msg(&m),
+        Err(m) => return Err(query_error(m)),
     };
     let mut begin: Option<Date> = None;
     let mut end: Option<Date> = None;
@@ -513,8 +513,10 @@ pub fn collect(ctx: &Ctx, query: &[String], need_dates: bool) -> Out<Vec<RP>> {
             continue;
         }
         if let Some(q) = &q {
-            if !q_match(q, j, p) {
-                continue;
+            match q_eval(q, j, p) {
+                Ok(true) => {}
+                Ok(false) => continue,
+                Err(e) => return fail_expr(e),
             }
         }
         if let Some(l) = &limit {
@@ -538,18 +540,11 @@ pub fn collect(ctx: &Ctx, query: &[String], need_dates: bool) -> Out<Vec<RP>> {
 
 pub fn cmd_accounts(ctx: &Ctx, query: &[String]) -> Out<String> {
     let j = ctx.j;
-    // query: regexes on account name
-    let mut res = Vec::new();
-    for w in query {
-        let mut w = w.clone();
-        if w.starts_with('\\') {
-            w = w[1..].to_string();
-        }
-        match Regex::new(&w, true) {
-            Ok(r) => res.push(r),
-            Err(m) => return fail_msg(&m),
-        }
-    }
+    // query: the usual query words, matched against the account name
+    let acct_query = match build_query(query) {
+        Ok(q) => q,
+        Err(m) => return Err(query_error(m)),
+    };
     let filtered = ctx.o.has("begin") || ctx.o.has("end") || ctx.o.has("period") || ctx.o.has("cleared") || ctx.o.has("uncleared") || ctx.o.has("real") || ctx.o.has("pending") || ctx.o.has("limit");
     let mut names: Vec<String> = vec![];
     if filtered {
@@ -575,7 +570,7 @@ pub fn cmd_accounts(ctx: &Ctx, query: &[String]) -> Out<String> {
     names.dedup();
     let mut out = String::new();
     for n in names {
-        if res.is_empty() || res.iter().any(|r| r.is_match(&n)) {
+        if acct_query.as_ref().map_or(true, |q| q_match_account(q, &n)) {
             out.push_str(&n);
             out.push('\n');
         }

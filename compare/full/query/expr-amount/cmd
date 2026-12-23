@@ -1,0 +1,1 @@
+"$ABACUS" -f c.dat reg expr "amount > 50"

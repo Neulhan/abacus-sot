@@ -129,7 +129,7 @@ fn q_row(q: &Q, r: &PRow) -> bool {
         Q::Account(re) => re.is_match(&r.account),
         Q::Payee(re) | Q::Desc(re) => re.is_match(&r.payee),
         Q::Note(re) | Q::Code(re) => re.is_match(""),
-        Q::Tag(_, _) => false,
+        Q::Tag(_, _) | Q::TagEq(_, _) | Q::Expr(_, _) => false,
         Q::And(a, b) => q_row(a, r) && q_row(b, r),
         Q::Or(a, b) => q_row(a, r) || q_row(b, r),
         Q::Not(a) => !q_row(a, r),
@@ -208,7 +208,7 @@ fn collect_rows(ctx: &Ctx, args: &[String]) -> Out<Vec<PRow>> {
     // limit: query words, --begin/--end and the period's own range
     let query = match build_query(args) {
         Ok(q) => q,
-        Err(m) => return fail_msg(&m),
+        Err(m) => return Err(query_error(m)),
     };
     let mut lo: Option<Date> = None;
     let mut hi: Option<Date> = None;

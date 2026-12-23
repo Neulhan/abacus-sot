@@ -1,0 +1,1 @@
+"$ABACUS" -f - --now=2024/06/15 stats --uncleared < a.dat

@@ -1,0 +1,4 @@
+While parsing value expression:
+  (
+
+Error: Invalid token '<end of input>' (wanted ')')

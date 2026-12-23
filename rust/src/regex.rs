@@ -16,6 +16,7 @@ enum Node {
 
 #[derive(Debug, Clone)]
 pub struct Regex {
+    src: String,
     prog: Node,
     icase: bool,
 }
@@ -224,7 +225,11 @@ impl Regex {
         if p.i < cs.len() {
             return Err("Unmatched ) or \\)".into());
         }
-        Ok(Regex { prog: n, icase })
+        Ok(Regex { src: pat.to_string(), prog: n, icase })
+    }
+
+    pub fn source(&self) -> &str {
+        &self.src
     }
 
     pub fn is_match(&self, s: &str) -> bool {
