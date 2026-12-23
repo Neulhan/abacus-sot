@@ -30,4 +30,5 @@ checks: ["cmd-print", "cmd-print-raw", "cmd-print-zero-hidden", "usd-suffix", "a
 - `=` 뒤의 잔액 단언(`$1,000.00 = $1,000.00`)은 `print` 가 `= 금액` 으로 그대로 다시 쓴다.
 - `--only 식` 은 게시물 단위 필터이고 하나라도 통과하면 그 거래 전체가 나온다.
 - `print --raw` 는 거래가 있던 줄들을 파일에서 다시 읽어 낸다. 마지막 개행은 지우고 `\n` 하나를 붙인다.
-- 아직 안 한 것: `-M/-D/--subtotal/--collapse/--depth`(합성 거래로 출력), `--anon`, `--pivot`(게시물마다 거래가 갈라진다), `-V`(`Commodities revalued` 거래가 끼어든다), `--sort-xacts`.
+- `-M/-W/-D/--subtotal` 은 합성 거래가 게시물을 갖지 않아 `날짜 - 끝날짜` 머리글 한 줄만 나온다 (끝날짜는 `%y-%b-%d`, `--date-format` 이 있으면 둘 다 그 모양). `--pivot` 도 게시물마다 머리글만. `-V` 는 시세가 바뀐 날 `날짜 Commodities revalued` 머리글만 끼어든다 (register 의 재평가 행과 같은 자리).
+- 아직 안 한 것: `--anon`(원본이 주소·난수를 해시에 섞어 실행마다 다름), `--collapse/--depth`, `--sort-xacts`.
