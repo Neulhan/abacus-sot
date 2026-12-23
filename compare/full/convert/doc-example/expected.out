@@ -1,0 +1,15 @@
+2011/12/13 * Deposit  ;CASH DEPOSIT
+    ; balance: 00001646.89
+    ; CSV: 767406,12/13/2011,"Deposit","CASH DEPOSIT",,45.00,00001646.89,,
+    ; Imported: 2012/01/13
+    ; UUID: ce0b7d42b02ce5eaf0d828c3b1028041fd09494c
+    Expenses:Unknown                             -45
+    Assets:MyBank
+
+2011/12/13 * Withdrawal  ;ACE HARDWARE 16335 S HOUGHTON RD
+    ; balance: 00001640.04
+    ; CSV: 767718,12/13/2011,"Withdrawal","ACE HARDWARE 16335 S HOUGHTON RD",8.80,,00001640.04,,
+    ; Imported: 2012/01/13
+    ; UUID: 0aaf85911adc447ea2d5377ff6a60d6b2940047f
+    Expenses:Unknown                             8.8
+    Assets:MyBank

@@ -1,0 +1,1 @@
+"$ABACUS" -f j2.dat convert am.csv --raw

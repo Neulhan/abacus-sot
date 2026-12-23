@@ -1,0 +1,21 @@
+payee Old Corner Shop
+    alias ^Oldie
+
+account Expenses:Shopping
+    payee ^Old
+
+account Expenses:Food
+    payee Zz
+
+2011/11/01 Old Corner Shop
+    Expenses:Shopping    $20.00
+    Assets:Bank
+
+2011/11/02 Zzz Diner
+    Expenses:Food    $9.50
+    Assets:Bank
+
+2011/12/13 Imported already
+    ; UUID: d3acf1416fab467858b269661d95d7e3c7b8bb91
+    Expenses:Food    $5.00
+    Assets:Bank

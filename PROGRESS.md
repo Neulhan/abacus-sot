@@ -24,7 +24,7 @@
 | prices / pricedb / pricemap | 있음 | 확인 필요 |
 | xml | 안 함 | 계정 id 가 원본 힙 주소라 글자 단위로 재현할 수 없음 |
 | select | 옮김 (compare/full/select 20개) | w/query-select 의 select.rs 를 옮김. 열의 주 식별자는 식 텍스트에서 찾고 절 나누기는 손으로 짬. `collect total` 처럼 스스로 참조하는 식은 원본과 다름 |
-| convert | 안 함 | |
+| convert | 옮김 (compare/full/convert 19개) | CSV 읽기, `--invert/--auto-match/--account/--rich-data/--csv-separator`, `payee`/`alias`/`account … payee` 규칙, UUID 중복 건너뛰기. 오류 글자에 절대 경로가 들어가 비교 항목에는 못 넣음. sot/spec/convert.md |
 | emacs / lisp | 안 함 | |
 | format / period / query / template | 안 함 | 사전 명령 (sot/cases 의 cmd-format-precmd, cmd-period) |
 | accounts, commodities, payees | 있음 | accounts 는 질의어 파서를 씀 |
@@ -33,5 +33,5 @@
 ## 최근 갱신
 - period, emacs/lisp, bal --related, 옵션 이름 식별자(`date` 포함), 계정 범위 `date`(가족 최신 거래일) 정렬 지원.
 - 남은 차이(퍼즈): `bal -n/--collapse`, `--average`, `-G/--gain`, `--display amount>5`, `--anon`, `--by-payee`, `--total-data`, `--percent`.
-- 미이식: `convert`, `format`/`template`/`parse`(힙 주소 출력, 재현 불가), `xml`(동일), `generate --seed`, 타임로그 s/m/h 단위 표시.
+- 미이식: `format`/`template`/`parse`(힙 주소 출력, 재현 불가), `xml`(동일), `generate --seed`, 타임로그 s/m/h 단위 표시.
 - 알려진 실패: sot/cases reg-sort-amount, reg-gain, cmd-generate-seed, cmd-format-precmd; compare/cases register-multi_28.

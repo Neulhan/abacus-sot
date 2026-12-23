@@ -229,7 +229,7 @@ fn post_payee_tag(p: &Post) -> String {
     p.tags.iter().find(|t| t.0.eq_ignore_ascii_case("Payee")).map(|t| t.1.clone()).unwrap_or_default()
 }
 
-fn score_payee(lident: &[char], cand: &str) -> i32 {
+pub fn score_payee(lident: &[char], cand: &str) -> i32 {
     let value: Vec<char> = cand.chars().map(|c| c.to_ascii_lowercase()).collect();
     let value_len = value.len();
     let find = |ch: char, from: usize| -> Option<usize> { (from..value_len).find(|&k| value[k] == ch) };

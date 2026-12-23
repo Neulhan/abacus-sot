@@ -1,0 +1,9 @@
+2011/12/13 * Deposit  ;CASH DEPOSIT
+    ; balance: 00001646.89
+    Expenses:Unknown                              45
+    Equity:Unknown
+
+2011/12/13 * Withdrawal  ;ACE HARDWARE 16335 S HOUGHTON RD
+    ; balance: 00001640.04
+    Expenses:Unknown                            -8.8
+    Equity:Unknown

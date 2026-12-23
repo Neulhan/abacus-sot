@@ -1,0 +1,20 @@
+2011/12/13 * Old
+    ; CSV: 2011/12/13,Old,5.00
+    ; Imported: 2020/02/02
+    ; UUID: d3acf1416fab467858b269661d95d7e3c7b8bb91
+    Expenses:Unknown                               5
+    Equity:Unknown
+
+2011/12/14 * Oldie Store
+    ; CSV: 2011/12/14,Oldie Store,7.00
+    ; Imported: 2020/02/02
+    ; UUID: 68bad36ddae6963878f69850503df6d8f4ad9636
+    Expenses:Unknown                               7
+    Equity:Unknown
+
+2011/12/15 * Zzz
+    ; CSV: 2011/12/15,Zzz,1
+    ; Imported: 2020/02/02
+    ; UUID: 66fb34a3c888dd0918e490d776999234d1d3ea5b
+    Expenses:Unknown                               1
+    Equity:Unknown

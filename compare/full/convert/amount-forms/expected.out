@@ -1,0 +1,32 @@
+2011/12/13 * (c1) A  ;n1
+    ; Foo: x
+    Expenses:Unknown                             1.5
+    Equity:Unknown
+
+2011/12/14 * B
+    Expenses:Unknown                          1234.5
+    Equity:Unknown
+
+2011/12/15 * C
+    Expenses:Unknown                          $12.00
+    Equity:Unknown
+
+2011/12/16 * D
+    Expenses:Unknown                          -3.125
+    Equity:Unknown
+
+2011/12/17 * E
+    Expenses:Unknown                             100
+    Equity:Unknown
+
+2011/12/18 * F
+    Expenses:Unknown                          10 EUR @@ 5 USD
+    Equity:Unknown                            -5 USD
+
+2011/12/19 * G
+    Expenses:Unknown                               0
+    Equity:Unknown
+
+2011/12/20 * H
+    Expenses:Unknown                               2
+    Equity:Unknown

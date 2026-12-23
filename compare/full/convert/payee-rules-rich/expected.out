@@ -1,0 +1,13 @@
+2011/12/14 * Old Corner Shop
+    ; CSV: 2011/12/14,Oldie Store,7.00
+    ; Imported: 2020/02/02
+    ; UUID: 68bad36ddae6963878f69850503df6d8f4ad9636
+    Expenses:Shopping                              7
+    Equity:Unknown
+
+2011/12/15 * Zzz
+    ; CSV: 2011/12/15,Zzz,1
+    ; Imported: 2020/02/02
+    ; UUID: 66fb34a3c888dd0918e490d776999234d1d3ea5b
+    Expenses:Food                                  1
+    Equity:Unknown
