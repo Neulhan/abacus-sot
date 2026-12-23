@@ -25,6 +25,79 @@ pub struct Post {
     pub tags: Vec<(String, String)>,
     pub generated: bool,
     pub cost_calculated: bool,
+    /// Extra per-post data. Fields may only be ADDED (with a Default value), never renamed.
+    pub ext: PostExt,
+}
+
+/// Where an item came from (for error context and `--debug`/`xact`/source lookups).
+#[derive(Clone, Debug, Default)]
+pub struct SourcePos {
+    pub path: String,
+    pub line: usize,
+    pub end_line: usize,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct PostExt {
+    pub pos: Option<SourcePos>,
+    /// `= AMOUNT` balance assignment / assertion amount
+    pub assigned: Option<Amount>,
+    pub assertion: Option<Amount>,
+    /// automated-transaction origin (xact.cc), `--related`/`generated` support
+    pub from_auto: bool,
+    /// timelog entry (`i`/`o`) data
+    pub checkin: Option<DateTime>,
+    pub checkout: Option<DateTime>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct XactExt {
+    pub pos: Option<SourcePos>,
+    /// `Y`/`apply` context in effect when parsed: apply account prefix, tag, etc.
+    pub applied_account: Option<String>,
+}
+
+/// `= PREDICATE` automated transaction: template posts get added to matching xacts.
+#[derive(Clone, Debug, Default)]
+pub struct AutoXact {
+    pub predicate: String,
+    pub posts: Vec<Post>,
+    pub note: String,
+    pub tags: Vec<(String, String)>,
+    pub pos: Option<SourcePos>,
+}
+
+/// `~ PERIOD` periodic transaction (used by --budget and --forecast).
+#[derive(Clone, Debug, Default)]
+pub struct PeriodXact {
+    pub period: String,
+    pub payee: String,
+    pub posts: Vec<Post>,
+    pub note: String,
+    pub tags: Vec<(String, String)>,
+    pub pos: Option<SourcePos>,
+}
+
+/// Declarations attached to an account by the `account` directive.
+#[derive(Clone, Debug, Default)]
+pub struct AccountDecl {
+    pub note: Option<String>,
+    pub aliases: Vec<String>,
+    pub payee_masks: Vec<String>,
+    pub default: bool,
+    pub assert_exprs: Vec<String>,
+    pub check_exprs: Vec<String>,
+    pub eval_exprs: Vec<String>,
+    pub tags: Vec<(String, String)>,
+}
+
+/// `apply ...` scope entries active during parsing (account prefix, tag, fixed, rate...).
+#[derive(Clone, Debug)]
+pub enum ApplyScope {
+    Account(String),
+    Tag(String),
+    Year(i32),
+    Other(String, String),
 }
 
 #[derive(Clone, Debug)]
@@ -37,6 +110,8 @@ pub struct Xact {
     pub note: String,
     pub tags: Vec<(String, String)>,
     pub posts: Vec<usize>,
+    /// Extra per-xact data. Fields may only be ADDED (with a Default value).
+    pub ext: XactExt,
 }
 
 #[derive(Clone, Debug)]
@@ -62,6 +137,21 @@ pub struct Journal {
     pub permissive: bool,
     pub pedantic: bool,
     pub strict: bool,
+    // ---- Shared, pre-declared state. Fields may only be ADDED (with a Default value). ----
+    pub auto_xacts: Vec<AutoXact>,
+    pub period_xacts: Vec<PeriodXact>,
+    pub account_decls: HashMap<String, AccountDecl>,
+    pub tag_decls: Vec<String>,
+    /// `define NAME=EXPR` / `eval` bindings
+    pub defines: Vec<(String, String)>,
+    /// payee alias rules from the `payee` directive: (alias regex, canonical payee)
+    pub payee_aliases: Vec<(String, String)>,
+    /// `bucket ACCOUNT` / `A ACCOUNT` default balancing account
+    pub bucket: Option<String>,
+    /// `N`/`D` directives: default commodity text for `D`
+    pub default_commodity: Option<String>,
+    /// source files read, in order (for `stats`)
+    pub sources: Vec<String>,
 }
 
 pub fn line_context(line: &str, pos: usize, end_pos: usize) -> String {
@@ -109,7 +199,7 @@ impl Journal {
         idx
     }
 
-    fn expand_alias(&self, name: &str) -> String {
+    pub fn expand_alias(&self, name: &str) -> String {
         for (k, v) in &self.aliases {
             if k == name {
                 return v.clone();
@@ -219,126 +309,7 @@ impl Journal {
                 None => (line, ""),
             };
             let word = word.trim_start_matches(|c| c == '!' || c == '@');
-            let mut err: Option<String> = None;
-            let need = |a: &str| -> Option<String> {
-                if a.is_empty() {
-                    Some(format!("Directive '{}' requires an argument", word))
-                } else {
-                    None
-                }
-            };
-            match word {
-                "account" => {
-                    err = need(arg);
-                    if err.is_none() {
-                        let name = self.expand_alias(arg.split(";").next().unwrap().trim());
-                        self.find_account(&name, true);
-                        for s in &subs {
-                            let t = s.trim();
-                            if let Some(rest) = t.strip_prefix("alias ") {
-                                let _ = rest;
-                            }
-                        }
-                    }
-                }
-                "alias" => {
-                    err = need(arg);
-                    if err.is_none() {
-                        if let Some(p) = arg.find('=') {
-                            self.aliases.push((arg[..p].trim().to_string(), arg[p + 1..].trim().to_string()));
-                        }
-                    }
-                }
-                "payee" => {
-                    err = need(arg);
-                    if err.is_none() {
-                        self.payees_declared.push(arg.to_string());
-                    }
-                }
-                "commodity" => {
-                    err = need(arg);
-                    if err.is_none() {
-                        let mut sym = arg.to_string();
-                        if let Ok((a, _)) = Amount::parse(arg, PARSE_SOFT_FAIL) {
-                            if a.has_commodity() {
-                                sym = comm_base_symbol(a.comm);
-                            }
-                        }
-                        let sym = sym.trim_matches('"').to_string();
-                        let id = find_or_create_comm(&sym);
-                        for s in &subs {
-                            let t = s.trim();
-                            if let Some(f) = t.strip_prefix("format ") {
-                                if let Ok((a, _)) = Amount::parse(f.trim(), 0) {
-                                    add_comm_flags(comm_base(a.comm), F_NO_MIGRATE);
-                                    let _ = id;
-                                }
-                            }
-                        }
-                        self.commodities_declared.push(sym);
-                    }
-                }
-                "define" | "def" => {
-                    err = need(arg);
-                }
-                "include" => {
-                    err = need(arg);
-                    if err.is_none() && depth < 20 {
-                        let base = std::path::Path::new(path).parent().map(|p| p.to_path_buf()).unwrap_or_default();
-                        let target = if arg.starts_with('/') { std::path::PathBuf::from(arg) } else { base.join(arg) };
-                        match std::fs::read(&target) {
-                            Ok(bytes) => {
-                                let t = String::from_utf8_lossy(&bytes).to_string();
-                                let p = target.to_string_lossy().to_string();
-                                self.parse_file_text(&t, &p, depth + 1);
-                            }
-                            Err(_) => {
-                                err = Some(format!("File to include was not found: {}", target.to_string_lossy()));
-                            }
-                        }
-                    }
-                }
-                "year" | "Y" => {
-                    err = need(arg);
-                    if err.is_none() {
-                        if let Ok(y) = arg.parse::<i32>() {
-                            YEAR_DIRECTIVE.with(|v| *v.borrow_mut() = Some(y));
-                        }
-                    }
-                }
-                "P" => {
-                    err = need(arg);
-                    if err.is_none() {
-                        if let Err(m) = self.parse_price(arg) {
-                            err = Some(m);
-                        }
-                    }
-                }
-                "end" | "apply" | "tag" | "bucket" | "check" | "assert" | "N" | "D" | "comment" | "test" | "value" | "expr" | "eval" | "python" | "import" | "exchange" => {
-                    if word == "comment" {
-                        // skip to "end comment"
-                        let mut k = i + 1;
-                        while k < lines.len() && lines[k].trim() != "end comment" {
-                            k += 1;
-                        }
-                        j = k + 1;
-                    }
-                }
-                _ => {
-                    if line.starts_with('Y') && line.len() > 1 && line[1..].trim().chars().all(|c| c.is_ascii_digit()) {
-                        if let Ok(y) = line[1..].trim().parse::<i32>() {
-                            YEAR_DIRECTIVE.with(|v| *v.borrow_mut() = Some(y));
-                        }
-                    } else if line.starts_with('P') {
-                        if let Err(m) = self.parse_price(line[1..].trim()) {
-                            err = Some(m);
-                        }
-                    } else if matches!(c, 'A' | 'C' | 'D' | 'N' | 'Y') {
-                    } else {
-                        err = Some(format!("Unrecognized source line '{}'", line));
-                    }
-                }
-            }
+            let err = self.handle_directive(line, c, word, arg, &subs, &lines, i, &mut j, path, depth);
             if let Some(m) = err {
                 self.errors.push(format!("While parsing file \"{}\", line {}:\nError: {}\n", abs, ln, m));
             }
@@ -346,7 +317,7 @@ impl Journal {
         }
     }
 
-    fn parse_price(&mut self, arg: &str) -> Result<(), String> {
+    pub fn parse_price(&mut self, arg: &str) -> Result<(), String> {
         // date [time] symbol price
         let mut parts = arg.splitn(2, char::is_whitespace);
         let d = parts.next().unwrap_or("");
@@ -447,7 +418,7 @@ impl Journal {
             payee = "<Unspecified payee>".to_string();
         }
         let xi = self.xacts.len();
-        let mut xact = Xact { date, aux, state, code, payee, note: note_text.clone(), tags: vec![], posts: vec![] };
+        let mut xact = Xact { date, aux, state, code, payee, note: note_text.clone(), tags: vec![], posts: vec![], ext: XactExt::default() };
         parse_tags(&note_text, &mut xact.tags);
         let mut cur_note_target: Option<usize> = None; // None => xact
         let mut post_ids: Vec<usize> = vec![];
@@ -616,6 +587,7 @@ impl Journal {
                 tags: vec![],
                 generated: false,
                 cost_calculated: false,
+                ext: PostExt::default(),
             };
             if let Some(n) = &note {
                 parse_tags(n, &mut post.tags);

@@ -1,13 +1,34 @@
+// Module list is FIXED (every file below exists from the start). Only the cli-core task edits main.rs.
+mod account;
 mod amount;
+mod balance;
 mod bigint;
+mod check;
+mod cmd;
 mod cmds;
+mod commodity;
+mod compare;
+mod directives;
+mod err;
 mod expr;
+mod filters;
+mod format;
+mod functions;
+mod item;
 mod journal;
 mod opts;
+mod output;
+mod pool;
+mod post;
+mod query;
 mod regex;
 mod report;
+mod scope;
+mod timelog;
 mod times;
 mod value;
+mod width;
+mod xact;
 
 use std::io::{Read, Write};
 
@@ -136,20 +157,17 @@ fn main() {
         }
     }
     let ctx = report::Ctx { j: &j, o: &o };
-    let res = match cmd.as_str() {
-        "accounts" => report::cmd_accounts(&ctx, &qargs),
-        "balance" | "bal" | "b" => cmds::cmd_balance(&ctx, &qargs),
-        "register" | "reg" | "r" => cmds::cmd_register(&ctx, &qargs),
-        "commodities" => cmds::cmd_commodities(&ctx),
-        "payees" => cmds::cmd_payees(&ctx),
-        _ => Err(report::Failure::Msg(format!("Error: Unrecognized command '{}'\n", cmd))),
+    let mut out = String::new();
+    let res = match cmd::lookup(cmd.as_str()) {
+        Some(cmd::Cmd::Report(f)) => f(&ctx, &qargs, &mut out),
+        Some(cmd::Cmd::Pre(f)) => f(&o, &qargs, &mut out),
+        None => Err(report::Failure::Msg(format!("Error: Unrecognized command '{}'\n", cmd))),
     };
-    match res {
-        Ok(s) => {
-            let mut so = std::io::stdout();
-            let _ = so.write_all(s.as_bytes());
-            let _ = so.flush();
-        }
-        Err(report::Failure::Msg(m)) => die(&m),
+    // Output produced before a failure is still written, as in the original.
+    let mut so = std::io::stdout();
+    let _ = so.write_all(out.as_bytes());
+    let _ = so.flush();
+    if let Err(report::Failure::Msg(m)) = res {
+        die(&m);
     }
 }
