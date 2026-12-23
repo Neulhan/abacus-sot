@@ -32,6 +32,45 @@ pub struct RP {
     pub acct_name: Option<String>,
 }
 
+/// `--pivot TAG` (transfer_details SET_ACCOUNT): every posting moves under `TAG:<value>:<old account>`.
+/// The value is the tag's value or, failing that, the built-in property of that name (payee, code, ...).
+pub fn pivot_journal(j: &Journal, tag: &str) -> Journal {
+    let mut nj = j.clone();
+    for pid in 0..nj.posts.len() {
+        let (value, old) = {
+            let p = &nj.posts[pid];
+            let x = &nj.xacts[p.xact];
+            let mut v = p.tags.iter().chain(x.tags.iter()).find(|(k, _)| k == tag).map(|(_, v)| v.clone()).unwrap_or_default();
+            if v.is_empty() {
+                v = match tag {
+                    "payee" | "desc" => x.payee.clone(),
+                    "code" => x.code.clone(),
+                    "note" => {
+                        if p.note.is_empty() {
+                            x.note.clone()
+                        } else {
+                            p.note.clone()
+                        }
+                    }
+                    "account" => nj.accounts[p.account].full.clone(),
+                    "amount" | "a" => p.amount.as_ref().map(|a| a.to_string()).unwrap_or_default(),
+                    _ => String::new(),
+                };
+            }
+            (v, p.account)
+        };
+        if value.is_empty() || value.ends_with(':') {
+            continue;
+        }
+        let name = format!("{}:{}:{}", tag, value, nj.accounts[old].full);
+        let idx = nj.find_account(&name, false);
+        nj.accounts[old].posts.retain(|&x| x != pid);
+        nj.accounts[idx].posts.push(pid);
+        nj.posts[pid].account = idx;
+    }
+    nj
+}
+
 pub fn post_date(j: &Journal, o: &Opts, p: &Post) -> Date {
     if o.has("aux_date") {
         if let Some(a) = p.aux.or(j.xacts[p.xact].aux) {

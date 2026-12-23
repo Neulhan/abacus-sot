@@ -16,6 +16,10 @@ pub struct AcctInfo {
     total: Balance,
     to_display: bool,
     zero: Option<Amount>,
+    /// `cleared` report: cleared-only amounts (own, with children) and the latest cleared post date
+    cl_own: Balance,
+    cl_total: Balance,
+    latest: Option<Date>,
 }
 
 pub fn sorted_children(j: &Journal, a: Option<usize>) -> Vec<usize> {
@@ -30,14 +34,18 @@ pub fn sorted_children(j: &Journal, a: Option<usize>) -> Vec<usize> {
 pub fn compute_total(j: &Journal, infos: &mut Vec<AcctInfo>, a: usize, flat: bool) {
     let kids = j.accounts[a].children.clone();
     let mut t = infos[a].own.clone();
+    let mut c = infos[a].cl_own.clone();
     for k in kids {
         compute_total(j, infos, k, flat);
         if !flat {
             let kt = infos[k].total.clone();
             let _ = t.add_balance(&kt);
+            let kc = infos[k].cl_total.clone();
+            let _ = c.add_balance(&kc);
         }
     }
     infos[a].total = t;
+    infos[a].cl_total = c;
 }
 
 pub fn depth_of(j: &Journal, a: usize) -> i64 {
@@ -91,7 +99,7 @@ pub fn mark(
         let cond2 = !flat && to_display == 1 && !j.accounts[a].posts.is_empty();
         let mut cond3 = false;
         if !(cond1 || cond2) && (flat || to_display != 1 || own_visited) {
-            let nonzero = empty || !infos[a].total.is_zero();
+            let nonzero = empty || !infos[a].total.is_zero() || !infos[a].cl_total.is_zero();
             if nonzero {
                 cond3 = match disp {
                     Some(n) => {
@@ -318,7 +326,57 @@ pub fn account_format(ctx: &Ctx, fmt: &str, acct: &str, total: &Balance, amount:
     Ok(out)
 }
 
+/// The `percent(scrub(total), scrub(display_parent.total))` of `--percent`, as a balance.
+fn percent_of(row: &Balance, parent: &Balance) -> Out<Balance> {
+    if parent.is_zero() {
+        return Ok(Balance::new());
+    }
+    fn to_amount(b: &Balance) -> Result<Amount, String> {
+        match b.amounts.len() {
+            0 => Ok(Amount::zero()),
+            1 => Ok(b.amounts[0].clone()),
+            _ => {
+                let mut s = String::new();
+                b.print(&mut s, -1, -1, false);
+                Err(s)
+            }
+        }
+    }
+    let line = |bad: &str, parent: &Balance| {
+        let mut p = String::new();
+        parent.print(&mut p, -1, -1, false);
+        Failure::Msg(format!(
+            "While converting {} to an amount:\nWhile calling function 'percent (<#EXPR scrub(total)>, {})':\nError: Cannot convert a balance with multiple commodities to an amount\n",
+            bad, p
+        ))
+    };
+    let a0 = match to_amount(row) {
+        Ok(a) => a,
+        Err(s) => return Err(line(&s, parent)),
+    };
+    let a1 = match to_amount(parent) {
+        Ok(a) => a,
+        Err(s) => return Err(line(&s, parent)),
+    };
+    let mut q = match a0.div(&a1) {
+        Ok(q) => q,
+        Err(m) => return fail_msg(&m),
+    };
+    q.set_comm(0);
+    let pct = match Amount::parse("100.00%", 0) {
+        Ok((a, _)) => a,
+        Err(m) => return fail_msg(&m),
+    };
+    let mut b = Balance::new();
+    let _ = b.add_amount(&pct.mul(&q));
+    Ok(b)
+}
+
 pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
+    balance_report(ctx, query, false)
+}
+
+pub fn balance_report(ctx: &Ctx, query: &[String], cleared_mode: bool) -> Out<String> {
     let j = ctx.j;
     let o = ctx.o;
     if o.has("budget") {
@@ -330,9 +388,20 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
     if let Some(t) = o.get("total") {
         let _ = t;
     }
-    let mut infos: Vec<AcctInfo> =
-        (0..j.accounts.len()).map(|_| AcctInfo { own: Balance::new(), visited: false, total: Balance::new(), to_display: false, zero: None }).collect();
+    let mut infos: Vec<AcctInfo> = (0..j.accounts.len())
+        .map(|_| AcctInfo {
+            own: Balance::new(),
+            visited: false,
+            total: Balance::new(),
+            to_display: false,
+            zero: None,
+            cl_own: Balance::new(),
+            cl_total: Balance::new(),
+            latest: None,
+        })
+        .collect();
     let mut grand = Balance::new();
+    let mut grand_cl = Balance::new();
     let (kp, kd, kt) = lot_keep(o);
     for rp in &rps {
         // Totals keep every lot annotation (sort keys see them); display strips them later.
@@ -346,6 +415,16 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
                 continue;
             }
             let _ = grand.add_amount(a);
+            if cleared_mode && rp.post < j.posts.len() {
+                let p = &j.posts[rp.post];
+                if p.state.unwrap_or(j.xacts[p.xact].state) == State::Cleared {
+                    let _ = infos[rp.account].cl_own.add_amount(a);
+                    let _ = grand_cl.add_amount(a);
+                    if infos[rp.account].latest.map_or(true, |d| rp.date > d) {
+                        infos[rp.account].latest = Some(rp.date);
+                    }
+                }
+            }
         }
         infos[rp.account].visited = true;
         if let Value::Amount(a) = &rp.amount {
@@ -419,7 +498,37 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
             continue;
         }
         displayed += 1;
-        let total = disp_bal(&if flat { infos[a].own.clone() } else { infos[a].total.clone() });
+        if cleared_mode {
+            let dw = widths(ctx).date;
+            let (t, c) = if flat { (infos[a].own.clone(), infos[a].cl_own.clone()) } else { (infos[a].total.clone(), infos[a].cl_total.clone()) };
+            disp_bal(&t).print_fit(&mut out, 16, 16, true, false);
+            out.push_str("  ");
+            disp_bal(&c).print_fit(&mut out, 18, 36, true, false);
+            out.push_str("    ");
+            let ds = match infos[a].latest {
+                Some(d) => strftime(&date_format(ctx), d, 0),
+                None => String::new(),
+            };
+            out.push_str(&just(&ds, dw, false));
+            out.push_str("    ");
+            if !flat {
+                for _ in 0..display_ancestors(j, &infos, a) {
+                    out.push_str("  ");
+                }
+            }
+            out.push_str(&partial_name(j, &infos, a, flat));
+            out.push('\n');
+            continue;
+        }
+        let mut total = disp_bal(&if flat { infos[a].own.clone() } else { infos[a].total.clone() });
+        let percent = o.has("percent") && !flat;
+        if percent {
+            let parent = match j.accounts[a].parent {
+                Some(p) => disp_bal(&infos[p].total),
+                None => disp_bal(&grand),
+            };
+            total = percent_of(&total, &parent)?;
+        }
         match &fmt {
             Some(f) => {
                 let spacer = if flat { String::new() } else { "  ".repeat(display_ancestors(j, &infos, a)) };
@@ -427,8 +536,8 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
                 out.push_str(&account_format2(f, &j.accounts[a].full, &part, &spacer, depth_of(j, a), &total, &disp_bal(&infos[a].own))?);
             }
             None => {
-                match (&infos[a].zero, total.is_zero()) {
-                    (Some(z), true) => out.push_str(&just(&z.to_string(), width, true)),
+                match (&infos[a].zero, total.is_zero() && !percent) {
+                    (Some(z), true) =>out.push_str(&just(&z.to_string(), width, true)),
                     _ => total.print_fit(&mut out, width, width, true, true),
                 }
                 out.push_str("  ");
@@ -442,7 +551,16 @@ pub fn cmd_balance(ctx: &Ctx, query: &[String]) -> Out<String> {
             }
         }
     }
-    if displayed > 1 && !o.has("no_total") && !o.has("percent") {
+    if cleared_mode && displayed > 1 && !o.has("no_total") {
+        let dw = widths(ctx).date;
+        out.push_str(&format!("----------------  ------------------    {}\n", "-".repeat(dw.max(0) as usize)));
+        disp_bal(&grand).print_fit(&mut out, 16, 16, true, false);
+        out.push_str("  ");
+        disp_bal(&grand_cl).print_fit(&mut out, 18, 36, true, false);
+        out.push_str("    ");
+        out.push_str(&just("", dw, false));
+        out.push('\n');
+    } else if displayed > 1 && !o.has("no_total") && !o.has("percent") && !cleared_mode {
         match &fmt {
             Some(f) => {
                 if !f.contains("%/") {
@@ -545,7 +663,8 @@ pub fn run_budget(_ctx: &Ctx, _args: &[String], _out: &mut String) -> Out<()> {
 }
 
 /// `cleared`: cleared/uncleared balance report.
-pub fn run_cleared(_ctx: &Ctx, _args: &[String], _out: &mut String) -> Out<()> {
-    not_yet("cmd::cleared")
+pub fn run_cleared(ctx: &Ctx, args: &[String], out: &mut String) -> Out<()> {
+    out.push_str(&balance_report(ctx, args, true)?);
+    Ok(())
 }
 

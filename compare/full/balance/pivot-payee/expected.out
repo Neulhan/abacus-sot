@@ -1,0 +1,25 @@
+           $-685.000
+         EUR -100.00  payee
+            $115.000
+         EUR -100.00    Exchange:Assets:Bank
+            $115.000      Checking
+         EUR -100.00      Savings
+                   0    Grocer
+            $-50.005      Assets:Bank:Checking
+             $50.005      Expenses:Food
+              $7.505        Dining
+             $42.500        Groceries
+           $-800.000    Landlord
+           $-800.000      Assets:Bank:Checking
+           $-800.000      Budget:Rent
+            $800.000      Expenses:Rent
+                   0    Opening
+          $1,000.000
+          EUR 500.00      Assets:Bank
+          $1,000.000        Checking
+          EUR 500.00        Savings
+         $-1,000.000
+         EUR -500.00      Equity:Open
+--------------------
+           $-685.000
+         EUR -100.00

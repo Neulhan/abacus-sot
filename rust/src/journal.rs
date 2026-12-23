@@ -165,7 +165,7 @@ pub struct Account {
     pub children: Vec<usize>,
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Journal {
     pub accounts: Vec<Account>,
     pub acct_map: HashMap<String, usize>,

@@ -1,0 +1,28 @@
+           $1,000.00  Assets:Bank
+          $-1,000.00  Equity:Open
+           $1,714.50  payee:Assign:Assets:Bank
+          $-1,714.50  payee:Assign:Equity:Adj
+          $-2,202.50  payee:Buy stock:Assets:Bank
+             15 AAPL  payee:Buy stock:Assets:Broker
+            10.0 EUR  payee:Cost:A
+             $-12.50  payee:Cost:B
+            10.0 EUR  payee:Cost2:A
+             $-12.50  payee:Cost2:B
+             $-12.00  payee:Eur:Assets:Bank
+            10.5 EUR  payee:Eur:Assets:Euro
+             $-23.50  payee:Shop:Assets:Cash
+              $20.50  payee:Shop:Expenses:Food
+               $3.00  payee:Shop:Expenses:Misc
+               $5.00  payee:Two:A
+              $-5.00  payee:Two:B
+               $5.00  payee:TwoDiff:A
+            -5.0 EUR  payee:TwoDiff:B
+               $5.00  payee:Virt:Assets:A
+              $-5.00  payee:Virt:Assets:B
+               $7.00  payee:Virt:Assets:C
+               $7.00  payee:Virt:Assets:X
+              $-7.00  payee:Virt:Assets:Y
+--------------------
+          $-2,227.50
+             15 AAPL
+            25.5 EUR

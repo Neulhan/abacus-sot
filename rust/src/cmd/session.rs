@@ -727,6 +727,14 @@ impl Shell {
                     Some(j) => j,
                     None => return Err(Stop::Fail("Error: No journal file was specified (please use -f)\n".to_string())),
                 };
+                let pivoted;
+                let j = match o.get("pivot") {
+                    Some(tag) if !o.has("account") => {
+                        pivoted = crate::report::pivot_journal(j, tag);
+                        &pivoted
+                    }
+                    _ => j,
+                };
                 let ctx = Ctx { j, o };
                 match crate::cmd::lookup(&verb) {
                     Some(crate::cmd::Cmd::Report(f)) => f(&ctx, &rest, out).map_err(fail_stop),

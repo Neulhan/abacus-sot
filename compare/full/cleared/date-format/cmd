@@ -1,0 +1,1 @@
+"$ABACUS" -f c.dat cleared --date-format %Y/%m/%d

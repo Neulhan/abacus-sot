@@ -1,0 +1,23 @@
+          $10.00
+        20.0 EUR               $5.00    24-Jan-08    A
+           $5.00                   0                 Assets:A
+          $-5.00                   0                 Assets:B
+         $500.00          $-1,214.50    24-Jan-05    Assets:Bank
+         15 AAPL             15 AAPL    24-Jan-03    Assets:Broker
+           $7.00                   0                 Assets:C
+         $-23.50                   0                 Assets:Cash
+        10.5 EUR            10.5 EUR    24-Jan-05    Assets:Euro
+           $7.00                   0                 Assets:X
+          $-7.00                   0                 Assets:Y
+         $-30.00
+        -5.0 EUR            -5.0 EUR    24-Jan-08    B
+      $-1,714.50                   0                 Equity:Adj
+      $-1,000.00          $-1,000.00    24-Jan-01    Equity:Open
+          $20.50              $20.50    24-Jan-03    Expenses:Food
+           $3.00                   0                 Expenses:Misc
+----------------  ------------------    ---------
+      $-2,227.50
+         15 AAPL
+        25.5 EUR          $-2,189.00
+                             15 AAPL
+                             5.5 EUR             

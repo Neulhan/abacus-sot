@@ -7,13 +7,13 @@
 | 명령 | 상태 | 메모 |
 |---|---|---|
 | print (p) | 옮김 (compare/full/print 20/20) | `--generated`, `-V`, `-M/-D/--subtotal/--collapse/--depth`, `--anon`, `--pivot`, `--date/--account/--payee`, `--sort-xacts`, `expr` 질의는 안 옮김 |
-| balance | 일부 | 빠진 옵션: sot/cases bal-cleared, bal-percent-*, bal-pivot-payee |
+| balance | 일부 | `-%/--percent`, `--pivot TAG` 옮김 (compare/full/balance 14개). 안 한 것: `--pivot` 금액 속성(주석 붙은 금액), `-% -E`, `--pivot-only`, `--account` |
+| cleared | 옮김 (compare/full/cleared 12개) | `-E` 의 0 금액 칸은 원본과 다름 |
 | register | 일부 | reg-average, reg-by-payee, reg-dow, reg-format-fields, reg-gain, reg-sort-amount, register-multi_28 |
 | equity | 안 함 | |
 | csv | 안 함 | |
 | stats | 일부 | 확인 필요 |
 | budget | 안 함 | |
-| cleared | 안 함 | |
 | tags | 안 함 | |
 | prices / pricedb / pricemap | 있음 | 확인 필요 |
 | xml | 안 함 | |

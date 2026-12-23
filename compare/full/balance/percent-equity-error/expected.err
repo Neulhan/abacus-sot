@@ -1,0 +1,5 @@
+While converting $-1,000.000
+EUR -500.00 to an amount:
+While calling function 'percent (<#EXPR scrub(total)>, $-1,000.000
+EUR -500.00)':
+Error: Cannot convert a balance with multiple commodities to an amount
