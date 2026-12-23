@@ -1,0 +1,13 @@
+budget
+bal --budget
+bal --add-budget
+bal --unbudgeted
+budget Food
+budget -p 2024/02
+budget -b 2024/02 -e 2024/04
+budget --flat
+budget Expenses:Fun
+reg --budget
+reg --budget -p 2024/01
+bal --budget -p 2024/02
+budget --empty

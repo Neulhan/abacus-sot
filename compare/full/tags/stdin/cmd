@@ -1,0 +1,1 @@
+"$ABACUS" -f - tags --count < t.dat

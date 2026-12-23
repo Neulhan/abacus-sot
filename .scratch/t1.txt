@@ -1,0 +1,11 @@
+tags
+tags a
+tags --values
+tags --count
+tags --count --values
+tags Food
+tags -p 2024/01/03
+tags Expenses
+tags --head 1
+tags -b 2024/01/05
+tags %a

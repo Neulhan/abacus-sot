@@ -1,0 +1,13 @@
+equity
+equity Savings
+equity Expenses
+equity Assets:Bank
+equity --invert Expenses
+equity -b 2024/02/01
+equity Nothing
+equity -E
+equity Budget
+equity -X EUR
+equity --lots
+equity --depth 2
+equity -M

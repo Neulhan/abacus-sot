@@ -1,0 +1,12 @@
+reg expr 'amount>5'
+bal expr 'amount>5'
+print expr 'amount>5'
+print expr 'amount > 5'
+print --only 'amount>5'
+print --sort-xacts date
+print --sort-xacts
+print Opening or Shop
+print tag a
+print note bal
+print code 101
+print --meta a

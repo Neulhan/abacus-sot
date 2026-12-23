@@ -1,0 +1,12 @@
+cleared
+cleared Expenses
+cleared --flat
+cleared Assets
+cleared -E
+cleared --no-total
+cleared --depth 1
+cleared --date-format %Y/%m/%d
+cleared -p 2024/02
+cleared -V
+cleared --tree
+cleared Nothing

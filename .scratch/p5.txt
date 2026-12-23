@@ -1,0 +1,10 @@
+bal --pivot payee
+bal --pivot payee Shop
+bal --pivot a
+bal --pivot Key
+bal --pivot nothing
+reg --pivot payee
+print --pivot payee
+bal --pivot code
+bal --pivot payee --flat
+bal --pivot payee Food
