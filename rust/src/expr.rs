@@ -445,6 +445,32 @@ impl Parser {
                         *i += 1;
                     }
                 };
+                // parse_quantity: whitespace, a sign, then digits/`.`/`,`/`'`; trailing non-digits and a
+                // sign without digits are given back
+                let quantity_end = |mut i: usize| -> usize {
+                    while i < rest.len() && matches!(rest[i], b' ' | b'\t' | b'\n' | b'\r') {
+                        i += 1;
+                    }
+                    let before_sign = i;
+                    if i < rest.len() && (rest[i] == b'-' || rest[i] == b'+') {
+                        i += 1;
+                    }
+                    let st = i;
+                    let mut j = i;
+                    while j < rest.len() && (rest[j].is_ascii_digit() || matches!(rest[j], b',' | b'.' | b'\'')) {
+                        j += 1;
+                    }
+                    while j > st && !rest[j - 1].is_ascii_digit() {
+                        j -= 1;
+                    }
+                    if j == st {
+                        return before_sign;
+                    }
+                    if j < rest.len() && rest[j] == b'.' {
+                        j += 1;
+                    }
+                    j
+                };
                 let mut i = 0;
                 skip_ws(&mut i);
                 if i < rest.len() && (rest[i] == b'-' || rest[i] == b'+') {
@@ -452,24 +478,27 @@ impl Parser {
                     skip_ws(&mut i);
                 }
                 if i < rest.len() && (rest[i].is_ascii_digit() || rest[i] == b'.') {
-                    while i < rest.len() && (rest[i].is_ascii_digit() || rest[i] == b',' || rest[i] == b'.' || rest[i] == b'\'') {
-                        i += 1;
-                    }
+                    i = quantity_end(i);
                 } else {
                     let mut j = i;
                     if let Ok(sym) = parse_symbol_at(rest, &mut j) {
                         if !sym.is_empty() {
-                            i = j;
-                            // the quantity (or the whitespace in front of it) follows the symbol
-                            skip_ws(&mut i);
-                            while i < rest.len() && (rest[i].is_ascii_digit() || rest[i] == b',' || rest[i] == b'.' || rest[i] == b'\'' || (i == j && rest[i] == b'-')) {
-                                i += 1;
-                            }
+                            i = quantity_end(j);
                         }
                     }
                 }
+                // a quoted symbol without its closing quote (or a trailing backslash) is read to the end
+                let at_end = i >= rest.len()
+                    || m.starts_with("Quoted commodity symbol lacks closing quote")
+                    || m.starts_with("Backslash at end of commodity name");
+                if at_end {
+                    i = rest.len();
+                }
                 self.st.pos = start + i;
                 self.st.clear();
+                if at_end {
+                    self.st.eof = true;
+                }
                 Err(m)
             }
         }
@@ -1970,10 +1999,10 @@ fn call_lambda(func: &P, env: &Env, args: &mut Args, locus: &Locus, depth: usize
     if right.kind == K::Scope {
         let sub = right.scope.borrow().clone().unwrap_or_else(new_tab);
         let bound = env.with(sub).with(args_tab);
-        calc(child(right, false)?, &bound, locus, depth + 1)
+        calc(child(right, false)?, &bound, locus, depth)
     } else {
         let bound = env.with(args_tab);
-        calc(right, &bound, locus, depth + 1)
+        calc(right, &bound, locus, depth)
     }
 }
 
