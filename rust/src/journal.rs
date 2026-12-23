@@ -1486,7 +1486,10 @@ impl Journal {
                                 self.warn_at(&rd.path, line_no, &m);
                             }
                         }
-                        if (self.strict || self.pedantic) && comm_flags(base) & F_KNOWN == 0 {
+                        if (self.strict || self.pedantic)
+                            && comm_flags(base) & F_KNOWN == 0
+                            && !self.commodities_declared.iter().any(|s| *s == comm_base_symbol(a.comm))
+                        {
                             let m = format!("Unknown commodity '{}'", comm_base_symbol(a.comm));
                             if self.pedantic {
                                 bail!(m);
@@ -1638,12 +1641,18 @@ impl Journal {
                                 let ann = self.compute_balance_diff(&amt, post.account, post.virt, cutoff, prev, false);
                                 match balance_to_amount(&ann) {
                                     Ok(a) => a,
-                                    Err(_) => balance_to_amount(&diff).unwrap_or_else(|_| Amount::zero()),
+                                    Err(_) => match balance_to_amount(&diff) {
+                                        Ok(a) => a,
+                                        Err(m) => bail!(m),
+                                    },
                                 }
                             } else {
                                 match balance_to_amount(&diff) {
                                     Ok(a) => a,
-                                    Err(_) => balance_to_amount(&diff.strip_with(false, false, false)).unwrap_or_else(|_| Amount::zero()),
+                                    Err(_) => match balance_to_amount(&diff.strip_with(false, false, false)) {
+                                        Ok(a) => a,
+                                        Err(m) => bail!(m),
+                                    },
                                 }
                             };
                             post.amount = Some(na);
