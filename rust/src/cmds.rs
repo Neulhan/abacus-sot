@@ -546,7 +546,7 @@ pub fn register_rest(ctx: &Ctx, mut rps: Vec<RP>) -> Out<Vec<RP>> {
         }
         let mut out = vec![];
         for (key, g) in groups {
-            for (acct, amt, name) in g.sorted(j) {
+            for (acct, amt, name) in g.sorted_by(j, depth.is_some()) {
                 out.push(RP { post: usize::MAX, xact: usize::MAX - 1, account: acct, date: key.0, amount: amt, total: Value::Void, label: Some(key), acct_name: Some(name) });
             }
         }
@@ -651,9 +651,17 @@ impl BTreeMapAcc {
         self.items.push((a, v.clone()));
     }
     fn sorted(self, j: &Journal) -> Vec<(usize, Value, String)> {
+        self.sorted_by(j, false)
+    }
+    /// `by_index`: collapse_posts keeps its totals in a map keyed by the account pointer, i.e. in creation order
+    fn sorted_by(self, j: &Journal, by_index: bool) -> Vec<(usize, Value, String)> {
         let virts = self.virts;
         let mut v: Vec<(usize, Value, String)> = self.items.into_iter().map(|(a, v)| (a, v, j.accounts[a].full.clone())).collect();
-        v.sort_by(|x, y| x.2.cmp(&y.2));
+        if by_index {
+            v.sort_by(|x, y| x.0.cmp(&y.0));
+        } else {
+            v.sort_by(|x, y| x.2.cmp(&y.2));
+        }
         for it in v.iter_mut() {
             match virts.iter().find(|x| x.0 == it.0).map(|x| x.1) {
                 Some(1) => it.2 = format!("({})", it.2),
@@ -825,8 +833,17 @@ fn render_register_inner2(ctx: &Ctx, rps: Vec<RP>, j: &Journal, o: &crate::opts:
     let amount_latter = 3 + w.date + w.payee + w.account + w.amount + w.prepend;
     let total_latter = 4 + w.date + w.payee + w.account + w.amount + w.total + w.prepend;
     let prepend = o.get("prepend_format").cloned();
+    // -j/-J: the running total keeps the type of a value_t (amount until a second commodity comes)
+    let mut qt: (Balance, bool) = (Balance::new(), false);
     for r in &rps {
         let ab = amt_of(&r.amount);
+        for a in &ab.amounts {
+            if !qt.1 && !qt.0.amounts.is_empty() && qt.0.amounts[0].comm != a.comm && !a.is_realzero() {
+                qt.0.amounts.retain(|x| !x.is_realzero());
+                qt.1 = true;
+            }
+            let _ = qt.0.add_amount(a);
+        }
         if !empty && ab.is_zero() {
             continue;
         }
@@ -842,7 +859,13 @@ fn render_register_inner2(ctx: &Ctx, rps: Vec<RP>, j: &Journal, o: &crate::opts:
         let single_amt = if ab.amounts.len() == 1 { Some(ab.amounts[0].clone()) } else { None };
         if o.has("amount_data") || o.has("total_data") {
             let b = if o.has("amount_data") { &ab } else { &tb };
-            let nz: Vec<&Amount> = b.amounts.iter().filter(|a| !a.is_realzero()).collect();
+            let nz: Vec<&Amount> = if o.has("amount_data") {
+                b.amounts.iter().filter(|a| !a.is_realzero()).collect()
+            } else if qt.0.amounts.len() == 1 {
+                b.amounts.iter().filter(|a| !a.is_realzero()).collect()
+            } else {
+                vec![]
+            };
             let v = if nz.len() == 1 {
                 Value::Amount(Amount::from_ratio(nz[0].num.clone(), nz[0].den.clone(), nz[0].prec, 0))
             } else {
