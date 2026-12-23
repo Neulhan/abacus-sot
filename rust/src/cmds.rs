@@ -262,34 +262,30 @@ pub fn cmd_register(ctx: &Ctx, query: &[String]) -> Out<String> {
     let o = ctx.o;
     let bflags = crate::cmd::balance::budget_flags(o);
     let mut rps = if bflags != 0 { crate::cmd::balance::budget_entries(ctx, query, bflags)? } else { collect(ctx, query, true)? };
-    if o.has("related") {
-        // posts of matched xacts that were not themselves matched
-        let all: Vec<usize> = (0..j.posts.len()).collect();
-        let matched: Vec<usize> = rps.iter().map(|r| r.post).collect();
-        let xacts: Vec<usize> = rps.iter().map(|r| r.xact).collect();
-        let mut out = vec![];
-        for pid in all {
-            let p = &j.posts[pid];
-            if xacts.contains(&p.xact) && (o.has("related_all") || !matched.contains(&pid)) {
-                let a = value_amount(ctx, p);
-                out.push(RP { post: pid, xact: p.xact, account: p.account, date: post_date(j, o, p), amount: Value::Amount(a), total: Value::Void, label: None, acct_name: None });
-            }
-        }
-        rps = out;
-    } else if o.has("related_all") {
-        let xacts: Vec<usize> = rps.iter().map(|r| r.xact).collect();
-        let mut out = vec![];
-        for pid in 0..j.posts.len() {
-            let p = &j.posts[pid];
-            if xacts.contains(&p.xact) {
-                let a = value_amount(ctx, p);
-                out.push(RP { post: pid, xact: p.xact, account: p.account, date: post_date(j, o, p), amount: Value::Amount(a), total: Value::Void, label: None, acct_name: None });
-            }
-        }
-        rps = out;
-    }
+    rps = apply_related(ctx, rps);
     rps = register_rest(ctx, rps)?;
     render_register(ctx, rps)
+}
+
+/// `--related` / `--related-all`: the posts of the matched transactions that were not
+/// themselves matched (or all of them).
+pub fn apply_related(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {
+    let j = ctx.j;
+    let o = ctx.o;
+    if !o.has("related") && !o.has("related_all") {
+        return rps;
+    }
+    let matched: std::collections::HashSet<usize> = rps.iter().map(|r| r.post).collect();
+    let xacts: std::collections::HashSet<usize> = rps.iter().map(|r| r.xact).collect();
+    let mut out = vec![];
+    for pid in 0..j.posts.len() {
+        let p = &j.posts[pid];
+        if xacts.contains(&p.xact) && (o.has("related_all") || !matched.contains(&pid)) {
+            let a = value_amount(ctx, p);
+            out.push(RP { post: pid, xact: p.xact, account: p.account, date: post_date(j, o, p), amount: Value::Amount(a), total: Value::Void, label: None, acct_name: None });
+        }
+    }
+    out
 }
 
 fn revalue_rows(ctx: &Ctx, rps: Vec<RP>) -> Vec<RP> {

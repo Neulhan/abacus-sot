@@ -458,6 +458,11 @@ fn local_to_utc(local: i64) -> i64 {
     }
 }
 
+/// `std::mktime` of local midnight on `d`.
+pub fn mktime_date(d: Date) -> i64 {
+    local_to_utc(d.0 as i64 * 86400)
+}
+
 pub fn real_now() -> DateTime {
     let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     let local = t + tz().offset_at(t) as i64;

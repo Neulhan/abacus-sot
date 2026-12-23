@@ -1,0 +1,18 @@
+(("" 1 (26001 33264 0) "A1" "Opening Balance"
+  (2 "Assets:Bank:Checking" "$1,000.00" t)
+  (3 "Equity:Opening" "$-1,000.00" t))
+ ("" 5 (26006 51184 0) nil "Grocery Store"
+  (6 "Expenses:Food" "$45.20" nil " kind: fresh")
+  (7 "Assets:Bank:Checking" "$-45.20" nil))
+ ("" 9 (26013 24432 0) "B2" "Electric Company"
+  (10 "Expenses:Utilities" "$80.00" nil " kind: power")
+  (11 "Assets:Bank:Checking" "$-80.00" nil))
+ ("" 13 (26026 36464 0) nil "Grocery Store"
+  (14 "Expenses:Food" "$52.75" nil " kind: frozen")
+  (15 "Assets:Bank:Checking" "$-52.75" nil))
+ ("" 17 (26042 24688 0) nil "Landlord"
+  (18 "Expenses:Rent" "$900.00" nil)
+  (19 "Assets:Bank:Checking" "$-900.00" nil))
+ ("" 21 (26054 15856 0) nil "Cafe Nero"
+  (22 "Expenses:Food:Dining" "$6.50" nil)
+  (23 "Assets:Cash" "$-6.50" nil)))

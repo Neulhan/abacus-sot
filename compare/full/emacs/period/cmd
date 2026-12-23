@@ -1,0 +1,1 @@
+"$ABACUS" -f - emacs -b 2024/02/01 < c.dat

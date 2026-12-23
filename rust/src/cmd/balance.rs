@@ -611,6 +611,7 @@ pub fn balance_report(ctx: &Ctx, query: &[String], mode: Mode) -> Out<String> {
     let budget_mode = mode == Mode::Budget;
     let bflags = if budget_mode { budget_flags(o) | if budget_flags(o) == 0 { BUDGETED } else { 0 } } else { budget_flags(o) };
     let rps = if bflags != 0 { budget_entries(ctx, query, bflags)? } else { collect(ctx, query, false)? };
+    let rps = crate::cmds::apply_related(ctx, rps);
     let flat = o.has("flat");
     let empty = o.has("empty");
     if let Some(t) = o.get("total") {

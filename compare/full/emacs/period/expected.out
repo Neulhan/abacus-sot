@@ -1,0 +1,6 @@
+(("" 17 (26042 57088 0) nil "Landlord"
+  (18 "Expenses:Rent" "$900.00" nil)
+  (19 "Assets:Bank:Checking" "$-900.00" nil))
+ ("" 21 (26054 48256 0) nil "Cafe Nero"
+  (22 "Expenses:Food:Dining" "$6.50" nil)
+  (23 "Assets:Cash" "$-6.50" nil)))

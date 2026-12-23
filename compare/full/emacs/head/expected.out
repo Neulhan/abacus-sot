@@ -1,0 +1,9 @@
+(("" 1 (26002 128 0) "A1" "Opening Balance"
+  (2 "Assets:Bank:Checking" "$1,000.00" t)
+  (3 "Equity:Opening" "$-1,000.00" t))
+ ("" 5 (26007 18048 0) nil "Grocery Store"
+  (6 "Expenses:Food" "$45.20" nil " kind: fresh")
+  (7 "Assets:Bank:Checking" "$-45.20" nil))
+ ("" 9 (26013 56832 0) "B2" "Electric Company"
+  (10 "Expenses:Utilities" "$80.00" nil " kind: power")
+  (11 "Assets:Bank:Checking" "$-80.00" nil)))

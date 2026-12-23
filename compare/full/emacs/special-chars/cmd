@@ -1,0 +1,5 @@
+"$ABACUS" -f - emacs <<'EOF'
+2024/01/01 Say "hi" \ there
+    Expenses:Food     $10  ; a "note"
+    Assets:Cash
+EOF

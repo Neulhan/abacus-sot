@@ -1,0 +1,23 @@
+2024/01/01 * (A1) Opening Balance
+    Assets:Bank:Checking     $1,000.00
+    Equity:Opening
+
+2024/01/05 Grocery Store  ; shopping :weekly:
+    Expenses:Food     $45.20  ; kind: fresh
+    Assets:Bank:Checking
+
+2024/01/10 (B2) Electric Company  ; bill :monthly:
+    Expenses:Utilities     $80.00  ; kind: power
+    Assets:Bank:Checking
+
+2024/01/20 Grocery Store
+    Expenses:Food     $52.75  ; kind: frozen
+    Assets:Bank:Checking
+
+2024/02/01 Landlord  ; rent for february
+    Expenses:Rent     $900.00
+    Assets:Bank:Checking
+
+2024/02/10 Cafe Nero
+    Expenses:Food:Dining     $6.50
+    Assets:Cash

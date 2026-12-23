@@ -1,0 +1,16 @@
+(("" 5 (26002 128 0) nil "Opening"
+  (6 "Assets:Bank:Checking" "$1,000.000" t)
+  (7 "Assets:Bank:Savings" "EUR 500.00" t)
+  (8 "Equity:Open" "$-1,000.000" t)
+  (8 "Equity:Open" "EUR -500.00" t))
+ ("" 10 (26020 30080 0) nil "Grocer"
+  (11 "Expenses:Food:Groceries" "$42.500" nil " :tag1:")
+  (12 "Expenses:Food:Dining" "$7.505" nil)
+  (13 "Assets:Bank:Checking" "$-50.005" nil))
+ ("" 15 (26054 48256 0) "7" "Landlord"
+  (16 "Expenses:Rent" "$800.000" nil)
+  (17 "Assets:Bank:Checking" "$-800.000" nil)
+  (18 "Budget:Rent" "$-800.000" nil))
+ ("" 20 (26086 24704 0) nil "Exchange"
+  (21 "Assets:Bank:Savings" "EUR -100.00 {$1.150} [2024/03/05]" nil "$-115.000")
+  (22 "Assets:Bank:Checking" "$115.000" nil)))

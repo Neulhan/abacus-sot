@@ -1,0 +1,1 @@
+TZ=Asia/Tokyo "$ABACUS" -f - emacs < c.dat

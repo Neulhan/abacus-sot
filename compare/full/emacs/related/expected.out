@@ -1,0 +1,6 @@
+(("" 5 (26007 18048 0) nil "Grocery Store"
+  (7 "Assets:Bank:Checking" "$-45.20" nil))
+ ("" 13 (26027 3328 0) nil "Grocery Store"
+  (15 "Assets:Bank:Checking" "$-52.75" nil))
+ ("" 21 (26054 48256 0) nil "Cafe Nero"
+  (23 "Assets:Cash" "$-6.50" nil)))

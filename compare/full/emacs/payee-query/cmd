@@ -1,0 +1,1 @@
+"$ABACUS" -f - emacs @Grocery < c.dat
