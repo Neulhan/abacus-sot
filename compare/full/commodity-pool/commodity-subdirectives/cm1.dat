@@ -1,0 +1,21 @@
+commodity $
+    format $1,000.00
+    note US dollar
+    nomarket
+
+commodity EUR
+    format 1.000,000 EUR
+    alias E
+    alias "euro"
+
+commodity GBP
+    default
+
+2024/01/01 a
+    Assets:A      5 E
+    Assets:B     12,5 euro
+    Equity
+
+2024/01/02 b
+    Assets:A      100 GBP
+    Equity

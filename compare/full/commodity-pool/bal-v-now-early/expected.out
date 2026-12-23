@@ -1,0 +1,14 @@
+               1 BTC
+              50 EUR
+             100 GBP
+            1000 JPY  Assets
+               1 BTC    A
+             100 GBP    B
+              50 EUR    C
+            1000 JPY    D
+              -1 BTC
+             -50 EUR
+            -100 GBP
+           -1000 JPY  Equity
+--------------------
+                   0

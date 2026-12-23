@@ -1,0 +1,2 @@
+While parsing file "", line 2:
+Error: commodity directive symbol EUR and format directive symbol USD should be the same

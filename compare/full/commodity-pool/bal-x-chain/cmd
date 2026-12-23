@@ -1,0 +1,1 @@
+"$ABACUS" -f chain.dat bal -X GBP; "$ABACUS" -f chain.dat bal -V; "$ABACUS" -f chain.dat bal -X JPY

@@ -1,0 +1,1 @@
+"$ABACUS" -f tie2.dat bal -X JPY; "$ABACUS" -f tie2.dat bal -X GBP --now 2024/01/04
