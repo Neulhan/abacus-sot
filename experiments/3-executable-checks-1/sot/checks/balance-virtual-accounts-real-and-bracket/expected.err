@@ -1,0 +1,12 @@
+While parsing file "WORK/b.dat", line 5:
+While balancing transaction from "WORK/b.dat", lines 1-5:
+> 2024-01-01 V
+>     Assets:Cash   $100
+>     Income:Gift
+>     [Assets:Reserved]   $20
+>     [Assets:Free]   $-19
+Unbalanced remainder is:
+                  $1
+Amount to balance against:
+                $120
+Error: Transaction does not balance

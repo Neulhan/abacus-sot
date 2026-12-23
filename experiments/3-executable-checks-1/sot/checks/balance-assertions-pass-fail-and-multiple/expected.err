@@ -1,0 +1,10 @@
+While parsing file "WORK/b.dat", line 2:
+While parsing posting:
+  A   $10 = $11
+            ^^^
+Error: Balance assertion off by $1 (expected to see $10)
+While parsing file "WORK/d.dat", line 5:
+While parsing posting:
+  A   $0 = $11
+           ^^^
+Error: Balance assertion off by $1 (expected to see $10)

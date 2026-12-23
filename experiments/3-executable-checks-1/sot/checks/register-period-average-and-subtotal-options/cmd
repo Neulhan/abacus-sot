@@ -1,0 +1,4 @@
+# 기간 묶음에 -A·-T·--subtotal·--empty·--no-total 을 겹칠 때 줄 수와 값을 틀리게 하는 구현을 잡는다.
+for o in "-M -A" "-M -T" "-M --subtotal" "-M -E" "-M --no-total" "-W -A" "-Y -A -T" "--subtotal" "-M --depth 2" "-M --depth 1 --subtotal" "-M Expenses" "-M -r Rent" "-D -b 2024-01-14 -e 2024-01-17 -E"; do
+  echo "== $o"; eval "\"\$ABACUS\" -f a.dat reg $o --columns=90"; echo "rc=$?"
+done

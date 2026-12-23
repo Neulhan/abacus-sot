@@ -1,0 +1,4 @@
+# payee·note·meta 질의어로 거래를 고르는 규칙과 메타데이터 태그 해석을 틀리게 하는 구현을 잡는다.
+for q in "payee Alpha" "@Alpha" "%proj" "%proj=x" "tag proj" "meta proj=x" "note memo" "expr \"has_tag(\\\"proj\\\")\"" "payee Al and Food" "not payee Alpha"; do
+  echo "== $q"; eval "\"\$ABACUS\" -f a.dat bal --flat $q"; echo "rc=$?"
+done

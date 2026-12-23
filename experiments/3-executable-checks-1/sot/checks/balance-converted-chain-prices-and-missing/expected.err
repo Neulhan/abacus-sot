@@ -1,0 +1,5 @@
+While parsing value expression:
+  __tmp_total_expr=(total_expr=(total);total_expr=(--flat);total_expr);__tmp_total_expr
+                                                    ^
+While calling function 'market (<#EXPR display_total>, <#EXPR value_date>, <#EXPR exchange>)':
+Error: - operator not followed by argument

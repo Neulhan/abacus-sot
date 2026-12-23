@@ -1,0 +1,35 @@
+      $1,234,567.891  A:Dollar
+        1.234,50 EUR  A:Euro
+             3.5 CHF  A:Prefix
+          5 MY STOCK  A:Quoted
+            10.0 CHF  A:Suffix
+     $-1,234,567.891
+           -13.5 CHF
+       -1.234,50 EUR
+         -5 MY STOCK  Equity
+--------------------
+                   0
+24-Jan-01 Mixed                 A:Dollar               $1,234,567.891 $1,234,567.891
+                                A:Euro                 1.234,50 EUR $1,234,567.891
+                                                                    1.234,50 EUR
+                                A:Suffix                   10.0 CHF $1,234,567.891
+                                                                        10.0 CHF
+                                                                    1.234,50 EUR
+                                A:Prefix                    3.5 CHF $1,234,567.891
+                                                                        13.5 CHF
+                                                                    1.234,50 EUR
+                                A:Quoted                 5 MY STOCK $1,234,567.891
+                                                                        13.5 CHF
+                                                                    1.234,50 EUR
+                                                                      5 MY STOCK
+                                Equity                 $-1,234,567.891     13.5 CHF
+                                                                    1.234,50 EUR
+                                                                      5 MY STOCK
+                                Equity                    -13.5 CHF 1.234,50 EUR
+                                                                      5 MY STOCK
+                                Equity                 -1.234,50 EUR   5 MY STOCK
+                                Equity                  -5 MY STOCK            0
+"MY STOCK"
+$
+CHF
+EUR

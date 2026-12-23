@@ -1,0 +1,4 @@
+# 예산(~) 거래와 --budget 의 별도 열 계산을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal --budget; echo "rc=$?"
+"$ABACUS" -f a.dat bal --budget -M; echo "rc=$?"
+"$ABACUS" -f a.dat reg --forecast-while "date < [2024-04-01]" --now 2024-01-31 Rent; echo "rc=$?"

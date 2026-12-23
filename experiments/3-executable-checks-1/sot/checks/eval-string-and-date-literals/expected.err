@@ -1,0 +1,10 @@
+While evaluating value expression:
+  min(3.2)
+  ^^^^^^^^
+While calling function 'min 3.2':
+Error: Too few arguments to function
+While evaluating value expression:
+  max(3.2)
+  ^^^^^^^^
+While calling function 'max 3.2':
+Error: Too few arguments to function

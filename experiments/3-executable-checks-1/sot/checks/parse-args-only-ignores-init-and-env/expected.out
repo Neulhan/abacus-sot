@@ -1,0 +1,11 @@
+                  $1  Assets:X
+                 $-1  Income:Y
+--------------------
+                   0
+== args-only
+                  $1  Assets:X
+                 $-1  Income:Y
+--------------------
+                   0
+== bad init
+rc=1

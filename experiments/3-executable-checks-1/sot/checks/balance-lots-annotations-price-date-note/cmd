@@ -1,0 +1,7 @@
+# 수량 뒤 {…} [...] (…) 주석(원가·날짜·태그)이 통화 구분과 환산에 쓰이는 방식을 틀리게 하는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A -f a.dat bal --flat
+A -f a.dat bal --flat --lots
+A -f a.dat bal --flat -B
+A -f a.dat bal --flat -V --now 2024-06-01
+A -f a.dat reg --lots; echo "rc=$?"

@@ -1,0 +1,113 @@
+== -V
+24-Jan-10 Buy                   Assets:Broker             USD 360.0    USD 360.0
+                                Assets:Cash              USD -360.0            0
+24-Feb-01 Commodities revalued  <Revalued>                 USD 40.0     USD 40.0
+24-Feb-10 Euro                  Assets:Wallet              USD 55.0     USD 95.0
+                                Assets:Cash               USD -55.0     USD 40.0
+24-Mar-01 Commodities revalued  <Revalued>                  USD 5.0     USD 45.0
+24-Apr-10 Commodities revalued  <Revalued>                USD 120.0    USD 165.0
+24-Apr-10 Sell                  Assets:Broker            USD -260.0    USD -95.0
+                                Assets:Cash               USD 260.0    USD 165.0
+24-May-01 Commodities revalued  <Revalued>                 USD 40.0    USD 205.0
+rc=0
+== -X USD
+24-Jan-10 Buy                   Assets:Broker             USD 360.0    USD 360.0
+                                Assets:Cash              USD -360.0            0
+24-Feb-01 Commodities revalued  <Revalued>                 USD 40.0     USD 40.0
+24-Feb-10 Euro                  Assets:Wallet              USD 55.0     USD 95.0
+                                Assets:Cash               USD -55.0     USD 40.0
+24-Mar-01 Commodities revalued  <Revalued>                  USD 5.0     USD 45.0
+24-Apr-10 Commodities revalued  <Revalued>                USD 120.0    USD 165.0
+24-Apr-10 Sell                  Assets:Broker            USD -260.0    USD -95.0
+                                Assets:Cash               USD 260.0    USD 165.0
+24-May-01 Commodities revalued  <Revalued>                 USD 40.0    USD 205.0
+rc=0
+== -X EUR
+24-Jan-10 Buy                   Assets:Broker               EUR 327      EUR 327
+                                Assets:Cash                EUR -327            0
+24-Feb-10 Commodities revalued  <Revalued>                   EUR 36       EUR 36
+24-Feb-10 Euro                  Assets:Wallet                EUR 50       EUR 86
+                                Assets:Cash                 EUR -50       EUR 36
+24-Mar-01 Commodities revalued  <Revalued>                    EUR 1       EUR 38
+24-Apr-10 Sell                  <Adjustment>                EUR 100      EUR 138
+                                Assets:Broker              EUR -217      EUR -79
+                                Assets:Cash                 EUR 217      EUR 138
+24-Jun-01 Commodities revalued  <Revalued>                   EUR 33      EUR 171
+rc=0
+== -B
+24-Jan-10 Buy                   Assets:Broker             USD 360.0    USD 360.0
+                                Assets:Cash              USD -360.0            0
+24-Feb-10 Euro                  Assets:Wallet              USD 55.0     USD 55.0
+                                Assets:Cash               USD -55.0            0
+24-Apr-10 Sell                  Assets:Broker            USD -260.0   USD -260.0
+                                Assets:Cash               USD 260.0            0
+rc=0
+== -H
+24-Jan-10 Buy                   Assets:Broker             USD 360.0    USD 360.0
+                                Assets:Cash              USD -360.0            0
+24-Feb-10 Euro                  Assets:Wallet              USD 55.0     USD 55.0
+                                Assets:Cash               USD -55.0            0
+24-Apr-10 Sell                  Assets:Broker            USD -260.0   USD -260.0
+                                Assets:Cash               USD 260.0            0
+rc=0
+== --market
+24-Jan-10 Buy                   Assets:Broker             USD 360.0    USD 360.0
+                                Assets:Cash              USD -360.0            0
+24-Feb-01 Commodities revalued  <Revalued>                 USD 40.0     USD 40.0
+24-Feb-10 Euro                  Assets:Wallet              USD 55.0     USD 95.0
+                                Assets:Cash               USD -55.0     USD 40.0
+24-Mar-01 Commodities revalued  <Revalued>                  USD 5.0     USD 45.0
+24-Apr-10 Commodities revalued  <Revalued>                USD 120.0    USD 165.0
+24-Apr-10 Sell                  Assets:Broker            USD -260.0    USD -95.0
+                                Assets:Cash               USD 260.0    USD 165.0
+24-May-01 Commodities revalued  <Revalued>                 USD 40.0    USD 205.0
+rc=0
+== -V -M
+24-Jan-01 - 24-Jan-31  Assets:Broker               USD 360.0    USD 360.0
+                       Assets:Cash                USD -360.0            0
+24-Feb-01 Commoditie.. <Revalued>                   USD 40.0     USD 40.0
+24-Feb-01 - 24-Feb-29  Assets:Cash                 USD -55.0    USD -15.0
+                       Assets:Wallet                USD 55.0     USD 40.0
+24-Mar-01 Commoditie.. <Revalued>                    USD 5.0     USD 45.0
+24-Apr-10 Commoditie.. <Revalued>                  USD 120.0    USD 165.0
+24-Apr-01 - 24-Apr-30  Assets:Broker              USD -260.0    USD -95.0
+                       Assets:Cash                 USD 260.0    USD 165.0
+24-May-01 Commoditie.. <Revalued>                   USD 40.0    USD 205.0
+rc=0
+== -X USD -T
+rc=1
+== --unrealized
+24-Jan-10 Buy                   Assets:Broker                4 AAPL       4 AAPL
+                                Assets:Cash              USD -360.0       4 AAPL
+                                                                      USD -360.0
+24-Feb-10 Euro                  Assets:Wallet                EUR 50       4 AAPL
+                                                                          EUR 50
+                                                                      USD -360.0
+                                Assets:Cash               USD -55.0       4 AAPL
+                                                                          EUR 50
+                                                                      USD -415.0
+24-Apr-10 Sell                  Assets:Broker               -2 AAPL       2 AAPL
+                                                                          EUR 50
+                                                                      USD -415.0
+                                Assets:Cash               USD 260.0       2 AAPL
+                                                                          EUR 50
+                                                                      USD -155.0
+rc=0
+== -V --lots
+24-Jan-10 Buy                   Assets:Broker             USD 360.0    USD 360.0
+                                Assets:Cash              USD -360.0            0
+24-Feb-01 Commodities revalued  <Revalued>                 USD 40.0     USD 40.0
+24-Feb-10 Euro                  Assets:Wallet              USD 55.0     USD 95.0
+                                Assets:Cash               USD -55.0     USD 40.0
+24-Mar-01 Commodities revalued  <Revalued>                  USD 5.0     USD 45.0
+24-Apr-10 Commodities revalued  <Revalued>                USD 120.0    USD 165.0
+24-Apr-10 Sell                  Assets:Broker            USD -260.0    USD -95.0
+                                Assets:Cash               USD 260.0    USD 165.0
+24-May-01 Commodities revalued  <Revalued>                 USD 40.0    USD 205.0
+rc=0
+== --gain
+24-Feb-01 Commodities revalued  <Revalued>                 USD 40.0     USD 40.0
+24-Mar-01 Commodities revalued  <Revalued>                  USD 5.0     USD 45.0
+24-Apr-10 Commodities revalued  <Revalued>                USD 120.0    USD 165.0
+24-May-01 Commodities revalued  <Revalued>                 USD 40.0    USD 205.0
+rc=0

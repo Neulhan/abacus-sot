@@ -1,0 +1,4 @@
+# D 지시어와 통화 없는 수가 통화 있는 수와 섞일 때 규칙을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal --flat
+"$ABACUS" -f a.dat reg
+"$ABACUS" -f b.dat bal --flat; echo "rc=$?"

@@ -1,0 +1,6 @@
+# P 지시어의 날짜 선택(같은 날·미래·순서 뒤섞임)을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal -V --flat --now 2024-02-15
+"$ABACUS" -f a.dat bal -V --flat --now 2024-03-01
+"$ABACUS" -f a.dat bal -V --flat --now 2023-12-31
+"$ABACUS" -f a.dat bal -X EUR --flat --now 2024-03-01
+"$ABACUS" -f a.dat reg -V --now 2024-03-01

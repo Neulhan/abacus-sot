@@ -1,0 +1,124 @@
+== 2024
+24-Jan-01 NY                    A                                $2           $2
+                                B                               $-2            0
+24-Feb-01 Feb1                  A                                $3           $3
+                                B                               $-3            0
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+24-Feb-29 Leap                  A                                $6           $6
+                                B                               $-6            0
+24-Mar-01 Mar1                  A                                $7           $7
+                                B                               $-7            0
+rc=0
+== 2024-02
+24-Feb-01 Feb1                  A                                $3           $3
+                                B                               $-3            0
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+24-Feb-29 Leap                  A                                $6           $6
+                                B                               $-6            0
+rc=0
+== 2024/02/10
+rc=0
+== from 2024-02-01 to 2024-03-01
+24-Feb-01 Feb1                  A                                $3           $3
+                                B                               $-3            0
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+24-Feb-29 Leap                  A                                $6           $6
+                                B                               $-6            0
+rc=0
+== from 2024-02-01
+24-Feb-01 Feb1                  A                                $3           $3
+                                B                               $-3            0
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+24-Feb-29 Leap                  A                                $6           $6
+                                B                               $-6            0
+24-Mar-01 Mar1                  A                                $7           $7
+                                B                               $-7            0
+rc=0
+== to 2024-02-01
+23-Dec-31 YE                    A                                $1           $1
+                                B                               $-1            0
+24-Jan-01 NY                    A                                $2           $2
+                                B                               $-2            0
+rc=0
+== this month
+24-Feb-01 Feb1                  A                                $3           $3
+                                B                               $-3            0
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+24-Feb-29 Leap                  A                                $6           $6
+                                B                               $-6            0
+rc=0
+== last month
+24-Jan-01 NY                    A                                $2           $2
+                                B                               $-2            0
+rc=0
+== next month
+24-Mar-01 Mar1                  A                                $7           $7
+                                B                               $-7            0
+rc=0
+== this year
+24-Jan-01 NY                    A                                $2           $2
+                                B                               $-2            0
+24-Feb-01 Feb1                  A                                $3           $3
+                                B                               $-3            0
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+24-Feb-29 Leap                  A                                $6           $6
+                                B                               $-6            0
+24-Mar-01 Mar1                  A                                $7           $7
+                                B                               $-7            0
+rc=0
+== last year
+23-Dec-31 YE                    A                                $1           $1
+                                B                               $-1            0
+rc=0
+== this week
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+rc=0
+== last week
+rc=0
+== yesterday
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+rc=0
+== today
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+rc=0
+== tomorrow
+rc=0
+== 2024-02-29 to 2024-03-01
+23-Dec-31 YE                    A                                $1           $1
+                                B                               $-1            0
+24-Jan-01 NY                    A                                $2           $2
+                                B                               $-2            0
+24-Feb-01 Feb1                  A                                $3           $3
+                                B                               $-3            0
+24-Feb-14 Feb14                 A                                $4           $4
+                                B                               $-4            0
+24-Feb-15 Today                 A                                $5           $5
+                                B                               $-5            0
+24-Feb-29 Leap                  A                                $6           $6
+                                B                               $-6            0
+rc=0
+== bogus period
+rc=1

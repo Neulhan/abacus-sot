@@ -1,0 +1,92 @@
+== -M -A
+24-Jan-01 - 24-Jan-31  Assets:Bank:Checking              $1800.00       $1800.00
+                       Assets:Cash                        $-42.75        $-42.75
+                       Expenses:Food:Dinner                $30.25         $30.25
+                       Expenses:Food:Lunch                 $12.50         $12.50
+                       Expenses:Housing:Rent             $1200.00       $1200.00
+                       Income:Salary                    $-3000.00      $-3000.00
+24-Feb-01 - 24-Feb-29  Assets:Cash                          $5.00        $-18.88
+                       Expenses:Food:Lunch                 $-5.00          $3.75
+rc=0
+== -M -T
+rc=1
+== -M --subtotal
+24-Jan-01 - 24-Feb-29  Assets:Bank:Checking              $1800.00       $1800.00
+                       Assets:Cash                        $-37.75       $1762.25
+                       Expenses:Food:Dinner                $30.25       $1792.50
+                       Expenses:Food:Lunch                  $7.50       $1800.00
+                       Expenses:Housing:Rent             $1200.00       $3000.00
+                       Income:Salary                    $-3000.00              0
+rc=0
+== -M -E
+24-Jan-01 - 24-Jan-31  Assets:Bank:Checking              $1800.00       $1800.00
+                       Assets:Cash                        $-42.75       $1757.25
+                       Expenses:Food:Dinner                $30.25       $1787.50
+                       Expenses:Food:Lunch                 $12.50       $1800.00
+                       Expenses:Housing:Rent             $1200.00       $3000.00
+                       Income:Salary                    $-3000.00              0
+24-Feb-01 - 24-Feb-29  Assets:Cash                          $5.00          $5.00
+                       Expenses:Food:Lunch                 $-5.00              0
+rc=0
+== -M --no-total
+24-Jan-01 - 24-Jan-31  Assets:Bank:Checking              $1800.00       $1800.00
+                       Assets:Cash                        $-42.75       $1757.25
+                       Expenses:Food:Dinner                $30.25       $1787.50
+                       Expenses:Food:Lunch                 $12.50       $1800.00
+                       Expenses:Housing:Rent             $1200.00       $3000.00
+                       Income:Salary                    $-3000.00              0
+24-Feb-01 - 24-Feb-29  Assets:Cash                          $5.00          $5.00
+                       Expenses:Food:Lunch                 $-5.00              0
+rc=0
+== -W -A
+23-Dec-31 - 24-Jan-06  Assets:Bank:Checking              $3000.00       $3000.00
+                       Income:Salary                    $-3000.00      $-3000.00
+24-Jan-07 - 24-Jan-13  Assets:Bank:Checking             $-1200.00        $900.00
+                       Expenses:Housing:Rent             $1200.00        $600.00
+24-Jan-14 - 24-Jan-20  Assets:Cash                        $-42.75        $-14.25
+                       Expenses:Food:Dinner                $30.25         $10.08
+                       Expenses:Food:Lunch                 $12.50          $4.17
+24-Jan-21 - 24-Jan-27  <None>                                   0              0
+24-Jan-28 - 24-Feb-03  Assets:Cash                          $5.00         $-7.55
+                       Expenses:Food:Lunch                 $-5.00          $1.50
+rc=0
+== -Y -A -T
+rc=1
+== --subtotal
+24-Jan-05 - 24-Feb-01             Assets:Bank:Checking             $1800.00       $1800.00
+                                  Assets:Cash                       $-37.75       $1762.25
+                                  Expenses:Food:Dinner               $30.25       $1792.50
+                                  Expenses:Food:Lunch                 $7.50       $1800.00
+                                  Expenses:Housing:Rent            $1200.00       $3000.00
+                                  Income:Salary                   $-3000.00              0
+rc=0
+== -M --depth 2
+24-Jan-01 - 24-Jan-31  Assets:Bank                       $1800.00       $1800.00
+                       Income:Salary                    $-3000.00      $-1200.00
+                       Expenses:Housing                  $1200.00              0
+                       Expenses:Food                       $42.75         $42.75
+                       Assets:Cash                        $-42.75              0
+24-Feb-01 - 24-Feb-29  Expenses:Food                       $-5.00         $-5.00
+                       Assets:Cash                          $5.00              0
+rc=0
+== -M --depth 1 --subtotal
+24-Jan-01 - 24-Feb-29  Assets                            $1762.25       $1762.25
+                       Income                           $-3000.00      $-1237.75
+                       Expenses                          $1237.75              0
+rc=0
+== -M Expenses
+24-Jan-01 - 24-Jan-31  Expenses:Food:Dinner                $30.25         $30.25
+                       Expenses:Food:Lunch                 $12.50         $42.75
+                       Expenses:Housing:Rent             $1200.00       $1242.75
+24-Feb-01 - 24-Feb-29  Expenses:Food:Lunch                 $-5.00       $1237.75
+rc=0
+== -M -r Rent
+24-Jan-01 - 24-Jan-31  Assets:Bank:Checking             $-1200.00      $-1200.00
+rc=0
+== -D -b 2024-01-14 -e 2024-01-17 -E
+24-Jan-14 - 24-Jan-14  <None>                                   0              0
+24-Jan-15 - 24-Jan-15  Assets:Cash                        $-42.75        $-42.75
+                       Expenses:Food:Dinner                $30.25        $-12.50
+                       Expenses:Food:Lunch                 $12.50              0
+24-Jan-16 - 24-Jan-16  <None>                                   0              0
+rc=0

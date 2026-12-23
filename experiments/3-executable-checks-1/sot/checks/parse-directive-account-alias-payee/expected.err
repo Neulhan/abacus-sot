@@ -1,0 +1,60 @@
+While parsing file "WORK/a.dat", line 17:
+While balancing transaction from "WORK/a.dat", lines 15-17:
+> 2024-01-03 Declared Payee
+>     food    $2.00
+>     [Assets:Virtual]
+Unbalanced remainder is:
+               $2.00
+Amount to balance against:
+               $2.00
+Error: Transaction does not balance
+While parsing file "WORK/a.dat", line 17:
+While balancing transaction from "WORK/a.dat", lines 15-17:
+> 2024-01-03 Declared Payee
+>     food    $2.00
+>     [Assets:Virtual]
+Unbalanced remainder is:
+               $2.00
+Amount to balance against:
+               $2.00
+Error: Transaction does not balance
+While parsing file "WORK/a.dat", line 17:
+While balancing transaction from "WORK/a.dat", lines 15-17:
+> 2024-01-03 Declared Payee
+>     food    $2.00
+>     [Assets:Virtual]
+Unbalanced remainder is:
+               $2.00
+Amount to balance against:
+               $2.00
+Error: Transaction does not balance
+While parsing file "WORK/a.dat", line 10:
+While parsing posting:
+  food          $5.00
+                ^^^^^
+Error: Unknown commodity '$'
+While parsing file "WORK/a.dat", line 13:
+While parsing posting:
+  Expenses:Undeclared  $1.00
+
+Error: Unknown account 'Expenses:Undeclared'
+While parsing file "WORK/a.dat", line 16:
+While parsing posting:
+  food    $2.00
+          ^^^^^
+Error: Unknown commodity '$'
+Warning: "WORK/a.dat", line 10: Unknown commodity '$'
+Warning: "WORK/a.dat", line 13: Unknown account 'Expenses:Undeclared'
+Warning: "WORK/a.dat", line 13: Unknown commodity '$'
+Warning: "WORK/a.dat", line 16: Unknown commodity '$'
+Warning: "WORK/a.dat", line 17: Unknown account 'Assets:Virtual'
+While parsing file "WORK/a.dat", line 17:
+While balancing transaction from "WORK/a.dat", lines 15-17:
+> 2024-01-03 Declared Payee
+>     food    $2.00
+>     [Assets:Virtual]
+Unbalanced remainder is:
+               $2.00
+Amount to balance against:
+               $2.00
+Error: Transaction does not balance

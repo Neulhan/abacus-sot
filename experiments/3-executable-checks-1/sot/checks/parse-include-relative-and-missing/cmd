@@ -1,0 +1,6 @@
+# include 의 상대 경로 기준과 없는 파일 오류를 틀리게 하는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A -f main.dat bal
+echo "rc=$?"
+A -f bad.dat bal
+echo "rc=$?"

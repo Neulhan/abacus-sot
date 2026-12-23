@@ -1,0 +1,5 @@
+# --now 의 날짜 해석과 today·now 출력 형식을 틀리게 하는 구현을 잡는다.
+"$ABACUS" --now "2024-02-29 23:59:59" eval "today"
+"$ABACUS" --now "2024-02-29 23:59:59" eval "now"
+"$ABACUS" --now "2024-02-29 23:59:59" eval "today + 1"
+"$ABACUS" --now "2023-02-29" eval "today"; echo "rc=$?"

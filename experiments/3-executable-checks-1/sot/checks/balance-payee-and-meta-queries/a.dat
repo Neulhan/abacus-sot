@@ -1,0 +1,10 @@
+2024-01-01 Alpha Shop ; memo here
+    ; proj: x
+    Expenses:Food   $5
+    Assets:Cash
+2024-01-02 Beta Shop
+    Expenses:Food   $7 ; proj: y
+    Assets:Cash
+2024-01-03 Alphabet
+    Expenses:Misc   $9 ; :proj:
+    Assets:Cash

@@ -1,0 +1,17 @@
+alias chk=Assets:Bank:Checking
+alias food=Expenses:Food
+account Assets:Bank:Checking
+    note primary
+    alias checking
+account Unused:Declared
+payee Declared Payee
+
+2024-01-01 Some Shop
+    food          $5.00
+    chk
+2024-01-02 Other Shop
+    Expenses:Undeclared  $1.00
+    chk
+2024-01-03 Declared Payee
+    food    $2.00
+    [Assets:Virtual]

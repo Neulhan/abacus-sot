@@ -1,0 +1,76 @@
+== --date-format %Y/%m/%d
+2024/01/01 Aux                  A                                $1           $1
+                                B                               $-1            0
+2024/01/05 Plain                A                                $2           $2
+                                B                               $-2            0
+2024/01/03 Early                A                                $3           $3
+                                B                               $-3            0
+rc=0
+== --date-format %d.%m.%y
+01.01.24 Aux                   A                                 $1           $1
+                               B                                $-1            0
+05.01.24 Plain                 A                                 $2           $2
+                               B                                $-2            0
+03.01.24 Early                 A                                 $3           $3
+                               B                                $-3            0
+rc=0
+== --date-format %b-%e
+Jan- 1 Aux                   A                                  $1           $1
+                             B                                 $-1            0
+Jan- 5 Plain                 A                                  $2           $2
+                             B                                 $-2            0
+Jan- 3 Early                 A                                  $3           $3
+                             B                                 $-3            0
+rc=0
+== --date-format %A
+Monday    Aux                   A                                $1           $1
+                                B                               $-1            0
+Friday    Plain                 A                                $2           $2
+                                B                               $-2            0
+Wednesday Early                 A                                $3           $3
+                                B                               $-3            0
+rc=0
+== --date-format %Q
+%Q Aux                   A                                  $1           $1
+                         B                                 $-1            0
+%Q Plain                 A                                  $2           $2
+                         B                                 $-2            0
+%Q Early                 A                                  $3           $3
+                         B                                 $-3            0
+rc=0
+== --actual
+24-Jan-01 Aux                   A                                $1           $1
+                                B                               $-1            0
+24-Jan-05 Plain                 A                                $2           $2
+                                B                               $-2            0
+24-Jan-03 Early                 A                                $3           $3
+                                B                               $-3            0
+rc=0
+== --effective
+24-Jan-09 Aux                   A                                $1           $1
+                                B                               $-1            0
+24-Jan-05 Plain                 A                                $2           $2
+                                B                               $-2            0
+23-Dec-25 Early                 A                                $3           $3
+                                B                               $-3            0
+rc=0
+== --aux-date
+24-Jan-09 Aux                   A                                $1           $1
+                                B                               $-1            0
+24-Jan-05 Plain                 A                                $2           $2
+                                B                               $-2            0
+23-Dec-25 Early                 A                                $3           $3
+                                B                               $-3            0
+rc=0
+== --date-format %Y --effective
+2024 Aux                   A                                  $1           $1
+                           B                                 $-1            0
+2024 Plain                 A                                  $2           $2
+                           B                                 $-2            0
+2023 Early                 A                                  $3           $3
+                           B                                 $-3            0
+rc=0
+== -b 2024-01-07 --effective
+24-Jan-09 Aux                   A                                $1           $1
+                                B                               $-1            0
+rc=0

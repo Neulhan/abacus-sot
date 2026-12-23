@@ -1,0 +1,109 @@
+== %d|%P|%a|%t|%T\n
+24-Jan-05|Salary|Assets:Bank:Checking|$3000.00|$3000.00
+24-Jan-05|Salary|Income:Salary|$-3000.00|0
+24-Jan-10|Rent|Expenses:Housing:Rent|$1200.00|$1200.00
+24-Jan-10|Rent|Assets:Bank:Checking|$-1200.00|0
+24-Jan-15|Lunch|Expenses:Food:Lunch|$12.50|$12.50
+24-Jan-15|Lunch|Expenses:Food:Dinner|$30.25|$42.75
+24-Jan-15|Lunch|Assets:Cash|$-42.75|0
+24-Feb-01|Refund|Assets:Cash|$5.00|$5.00
+24-Feb-01|Refund|Expenses:Food:Lunch|$-5.00|0
+rc=0
+== %-12P|%12t|\n
+Salary      |    $3000.00|
+Salary      |   $-3000.00|
+Rent        |    $1200.00|
+Rent        |   $-1200.00|
+Lunch       |      $12.50|
+Lunch       |      $30.25|
+Lunch       |     $-42.75|
+Refund      |       $5.00|
+Refund      |      $-5.00|
+rc=0
+== %.4P|\n
+Sa..|
+Sa..|
+Rent|
+Rent|
+Lu..|
+Lu..|
+Lu..|
+Re..|
+Re..|
+rc=0
+== %10.4P|\n
+  ..|
+  ..|
+  ..|
+  ..|
+  ..|
+  ..|
+  ..|
+  ..|
+  ..|
+rc=0
+== %(date)\n
+2024/01/05
+2024/01/05
+2024/01/10
+2024/01/10
+2024/01/15
+2024/01/15
+2024/01/15
+2024/02/01
+2024/02/01
+rc=0
+== %(amount)\t%(payee)\n
+$3000.00	Salary
+$-3000.00	Salary
+$1200.00	Rent
+$-1200.00	Rent
+$12.50	Lunch
+$30.25	Lunch
+$-42.75	Lunch
+$5.00	Refund
+$-5.00	Refund
+rc=0
+== %("x"+"y")\n
+xy
+xy
+xy
+xy
+xy
+xy
+xy
+xy
+xy
+rc=0
+== %%\n
+%
+%
+%
+%
+%
+%
+%
+%
+%
+rc=0
+== no newline
+no newlineno newlineno newlineno newlineno newlineno newlineno newlineno newlineno newlinerc=0
+== %(1/0)\n
+rc=1
+== %(
+rc=1
+== %(account\n
+rc=1
+== %Q\n
+rc=1
+== %D %X %Y\n
+2024/01/05 *  * 
+2024/01/05 *  * 
+2024/01/10  
+2024/01/10  
+2024/01/15  
+2024/01/15  
+2024/01/15  
+2024/02/01  
+2024/02/01  
+rc=0

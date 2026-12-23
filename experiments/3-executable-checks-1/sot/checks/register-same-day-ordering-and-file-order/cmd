@@ -1,0 +1,8 @@
+# 같은 날짜 거래의 입력 순서 유지와 날짜 역순 입력의 정렬 처리를 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat reg
+echo "== sort"
+"$ABACUS" -f a.dat reg --sort date
+echo "== sort payee"
+"$ABACUS" -f a.dat reg --sort payee
+echo "== -f order"
+"$ABACUS" -f a.dat -f b.dat reg

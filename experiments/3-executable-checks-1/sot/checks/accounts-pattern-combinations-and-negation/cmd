@@ -1,0 +1,4 @@
+# 여러 패턴·not·and·or·정규식 메타 문자를 섞은 질의어 해석을 틀리게 하는 구현을 잡는다.
+for q in "Assets" "assets" "^Assets" "Cash$" "Assets or Income" "Assets and Bank" "not Assets" "Assets and not Bank" "Expenses:Food" "/Food|Rent/" "payee Shop" "@Shop" "note x" "expr \"amount > 5\"" "(" "[" "*" "a{2,}" "\\\\"; do
+  echo "== $q"; eval "\"\$ABACUS\" -f a.dat accounts $q"; echo "rc=$?"
+done

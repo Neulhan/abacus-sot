@@ -1,0 +1,137 @@
+== --flat --depth 2
+            $1800.00  Assets:Bank
+             $-37.75  Assets:Cash
+              $37.75  Expenses:Food
+            $1200.00  Expenses:Housing
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== --depth 1 -T
+rc=1
+== --flat -S -amount
+            $1800.00  Assets:Bank:Checking
+            $1200.00  Expenses:Housing:Rent
+              $30.25  Expenses:Food:Dinner
+               $7.50  Expenses:Food:Lunch
+             $-37.75  Assets:Cash
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== --flat -S amount
+           $-3000.00  Income:Salary
+             $-37.75  Assets:Cash
+               $7.50  Expenses:Food:Lunch
+              $30.25  Expenses:Food:Dinner
+            $1200.00  Expenses:Housing:Rent
+            $1800.00  Assets:Bank:Checking
+--------------------
+                   0
+rc=0
+== --sort account --flat
+            $1800.00  Assets:Bank:Checking
+             $-37.75  Assets:Cash
+              $30.25  Expenses:Food:Dinner
+               $7.50  Expenses:Food:Lunch
+            $1200.00  Expenses:Housing:Rent
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== -S -total
+            $1762.25  Assets
+            $1800.00    Bank:Checking
+             $-37.75    Cash
+            $1237.75  Expenses
+            $1200.00    Housing:Rent
+              $37.75    Food
+              $30.25      Dinner
+               $7.50      Lunch
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== --no-total
+            $1762.25  Assets
+            $1800.00    Bank:Checking
+             $-37.75    Cash
+            $1237.75  Expenses
+              $37.75    Food
+              $30.25      Dinner
+               $7.50      Lunch
+            $1200.00    Housing:Rent
+           $-3000.00  Income:Salary
+rc=0
+== --no-total --flat
+            $1800.00  Assets:Bank:Checking
+             $-37.75  Assets:Cash
+              $30.25  Expenses:Food:Dinner
+               $7.50  Expenses:Food:Lunch
+            $1200.00  Expenses:Housing:Rent
+           $-3000.00  Income:Salary
+rc=0
+== --invert --flat
+           $-1800.00  Assets:Bank:Checking
+              $37.75  Assets:Cash
+             $-30.25  Expenses:Food:Dinner
+              $-7.50  Expenses:Food:Lunch
+           $-1200.00  Expenses:Housing:Rent
+            $3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== --flat -E --depth 3
+            $1800.00  Assets:Bank:Checking
+             $-37.75  Assets:Cash
+              $30.25  Expenses:Food:Dinner
+               $7.50  Expenses:Food:Lunch
+            $1200.00  Expenses:Housing:Rent
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== --collapse
+            $1762.25  Assets
+            $1237.75  Expenses
+           $-3000.00  Income
+--------------------
+                   0
+rc=0
+== --collapse --depth 2
+            $1762.25  Assets
+            $1237.75  Expenses
+           $-3000.00  Income
+--------------------
+                   0
+rc=0
+== -n
+            $1762.25  Assets
+            $1237.75  Expenses
+           $-3000.00  Income
+--------------------
+                   0
+rc=0
+== --flat --sort-all amount
+           $-3000.00  Income:Salary
+             $-37.75  Assets:Cash
+               $7.50  Expenses:Food:Lunch
+              $30.25  Expenses:Food:Dinner
+            $1200.00  Expenses:Housing:Rent
+            $1800.00  Assets:Bank:Checking
+--------------------
+                   0
+rc=0
+== --average
+             $440.56  Assets
+             $900.00    Bank:Checking
+             $-18.88    Cash
+             $309.44  Expenses
+              $12.58    Food
+              $30.25      Dinner
+               $3.75      Lunch
+            $1200.00    Housing:Rent
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0

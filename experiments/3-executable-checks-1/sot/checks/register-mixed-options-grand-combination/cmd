@@ -1,0 +1,4 @@
+# 기간·정렬·제한·서식·폭·환산 옵션이 한 명령에 함께 올 때 처리 순서를 틀리게 하는 구현을 잡는다.
+"$ABACUS" --now 2024-06-01 -f a.dat reg -M -X USD --sort -amount --head 2 --columns=70 --date-format %b -E
+"$ABACUS" --now 2024-06-01 -f a.dat reg Assets -r -W -A -T --depth 2 --columns=100 -S date
+"$ABACUS" --now 2024-06-01 -f a.dat bal -V -p 2024-04 --flat -E --sort total --columns=40

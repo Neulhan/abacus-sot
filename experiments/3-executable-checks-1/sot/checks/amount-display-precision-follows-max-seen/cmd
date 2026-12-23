@@ -1,0 +1,4 @@
+# 통화별 표시 자릿수를 마지막·첫 값 기준으로 정하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal --flat
+"$ABACUS" -f a.dat bal --flat --no-rounding
+"$ABACUS" -f a.dat reg --no-rounding

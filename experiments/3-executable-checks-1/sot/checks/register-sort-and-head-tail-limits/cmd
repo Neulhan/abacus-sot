@@ -1,0 +1,4 @@
+# --sort·--head·--tail·--limit 의 적용 순서와 경계값을 틀리게 하는 구현을 잡는다.
+for o in "--head 0" "--head 1" "--head 99" "--head -1" "--tail 2" "--tail 0" "--head 3 --tail 1" "-S amount" "-S -amount --head 2" "--sort date" "--sort -date" "--sort account" "--sort payee,amount" "--sort \"-abs(amount)\"" "--sort-all amount" "--limit \"amount > 20\"" "--limit \"account =~ /Food/\" --tail 1" "--head abc"; do
+  echo "== $o"; eval "\"\$ABACUS\" -f a.dat reg $o"; echo "rc=$?"
+done

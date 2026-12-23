@@ -1,0 +1,12 @@
+While parsing file "WORK/a.dat", line 3:
+While balancing transaction from "WORK/a.dat", lines 1-3:
+> 2024-01-01 X
+>     A   $1.00
+>     B   $-0.99
+Unbalanced remainder is:
+               $0.01
+Amount to balance against:
+               $1.00
+Error: Transaction does not balance
+While parsing file "WORK/b.dat", line 3:
+Error: Only one posting with null amount allowed per transaction

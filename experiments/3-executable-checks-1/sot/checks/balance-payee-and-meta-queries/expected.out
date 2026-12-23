@@ -1,0 +1,58 @@
+== payee Alpha
+                $-14  Assets:Cash
+                  $5  Expenses:Food
+                  $9  Expenses:Misc
+--------------------
+                   0
+rc=0
+== @Alpha
+                $-14  Assets:Cash
+                  $5  Expenses:Food
+                  $9  Expenses:Misc
+--------------------
+                   0
+rc=0
+== %proj
+                 $-5  Assets:Cash
+                 $12  Expenses:Food
+                  $9  Expenses:Misc
+--------------------
+                 $16
+rc=0
+== %proj=x
+                 $-5  Assets:Cash
+                  $5  Expenses:Food
+--------------------
+                   0
+rc=0
+== tag proj
+                 $-5  Assets:Cash
+                 $12  Expenses:Food
+                  $9  Expenses:Misc
+--------------------
+                 $16
+rc=0
+== meta proj=x
+                 $-5  Assets:Cash
+                  $5  Expenses:Food
+--------------------
+                   0
+rc=0
+== note memo
+rc=0
+== expr "has_tag(\"proj\")"
+                 $-5  Assets:Cash
+                 $12  Expenses:Food
+                  $9  Expenses:Misc
+--------------------
+                 $16
+rc=0
+== payee Al and Food
+                  $5  Expenses:Food
+rc=0
+== not payee Alpha
+                 $-7  Assets:Cash
+                  $7  Expenses:Food
+--------------------
+                   0
+rc=0

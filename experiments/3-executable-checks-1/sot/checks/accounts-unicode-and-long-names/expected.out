@@ -1,0 +1,17 @@
+Assets:A-very-long-account-name-that-keeps-going:and-going:and-going:forever
+Équité:Café
+비용:식비:점심
+자산:은행:보통예금
+자산:은행:보통예금
+                  $1  Assets:A-very-long-account-name-that-keeps-going:and-going:and-going:forever
+                 $-1  Équité:Café
+             ₩-1,000  비용:식비:점심
+              ₩1,000  자산:은행:보통예금
+--------------------
+                   0
+                  $1  Assets:A-very-long-account-name-that-keeps-going:and-going:and-going:forever
+                 $-1  Équité:Café
+             ₩-1,000  비용:식비:점심
+              ₩1,000  자산:은행:보통예금
+--------------------
+                   0

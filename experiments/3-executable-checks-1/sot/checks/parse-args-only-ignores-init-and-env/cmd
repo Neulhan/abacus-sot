@@ -1,0 +1,7 @@
+# --args-only 가 초기화 파일과 환경 변수 옵션을 무시하지 않는 구현을 잡는다.
+printf -- "--flat\n" > init.conf
+"$ABACUS" --init-file init.conf -f a.dat bal
+echo "== args-only"
+"$ABACUS" --args-only --init-file init.conf -f a.dat bal
+echo "== bad init"
+"$ABACUS" --init-file missing.conf -f a.dat bal; echo "rc=$?"

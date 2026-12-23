@@ -1,0 +1,8 @@
+payee:Employer:Assets:Cash
+payee:Employer:Income:Pay
+payee:Shop One:Assets:Cash
+payee:Shop One:Expenses:Food
+payee:Shop One:Expenses:Misc
+payee:Shop Two:Assets:Cash
+payee:Shop Two:Expenses:Food
+payee:Shop Two:Expenses:Misc

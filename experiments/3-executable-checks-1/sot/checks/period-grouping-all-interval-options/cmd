@@ -1,0 +1,4 @@
+# -D -W -M -Q -Y 와 --period 의 every 구간, 주 시작 요일·분기 경계를 틀리게 하는 구현을 잡는다.
+for o in -D -W -M -Q -Y "--period=biweekly" "-p every_2_weeks" "-p \"every 2 months\"" "--daily" "--weekly" "--quarterly" "--yearly"; do
+  echo "== $o"; eval "\"\$ABACUS\" -f a.dat reg $o --columns=80"; echo "rc=$?"
+done

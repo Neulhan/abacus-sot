@@ -1,0 +1,6 @@
+2024-01-01 A really quite long payee description here that must be truncated somewhere
+    Expenses:Some:Very:Long:Account:Name:That:Goes:On   $1234567.89
+    Assets:Bank
+2024-01-02 短い
+    Expenses:한글계정   $1
+    Assets:Bank

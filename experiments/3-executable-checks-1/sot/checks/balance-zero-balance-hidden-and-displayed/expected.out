@@ -1,0 +1,32 @@
+                  $5
+               EUR 3  Expenses
+                 $-5
+              EUR -3  Income
+--------------------
+                   0
+== -E
+                   0  Assets
+                  $0    Wash
+               EUR 0    Wash2
+                  $5
+               EUR 3  Expenses
+                 $-5
+              EUR -3  Income
+--------------------
+                   0
+== flat -E
+                  $0  Assets:Wash
+               EUR 0  Assets:Wash2
+                  $5
+               EUR 3  Expenses
+                 $-5
+              EUR -3  Income
+--------------------
+                   0
+== only zero
+== only zero -E
+                   0  Assets
+                  $0    Wash
+               EUR 0    Wash2
+--------------------
+                   0

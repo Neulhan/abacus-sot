@@ -1,0 +1,4 @@
+# --balance-format·-F 의 서식 지시어(폭·정렬·잘라내기·%A %T %t)와 잘못된 서식을 틀리게 하는 구현을 잡는다.
+for fm in "%A\n" "%-20A|%20T|\n" "%(account)|%(total)\n" "%10.3A|\n" "%t %T\n" "%(" "%Z\n" "%(1+1)\n"; do
+  echo "== $fm"; "$ABACUS" -f a.dat bal --flat -F "$fm"; echo "rc=$?"
+done

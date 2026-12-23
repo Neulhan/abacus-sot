@@ -1,0 +1,9 @@
+2024-01-01 In
+    Assets:Wash   $5
+    Assets:Wash2   EUR 3
+    Income
+2024-01-02 Out
+    Assets:Wash   $-5
+    Expenses   $5
+    Assets:Wash2   EUR -3
+    Expenses   EUR 3

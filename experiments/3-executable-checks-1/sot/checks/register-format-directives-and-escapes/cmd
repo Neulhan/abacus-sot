@@ -1,0 +1,5 @@
+# --format 의 서식 지시어·이스케이프·조건·폭 지정자를 틀리게 하는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+for fm in "%d|%P|%a|%t|%T\n" "%-12P|%12t|\n" "%.4P|\n" "%10.4P|\n" "%(date)\n" "%(amount)\t%(payee)\n" "%(\"x\"+\"y\")\n" "%%\n" "no newline" "%(1/0)\n" "%(" "%(account\n" "%Q\n" "%D %X %Y\n"; do
+  echo "== $fm"; A -f a.dat reg --format "$fm"; echo "rc=$?"
+done

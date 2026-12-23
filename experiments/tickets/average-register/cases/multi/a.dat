@@ -1,0 +1,15 @@
+; sample
+P 2024-01-01 EUR $1.10
+P 2024-02-01 EUR $1.20
+
+2024-01-05 * (101) Grocery  ; note: x
+    Expenses:Food    10 EUR
+    Assets:Bank
+
+2024-01-20 ! Salary
+    Assets:Bank    $1,000.00
+    Income:Job
+
+2024-02-03 Rent
+    Expenses:Rent    $500.00 @ 1 EUR
+    Assets:Bank

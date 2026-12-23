@@ -1,0 +1,3 @@
+# CRLF 줄끝과 탭 구분자를 공백 둘과 다르게 처리하는 구현을 잡는다.
+printf "2024-01-01 X\r\n\tA\t\$1\r\n\tB\r\n" | "$ABACUS" -f - bal; echo "rc=$?"
+printf "2024-01-01 X\n A \$1\n B\n" | "$ABACUS" -f - bal; echo "rc=$?"

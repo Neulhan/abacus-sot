@@ -1,0 +1,14 @@
+P 2024-01-01 EUR USD 1.1
+P 2024-03-01 EUR USD 1.2
+P 2024-02-01 AAPL USD 100
+P 2024-05-01 AAPL USD 150
+2024-01-10 Buy
+    Assets:Broker   4 AAPL @ USD 90
+    Assets:Cash   USD -360
+2024-02-10 Euro
+    Assets:Wallet   EUR 50
+    Assets:Cash   USD -55
+2024-04-10 Sell
+    Assets:Broker   -2 AAPL @ USD 130
+    Assets:Cash   USD 260
+    Income:Gains

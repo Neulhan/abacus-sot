@@ -1,0 +1,8 @@
+# 상태 표시·코드·메모·보조 날짜가 한 줄에 모두 있을 때 일부를 놓치는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A -f a.dat reg
+A -f a.dat reg --cleared
+A -f a.dat reg --pending
+A -f a.dat reg --uncleared
+A -f a.dat reg --actual-dates
+A -f a.dat print

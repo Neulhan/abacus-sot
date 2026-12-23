@@ -1,0 +1,5 @@
+./cmd: line 3: Rent/: No such file or directory
+Error: Expected '/' at end of pattern
+./cmd: eval: line 3: syntax error near unexpected token `('
+./cmd: eval: line 3: `"$ABACUS" -f a.dat accounts ('
+Error: Character set declaration starting with [ terminated prematurely - either no ] was found or the set had no content.  The error occurred while parsing the regular expression: '[>>>HERE>>>'.

@@ -1,0 +1,7 @@
+Error: Illegal option --nosuchopt
+While parsing option '-f'
+Error: No argument provided for --file
+While parsing option '--depth'
+Error: No argument provided for --depth
+Error: Unrecognized command 'nosuchcmd'
+Error: Cannot read journal file "WORK/nonexist.dat"

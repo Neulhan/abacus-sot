@@ -1,0 +1,12 @@
+2024-01-01 One
+    A   $5
+    B   EUR 3
+    C
+2024-01-02 Two
+    A   $-5
+    B   EUR 2
+    C
+2024-01-03 Three
+    A   $0
+    B   EUR -5
+    C

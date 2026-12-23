@@ -1,0 +1,14 @@
+2024-01-05=2024-01-07 * (C100) Payee One ; note one
+    Expenses:A       $10.00 ; posting note
+    Assets:Bank
+
+2024-01-06 ! (C101) Payee Two
+    ; transaction comment
+    Expenses:B       $20.00
+    * Assets:Bank
+    ! Assets:Cash   $-5.00
+    Equity:Open
+
+2024-01-07 Payee Three
+    Expenses:C       $30.00
+    Assets:Bank

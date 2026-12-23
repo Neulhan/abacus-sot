@@ -1,0 +1,14 @@
+define twice(x)=x*2
+apply account Outer
+2024-01-01 In apply
+    Inner   $3
+    Other
+apply account Deep
+2024-01-02 Nested
+    Leaf   $4
+    Other
+end apply account
+end apply account
+2024-01-03 After
+    Plain   $1
+    Other

@@ -1,0 +1,4 @@
+While parsing value expression:
+  __tmp_total_expr=(total_expr=(total);total_expr=(--flat);total_expr);__tmp_total_expr
+                                                    ^
+Error: - operator not followed by argument

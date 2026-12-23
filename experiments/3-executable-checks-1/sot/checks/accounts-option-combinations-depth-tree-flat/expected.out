@@ -1,0 +1,98 @@
+== --flat --depth 2
+Assets:Bank:Cash
+Assets:Bank:Savings
+Bracket:Bal
+Bracket:Other
+Declared:Only
+Equity
+Income:Salary
+Virtual:Thing
+rc=0
+== --depth 1
+Assets:Bank:Cash
+Assets:Bank:Savings
+Bracket:Bal
+Bracket:Other
+Declared:Only
+Equity
+Income:Salary
+Virtual:Thing
+rc=0
+== --depth 0
+Assets:Bank:Cash
+Assets:Bank:Savings
+Bracket:Bal
+Bracket:Other
+Declared:Only
+Equity
+Income:Salary
+Virtual:Thing
+rc=0
+== --depth 99
+Assets:Bank:Cash
+Assets:Bank:Savings
+Bracket:Bal
+Bracket:Other
+Declared:Only
+Equity
+Income:Salary
+Virtual:Thing
+rc=0
+== --real
+Assets:Bank:Cash
+Assets:Bank:Savings
+Declared:Only
+Equity
+Income:Salary
+rc=0
+== --real --flat --depth 2
+Assets:Bank:Cash
+Assets:Bank:Savings
+Declared:Only
+Equity
+Income:Salary
+rc=0
+== -E
+Assets:Bank:Cash
+Assets:Bank:Savings
+Bracket:Bal
+Bracket:Other
+Declared:Only
+Equity
+Income:Salary
+Virtual:Thing
+rc=0
+== -E --real
+Assets:Bank:Cash
+Assets:Bank:Savings
+Declared:Only
+Equity
+Income:Salary
+rc=0
+== -b 2024-01-02
+Assets:Bank:Savings
+Income:Salary
+rc=0
+== -p 2024-01 --flat
+Assets:Bank:Cash
+Assets:Bank:Savings
+Bracket:Bal
+Bracket:Other
+Equity
+Income:Salary
+Virtual:Thing
+rc=0
+== --limit "amount > 5"
+Assets:Bank:Cash
+Bracket:Other
+rc=0
+== --depth -1
+Assets:Bank:Cash
+Assets:Bank:Savings
+Bracket:Bal
+Bracket:Other
+Declared:Only
+Equity
+Income:Salary
+Virtual:Thing
+rc=0

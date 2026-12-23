@@ -1,0 +1,10 @@
+# 합이 0 인 계정을 감추는 조건과 -E 로 드러낼 때의 0 표기를 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal
+echo "== -E"
+"$ABACUS" -f a.dat bal -E
+echo "== flat -E"
+"$ABACUS" -f a.dat bal --flat -E
+echo "== only zero"
+"$ABACUS" -f a.dat bal Wash
+echo "== only zero -E"
+"$ABACUS" -f a.dat bal Wash -E

@@ -1,0 +1,67 @@
+== -b 2024-01-10
+           $-1237.75  Assets
+           $-1200.00    Bank:Checking
+             $-37.75    Cash
+            $1237.75  Expenses
+              $37.75    Food
+              $30.25      Dinner
+               $7.50      Lunch
+            $1200.00    Housing:Rent
+--------------------
+                   0
+rc=0
+== -e 2024-01-10
+            $3000.00  Assets:Bank:Checking
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== -b 2024-01-10 -e 2024-02-01
+           $-1242.75  Assets
+           $-1200.00    Bank:Checking
+             $-42.75    Cash
+            $1242.75  Expenses
+              $42.75    Food
+              $30.25      Dinner
+              $12.50      Lunch
+            $1200.00    Housing:Rent
+--------------------
+                   0
+rc=0
+== --cleared
+            $3000.00  Assets:Bank:Checking
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== --uncleared
+           $-1237.75  Assets
+           $-1200.00    Bank:Checking
+             $-37.75    Cash
+            $1237.75  Expenses
+              $37.75    Food
+              $30.25      Dinner
+               $7.50      Lunch
+            $1200.00    Housing:Rent
+--------------------
+                   0
+rc=0
+== --pending
+rc=0
+== -r
+rc=0
+== -r Rent
+           $-1200.00  Assets:Bank:Checking
+rc=0
+== --cleared -p 2024-01 --flat
+            $3000.00  Assets:Bank:Checking
+           $-3000.00  Income:Salary
+--------------------
+                   0
+rc=0
+== Lunch --related --flat
+             $-37.75  Assets:Cash
+              $30.25  Expenses:Food:Dinner
+--------------------
+              $-7.50
+rc=0

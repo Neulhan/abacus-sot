@@ -1,0 +1,4 @@
+# 기간 식 형태(every/from/to/in/last/this/next)별 해석 경계를 틀리게 하는 구현을 잡는다.
+for p in "2024" "2024-02" "2024/02/10" "from 2024-02-01 to 2024-03-01" "from 2024-02-01" "to 2024-02-01" "this month" "last month" "next month" "this year" "last year" "this week" "last week" "yesterday" "today" "tomorrow" "2024-02-29 to 2024-03-01" "bogus period"; do
+  echo "== $p"; "$ABACUS" --now 2024-02-15 -f a.dat reg -p "$p"; echo "rc=$?"
+done

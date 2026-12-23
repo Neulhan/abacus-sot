@@ -1,0 +1,9 @@
+2024-01-01 Per unit
+    A   3 AAPL @ $10.333
+    Cash
+2024-01-02 Total
+    B   3 AAPL @@ $31
+    Cash
+2024-01-03 Negative
+    C   -2 AAPL @ EUR 7
+    Cash

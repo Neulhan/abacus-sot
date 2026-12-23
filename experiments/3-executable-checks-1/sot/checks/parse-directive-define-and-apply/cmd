@@ -1,0 +1,4 @@
+# define·apply account·end 지시어의 범위와 중첩을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat accounts
+"$ABACUS" -f a.dat bal
+"$ABACUS" -f a.dat reg --limit "abs(amount) > twice(1)"

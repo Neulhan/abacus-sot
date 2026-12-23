@@ -1,0 +1,4 @@
+# --related·--related-all·--display 의 필터와 누계 관계를 틀리게 하는 구현을 잡는다.
+for o in "Food" "Food -r" "Food --related-all" "Food -r -M" "-d \"date>=[2024-01-15]\"" "--display \"amount>5\"" "Food -d \"date>=[2024-01-15]\" -T" "Assets --average" "-r Rent --flat" "--invert Food" "--sort-all -amount Food"; do
+  echo "== $o"; eval "\"\$ABACUS\" -f a.dat reg $o"; echo "rc=$?"
+done

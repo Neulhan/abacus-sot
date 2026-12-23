@@ -1,0 +1,9 @@
+While evaluating value expression:
+  ansify_if(justify(scrub(display_total), int(total_width), (((((((4 + int(meta_width)) + int(date_width)) + int(payee_width)) + int(account_width)) + int(amount_width)) + int(total_width)) + int(prepend_width)), true, color), (should_bold ? (bold : null)))
+While parsing value expression:
+  __tmp_total_expr=(total_expr=(total);total_expr=(--depth);total_expr);__tmp_total_expr
+                                                    ^
+While calling function 'scrub <#EXPR display_total>':
+While calling function 'justify (<#EXPR scrub(display_total)>, <#EXPR int(total_width)>, <#EXPR ((((((({4} + int(meta_width)) + int(date_width)) + int(payee_width)) + int(account_width)) + int(amount_width)) + int(total_width)) + int(prepend_width))>, 1, 0)':
+While calling function 'ansify_if (<#EXPR justify(scrub(display_total), int(total_width), ((((((({4} + int(meta_width)) + int(date_width)) + int(payee_width)) + int(account_width)) + int(amount_width)) + int(total_width)) + int(prepend_width)), true, color)>, )':
+Error: - operator not followed by argument

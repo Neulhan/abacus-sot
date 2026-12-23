@@ -1,0 +1,4 @@
+# 구문 오류 여러 개일 때 첫 오류에서 멈추거나 종료 코드를 오류 수로 내지 않는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A -f a.dat bal; echo "rc=$?"
+A -f a.dat accounts; echo "rc=$?"

@@ -1,0 +1,4 @@
+# 시세가 다른 통화를 거쳐야 하거나 아예 없을 때 환산 결과를 틀리게 하는 구현을 잡는다.
+for o in "-V" "-X EUR" "-X USD" "-X JPY" "-X BTC" "-B" "-H" "--market --flat" "-V -T --flat" "--exchange=USD --depth 1"; do
+  echo "== $o"; eval "\"\$ABACUS\" --now 2024-06-01 -f a.dat bal $o"; echo "rc=$?"
+done

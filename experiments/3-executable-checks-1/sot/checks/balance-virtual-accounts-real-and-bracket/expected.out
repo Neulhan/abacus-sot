@@ -1,0 +1,23 @@
+                $100  Assets
+                $100    Cash
+                $-20    Free
+                 $20    Reserved
+                $-30  Budget:Food
+               $-100  Income:Gift
+--------------------
+                $-30
+== real
+                $100  Assets:Cash
+               $-100  Income:Gift
+--------------------
+                   0
+== flat
+                $100  Assets:Cash
+                $-20  Assets:Free
+                 $20  Assets:Reserved
+                $-30  Budget:Food
+               $-100  Income:Gift
+--------------------
+                $-30
+== unbalanced virtual
+rc=1

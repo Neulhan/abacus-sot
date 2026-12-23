@@ -1,0 +1,8 @@
+Jan - Jan  Assets:Broker           USD 360.0   USD 360.0
+           Assets:Cash            USD -360.0     USD 0.0
+Feb Comm.. <Revalued>               USD 40.0    USD 40.0
+          USD -300.0  Assets:Broker
+                   0  Income:Gains
+           USD 260.0  Assets:Cash
+--------------------
+           USD -40.0

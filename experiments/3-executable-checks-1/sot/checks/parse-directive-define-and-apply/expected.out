@@ -1,0 +1,20 @@
+Other
+Outer:Deep:Leaf
+Outer:Deep:Other
+Outer:Inner
+Outer:Other
+Plain
+                 $-1  Other
+                   0  Outer
+                   0    Deep
+                  $4      Leaf
+                 $-4      Other
+                  $3    Inner
+                 $-3    Other
+                  $1  Plain
+--------------------
+                   0
+24-Jan-01 In apply              Outer:Inner                      $3           $3
+                                Outer:Other                     $-3            0
+24-Jan-02 Nested                Outer:Deep:Leaf                  $4           $4
+                                Outer:Deep:Other                $-4            0

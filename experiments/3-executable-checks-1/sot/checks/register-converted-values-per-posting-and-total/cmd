@@ -1,0 +1,4 @@
+# reg 에서 -V·-X·-B·-H·--market 의 열 값과 누계 환산을 틀리게 하는 구현을 잡는다.
+for o in "-V" "-X USD" "-X EUR" "-B" "-H" "--market" "-V -M" "-X USD -T" "--unrealized" "-V --lots" "--gain"; do
+  echo "== $o"; eval "\"\$ABACUS\" --now 2024-06-01 -f a.dat reg $o"; echo "rc=$?"
+done

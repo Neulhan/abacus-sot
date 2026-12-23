@@ -1,0 +1,16 @@
+2024-03-01 Shop One  ; shop: north
+    Expenses:Food    $30.00
+    Assets:Cash
+
+2024-03-05 (7) Shop Two
+    Expenses:Food    $20.00
+    Expenses:Misc    $5.00
+    Assets:Cash
+
+2024-03-09 Employer  ; shop: none
+    Assets:Cash    $200.00
+    Income:Pay
+
+2024-03-12 Shop One
+    Expenses:Misc    $12.50
+    Assets:Cash

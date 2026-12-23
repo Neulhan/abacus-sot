@@ -1,0 +1,10 @@
+             $200.00  payee:Employer:Assets:Cash
+            $-200.00  payee:Employer:Income:Pay
+             $-42.50  payee:Shop One:Assets:Cash
+              $30.00  payee:Shop One:Expenses:Food
+              $12.50  payee:Shop One:Expenses:Misc
+             $-25.00  payee:Shop Two:Assets:Cash
+              $20.00  payee:Shop Two:Expenses:Food
+               $5.00  payee:Shop Two:Expenses:Misc
+--------------------
+                   0

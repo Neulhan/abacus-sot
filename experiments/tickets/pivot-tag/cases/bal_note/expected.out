@@ -1,0 +1,10 @@
+           $1,000.00
+            -500 EUR  Assets:Bank
+             $500.00  Expenses:Rent
+          $-1,000.00  Income:Job
+                   0  note:x
+             -10 EUR    Assets:Bank
+              10 EUR    Expenses:Food
+--------------------
+             $500.00
+            -500 EUR

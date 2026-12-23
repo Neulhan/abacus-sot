@@ -1,0 +1,17 @@
+Y 2021
+03/04 Slash date
+    A   $1
+    B
+5.6 Dot date
+    A   $2
+    B
+2022-07-08 Full dash
+    A   $3
+    B
+2022/07/09 Full slash
+    A   $4
+    B
+Y 2023
+12-31 Year end
+    A   $5
+    B

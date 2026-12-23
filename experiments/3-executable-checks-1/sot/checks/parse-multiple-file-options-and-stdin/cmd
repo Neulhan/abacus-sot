@@ -1,0 +1,8 @@
+# -f 를 여러 번 쓸 때 순서·표준 입력 혼합·환경변수 ABACUS 파일 취급을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat -f b.dat bal
+echo "rc=$?"
+cat b.dat | "$ABACUS" -f a.dat -f - bal
+echo "rc=$?"
+"$ABACUS" -f a.dat -f a.dat bal
+echo "rc=$?"
+"$ABACUS" -f a.dat --file=b.dat accounts

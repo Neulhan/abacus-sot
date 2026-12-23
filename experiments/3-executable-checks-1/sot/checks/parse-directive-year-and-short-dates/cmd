@@ -1,0 +1,3 @@
+# Y 지시어와 연도 없는 날짜·구분자 다른 날짜를 틀리게 해석하는 구현을 잡는다.
+"$ABACUS" -f a.dat reg
+"$ABACUS" -f a.dat print

@@ -1,0 +1,4 @@
+# commodity 지시어의 format·nomarket·default 가 출력 형식에 미치는 영향을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal --flat
+"$ABACUS" -f a.dat reg
+"$ABACUS" -f a.dat commodities

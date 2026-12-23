@@ -1,0 +1,7 @@
+# TZ 에 따라 today 와 this month 가 달라지는 것을 무시하는 구현을 잡는다.
+for tz in UTC Asia/Seoul America/Los_Angeles Pacific/Kiritimati Pacific/Pago_Pago Asia/Kolkata; do
+  echo "== $tz"
+  TZ=$tz "$ABACUS" --now "2024-02-29 23:30:00" eval today
+  TZ=$tz "$ABACUS" --now "2024-02-29 23:30:00" eval now
+  TZ=$tz "$ABACUS" --now "2024-02-29 23:30:00" -f a.dat reg -p "this month"
+done

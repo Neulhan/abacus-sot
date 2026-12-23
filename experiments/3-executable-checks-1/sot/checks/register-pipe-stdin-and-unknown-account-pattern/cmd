@@ -1,0 +1,5 @@
+# 표준 입력 장부와 패턴 불일치(빈 결과)를 오류로 보는 구현을 잡는다.
+cat a.dat | "$ABACUS" -f - reg Nothing; echo "rc=$?"
+cat a.dat | "$ABACUS" -f - bal Nothing; echo "rc=$?"
+cat a.dat | "$ABACUS" -f - reg -p 1999; echo "rc=$?"
+cat a.dat | "$ABACUS" -f - reg | head -1; echo "rc=$?"

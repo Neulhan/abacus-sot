@@ -1,0 +1,4 @@
+# 기호 앞뒤 위치·천 단위 구분·소수 자릿수를 처음 본 모양으로 고정하지 않는 구현을 잡는다.
+"$ABACUS" -f a.dat bal --flat
+"$ABACUS" -f a.dat reg
+"$ABACUS" -f a.dat commodities

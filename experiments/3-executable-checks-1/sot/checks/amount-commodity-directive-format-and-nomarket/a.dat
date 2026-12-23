@@ -1,0 +1,12 @@
+commodity $
+    format $1,000.0000
+commodity EUR
+    format 1.000,00 EUR
+    nomarket
+commodity GOLD
+    note shiny
+2024-01-01 X
+    A   $1234.5
+    B   EUR 5
+    C   2 GOLD
+    D

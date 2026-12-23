@@ -1,0 +1,4 @@
+# --flat·--depth·-S·-T·--no-total·-E·--invert 를 한꺼번에 쓸 때 서로의 영향을 틀리게 하는 구현을 잡는다.
+for o in "--flat --depth 2" "--depth 1 -T" "--flat -S -amount" "--flat -S amount" "--sort account --flat" "-S -total" "--no-total" "--no-total --flat" "--invert --flat" "--flat -E --depth 3" "--collapse" "--collapse --depth 2" "-n" "--flat --sort-all amount" "--average"; do
+  echo "== $o"; eval "\"\$ABACUS\" -f a.dat bal $o"; echo "rc=$?"
+done

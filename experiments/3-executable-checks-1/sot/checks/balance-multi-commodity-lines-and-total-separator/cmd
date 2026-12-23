@@ -1,0 +1,10 @@
+# 통화가 여럿인 계정의 줄 나눔과 합계 구분선 길이를 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal
+echo "== flat"
+"$ABACUS" -f a.dat bal --flat
+echo "== -X"
+"$ABACUS" -f a.dat bal -X USD
+echo "== -X unknown"
+"$ABACUS" -f a.dat bal -X ZZZ; echo "rc=$?"
+echo "== cols"
+"$ABACUS" -f a.dat bal --columns=30

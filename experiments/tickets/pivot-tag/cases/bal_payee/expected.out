@@ -1,0 +1,16 @@
+                   0  payee
+                   0    Employer
+             $200.00      Assets:Cash
+            $-200.00      Income:Pay
+                   0    Shop One
+             $-42.50      Assets:Cash
+              $42.50      Expenses
+              $30.00        Food
+              $12.50        Misc
+                   0    Shop Two
+             $-25.00      Assets:Cash
+              $25.00      Expenses
+              $20.00        Food
+               $5.00        Misc
+--------------------
+                   0

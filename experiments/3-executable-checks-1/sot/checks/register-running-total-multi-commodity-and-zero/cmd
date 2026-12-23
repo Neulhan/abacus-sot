@@ -1,0 +1,10 @@
+# 누계 열이 통화별로 줄을 나누고 0 이 되면 어떻게 보이는지를 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat reg
+echo "== -E"
+"$ABACUS" -f a.dat reg -E
+echo "== -n"
+"$ABACUS" -f a.dat reg -n
+echo "== -j"
+"$ABACUS" -f a.dat reg -j
+echo "== -J"
+"$ABACUS" -f a.dat reg -J

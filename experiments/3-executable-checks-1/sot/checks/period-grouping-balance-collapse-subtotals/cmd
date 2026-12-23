@@ -1,0 +1,8 @@
+# 기간 묶음에서 잔액·합계 줄이 기간별로 쌓이는 방식을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal -M
+echo "== -M flat"
+"$ABACUS" -f a.dat bal -M --flat
+echo "== -Q empty"
+"$ABACUS" -f a.dat bal -Q -E
+echo "== -Y -T"
+"$ABACUS" -f a.dat bal -Y -T --flat

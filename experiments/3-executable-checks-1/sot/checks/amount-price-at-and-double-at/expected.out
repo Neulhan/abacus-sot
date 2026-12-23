@@ -1,0 +1,35 @@
+              3 AAPL  A
+              3 AAPL  B
+             -2 AAPL  C
+                $-62
+               EUR14  Cash
+--------------------
+                $-62
+              4 AAPL
+               EUR14
+             $30.999  A
+                 $31  B
+              EUR-14  C
+                $-62
+               EUR14  Cash
+--------------------
+                   0
+24-Jan-01 Per unit              A                           $30.999      $30.999
+                                <Adjustment>                 $0.001          $31
+                                Cash                       $-30.999            0
+24-Jan-02 Total                 B                               $31          $31
+                                Cash                           $-31            0
+24-Jan-03 Negative              C                            EUR-14       EUR-14
+                                Cash                          EUR14            0
+24-Jan-01 Per unit              A                            3 AAPL       3 AAPL
+                                Cash                       $-30.999     $-30.999
+                                                                          3 AAPL
+24-Jan-02 Total                 B                            3 AAPL     $-30.999
+                                                                          6 AAPL
+                                Cash                           $-31         $-62
+                                                                          6 AAPL
+24-Jan-03 Negative              C                           -2 AAPL         $-62
+                                                                          4 AAPL
+                                Cash                          EUR14         $-62
+                                                                          4 AAPL
+                                                                           EUR14

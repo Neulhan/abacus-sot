@@ -1,0 +1,10 @@
+# 자식이 하나뿐인 부모 계정을 한 줄로 합치는 규칙과 들여쓰기를 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal
+echo "== pattern"
+"$ABACUS" -f a.dat bal Food
+echo "== pattern subtree"
+"$ABACUS" -f a.dat bal Expenses:Food:Lunch
+echo "== not"
+"$ABACUS" -f a.dat bal not Food
+echo "== empty result"
+"$ABACUS" -f a.dat bal Nothing; echo "rc=$?"

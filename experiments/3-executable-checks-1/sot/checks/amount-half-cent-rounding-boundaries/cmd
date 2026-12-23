@@ -1,0 +1,5 @@
+# 0.005 류 경계값을 십진 올림으로 처리해 원본의 반올림과 달라지는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A -f a.dat bal --flat
+A -f a.dat reg
+A -f a.dat bal --flat -E

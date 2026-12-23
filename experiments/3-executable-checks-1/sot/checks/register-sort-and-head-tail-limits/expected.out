@@ -1,0 +1,137 @@
+== --head 0
+rc=0
+== --head 1
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+                                Income:Salary             $-3000.00            0
+rc=0
+== --head 99
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+                                Income:Salary             $-3000.00            0
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $1200.00
+                                Assets:Bank:Checking      $-1200.00            0
+24-Jan-15 Lunch                 Expenses:Food:Lunch          $12.50       $12.50
+                                Expenses:Food:Dinner         $30.25       $42.75
+                                Assets:Cash                 $-42.75            0
+24-Feb-01 Refund                Assets:Cash                   $5.00        $5.00
+                                Expenses:Food:Lunch          $-5.00            0
+rc=0
+== --head -1
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $1200.00
+                                Assets:Bank:Checking      $-1200.00            0
+24-Jan-15 Lunch                 Expenses:Food:Lunch          $12.50       $12.50
+                                Expenses:Food:Dinner         $30.25       $42.75
+                                Assets:Cash                 $-42.75            0
+24-Feb-01 Refund                Assets:Cash                   $5.00        $5.00
+                                Expenses:Food:Lunch          $-5.00            0
+rc=0
+== --tail 2
+24-Jan-15 Lunch                 Expenses:Food:Lunch          $12.50       $12.50
+                                Expenses:Food:Dinner         $30.25       $42.75
+                                Assets:Cash                 $-42.75            0
+24-Feb-01 Refund                Assets:Cash                   $5.00        $5.00
+                                Expenses:Food:Lunch          $-5.00            0
+rc=0
+== --tail 0
+rc=0
+== --head 3 --tail 1
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+                                Income:Salary             $-3000.00            0
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $1200.00
+                                Assets:Bank:Checking      $-1200.00            0
+24-Jan-15 Lunch                 Expenses:Food:Lunch          $12.50       $12.50
+                                Expenses:Food:Dinner         $30.25       $42.75
+                                Assets:Cash                 $-42.75            0
+24-Feb-01 Refund                Assets:Cash                   $5.00        $5.00
+                                Expenses:Food:Lunch          $-5.00            0
+rc=0
+== -S amount
+24-Jan-05 Salary                Income:Salary             $-3000.00    $-3000.00
+24-Jan-10 Rent                  Assets:Bank:Checking      $-1200.00    $-4200.00
+24-Jan-15 Lunch                 Assets:Cash                 $-42.75    $-4242.75
+24-Feb-01 Refund                Expenses:Food:Lunch          $-5.00    $-4247.75
+                                Assets:Cash                   $5.00    $-4242.75
+24-Jan-15 Lunch                 Expenses:Food:Lunch          $12.50    $-4230.25
+                                Expenses:Food:Dinner         $30.25    $-4200.00
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00    $-3000.00
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00            0
+rc=0
+== -S -amount --head 2
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $4200.00
+rc=0
+== --sort date
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+                                Income:Salary             $-3000.00            0
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $1200.00
+                                Assets:Bank:Checking      $-1200.00            0
+24-Jan-15 Lunch                 Expenses:Food:Lunch          $12.50       $12.50
+                                Expenses:Food:Dinner         $30.25       $42.75
+                                Assets:Cash                 $-42.75            0
+24-Feb-01 Refund                Assets:Cash                   $5.00        $5.00
+                                Expenses:Food:Lunch          $-5.00            0
+rc=0
+== --sort -date
+24-Feb-01 Refund                Assets:Cash                   $5.00        $5.00
+                                Expenses:Food:Lunch          $-5.00            0
+24-Jan-15 Lunch                 Expenses:Food:Lunch          $12.50       $12.50
+                                Expenses:Food:Dinner         $30.25       $42.75
+                                Assets:Cash                 $-42.75            0
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $1200.00
+                                Assets:Bank:Checking      $-1200.00            0
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+                                Income:Salary             $-3000.00            0
+rc=0
+== --sort account
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+24-Jan-10 Rent                  Assets:Bank:Checking      $-1200.00     $1800.00
+24-Jan-15 Lunch                 Assets:Cash                 $-42.75     $1757.25
+24-Feb-01 Refund                Assets:Cash                   $5.00     $1762.25
+24-Jan-15 Lunch                 Expenses:Food:Dinner         $30.25     $1792.50
+                                Expenses:Food:Lunch          $12.50     $1805.00
+24-Feb-01 Refund                Expenses:Food:Lunch          $-5.00     $1800.00
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $3000.00
+24-Jan-05 Salary                Income:Salary             $-3000.00            0
+rc=0
+== --sort payee,amount
+24-Jan-15 Lunch                 Assets:Cash                 $-42.75      $-42.75
+                                Expenses:Food:Lunch          $12.50      $-30.25
+                                Expenses:Food:Dinner         $30.25            0
+24-Feb-01 Refund                Expenses:Food:Lunch          $-5.00       $-5.00
+                                Assets:Cash                   $5.00            0
+24-Jan-10 Rent                  Assets:Bank:Checking      $-1200.00    $-1200.00
+                                Expenses:Housing:Rent      $1200.00            0
+24-Jan-05 Salary                Income:Salary             $-3000.00    $-3000.00
+                                Assets:Bank:Checking       $3000.00            0
+rc=0
+== --sort "-abs(amount)"
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+                                Income:Salary             $-3000.00            0
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $1200.00
+                                Assets:Bank:Checking      $-1200.00            0
+24-Jan-15 Lunch                 Assets:Cash                 $-42.75      $-42.75
+                                Expenses:Food:Dinner         $30.25      $-12.50
+                                Expenses:Food:Lunch          $12.50            0
+24-Feb-01 Refund                Assets:Cash                   $5.00        $5.00
+                                Expenses:Food:Lunch          $-5.00            0
+rc=0
+== --sort-all amount
+24-Jan-05 Salary                Income:Salary             $-3000.00    $-3000.00
+24-Jan-10 Rent                  Assets:Bank:Checking      $-1200.00    $-4200.00
+24-Jan-15 Lunch                 Assets:Cash                 $-42.75    $-4242.75
+24-Feb-01 Refund                Expenses:Food:Lunch          $-5.00    $-4247.75
+                                Assets:Cash                   $5.00    $-4242.75
+24-Jan-15 Lunch                 Expenses:Food:Lunch          $12.50    $-4230.25
+                                Expenses:Food:Dinner         $30.25    $-4200.00
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00    $-3000.00
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00            0
+rc=0
+== --limit "amount > 20"
+24-Jan-05 Salary                Assets:Bank:Checking       $3000.00     $3000.00
+24-Jan-10 Rent                  Expenses:Housing:Rent      $1200.00     $4200.00
+24-Jan-15 Lunch                 Expenses:Food:Dinner         $30.25     $4230.25
+rc=0
+== --limit "account =~ /Food/" --tail 1
+24-Feb-01 Refund                Expenses:Food:Lunch          $-5.00       $37.75
+rc=0
+== --head abc
+rc=1

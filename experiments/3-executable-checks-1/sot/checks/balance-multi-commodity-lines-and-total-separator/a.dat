@@ -1,0 +1,9 @@
+P 2024-01-01 EUR USD 1.2
+P 2024-01-01 JPY USD 0.01
+P 2024-01-01 BTC EUR 30000
+2024-01-01 X
+    Assets:Wallet   1000 JPY
+    Assets:Wallet   2 EUR
+    Assets:Wallet   0.5 BTC
+    Assets:Wallet   USD 3
+    Equity

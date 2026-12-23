@@ -1,0 +1,5 @@
+# @ 는 단가, @@ 는 총액으로 환산하고 가격이 자릿수를 따로 갖는 규칙을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat bal --flat
+"$ABACUS" -f a.dat bal --flat -B
+"$ABACUS" -f a.dat reg -B
+"$ABACUS" -f a.dat reg

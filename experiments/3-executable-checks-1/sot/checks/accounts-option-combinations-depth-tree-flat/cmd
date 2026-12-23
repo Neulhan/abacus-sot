@@ -1,0 +1,4 @@
+# --depth·--tree·--flat·--used·--empty·--real 을 함께 쓸 때의 상호작용을 틀리게 하는 구현을 잡는다.
+for o in "--flat --depth 2" "--depth 1" "--depth 0" "--depth 99" "--real" "--real --flat --depth 2" "-E" "-E --real" "-b 2024-01-02" "-p 2024-01 --flat" "--limit \"amount > 5\"" "--depth -1"; do
+  echo "== $o"; eval "\"\$ABACUS\" -f a.dat accounts $o"; echo "rc=$?"
+done

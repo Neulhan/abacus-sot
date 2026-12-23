@@ -1,0 +1,15 @@
+While evaluating value expression:
+  (1 / 0)
+  ^^^^^^^
+While handling posting from "WORK/a.dat", line 3:
+>     Assets:Bank:Checking     $3000.00
+Error: Divide by zero
+While parsing value expression:
+  (
+
+Error: Invalid token '<end of input>' (wanted ')')
+While parsing value expression:
+  (account\n
+          
+Error: Invalid char '\'
+Error: Unrecognized formatting character: Q

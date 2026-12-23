@@ -1,0 +1,86 @@
+== 1
+24-Jan-01 A really quite long payee description here that must be truncated somewhere Expenses:Some:Very:Long:Account:Name:That:Goes:On $1234567.89 $1234567.89
+            Assets:Bank $-1234567.89 0
+24-Jan-02 短い Expenses:한글계정 $1.00 $1.00
+            Assets:Bank $-1.00 0
+rc=0
+== 20
+24-Jan-01 A r.. ..o:On $1234567.89 $1234567.89
+                ..Bank $-1234567.89   0
+24-Jan-02 短い  ..계정 $1.00 $1.00
+                ..Bank $-1.00   0
+rc=0
+== 40
+24-Jan-01 A real.. ..Go:On $1234567.89 $1234567.89
+                   As:Bank $-1234567.89      0
+24-Jan-02 短い     ...계정  $1.00  $1.00
+                   As:Bank $-1.00      0
+rc=0
+== 59
+24-Jan-01 A really qui.. ..:Na:Th:Go:On $1234567.89 $1234567.89
+                         Assets:Bank    $-1234567.89         0
+24-Jan-02 短い           Expen:한글계정     $1.00     $1.00
+                         Assets:Bank       $-1.00         0
+rc=0
+== 60
+24-Jan-01 A really qui.. ..c:Na:Th:Go:On $1234567.89 $1234567.89
+                         Assets:Bank     $-1234567.89         0
+24-Jan-02 短い           Expens:한글계정     $1.00     $1.00
+                         Assets:Bank        $-1.00         0
+rc=0
+== 61
+24-Jan-01 A really quit.. ..c:Na:Th:Go:On $1234567.89 $1234567.89
+                          Assets:Bank     $-1234567.89         0
+24-Jan-02 短い            Expens:한글계정     $1.00     $1.00
+                          Assets:Bank        $-1.00         0
+rc=0
+== 79
+24-Jan-01 A really quite lon.. ..Ve:Lo:Ac:Na:Th:Go:On  $1234567.89  $1234567.89
+                               Assets:Bank            $-1234567.89            0
+24-Jan-02 短い                 Expenses:한글계정             $1.00        $1.00
+                               Assets:Bank                  $-1.00            0
+rc=0
+== 80
+24-Jan-01 A really quite long.. ..Ve:Lo:Ac:Na:Th:Go:On  $1234567.89  $1234567.89
+                                Assets:Bank            $-1234567.89            0
+24-Jan-02 短い                  Expenses:한글계정             $1.00        $1.00
+                                Assets:Bank                  $-1.00            0
+rc=0
+== 81
+24-Jan-01 A really quite long.. ..:Ve:Lo:Ac:Na:Th:Go:On  $1234567.89  $1234567.89
+                                Assets:Bank             $-1234567.89            0
+24-Jan-02 短い                  Expenses:한글계정              $1.00        $1.00
+                                Assets:Bank                   $-1.00            0
+rc=0
+== 100
+24-Jan-01 A really quite long paye.. Ex:So:Ve:Lo:Acc:Nam:Tha:Goe:On     $1234567.89     $1234567.89
+                                     Assets:Bank                       $-1234567.89               0
+24-Jan-02 短い                       Expenses:한글계정                        $1.00           $1.00
+                                     Assets:Bank                             $-1.00               0
+rc=0
+== 132
+24-Jan-01 A really quite long payee descri.. Ex:So:Ve:Long:Account:Name:That:Goes:On          $1234567.89          $1234567.89
+                                             Assets:Bank                                     $-1234567.89                    0
+24-Jan-02 短い                               Expenses:한글계정                                      $1.00                $1.00
+                                             Assets:Bank                                           $-1.00                    0
+rc=0
+== 200
+24-Jan-01 A really quite long payee description here that mu.. Expenses:Some:Very:Long:Account:Name:That:Goes:On                                $1234567.89                     $1234567.89
+                                                               Assets:Bank                                                                     $-1234567.89                               0
+24-Jan-02 短い                                                 Expenses:한글계정                                                                      $1.00                           $1.00
+                                                               Assets:Bank                                                                           $-1.00                               0
+rc=0
+== 0
+rc=1
+== -5
+rc=1
+== abc
+rc=1
+24-Jan-01 A really quite long payee descri.. Ex:So:Ve:Long:Account:Name:That:Goes:On          $1234567.89          $1234567.89
+                                             Assets:Bank                                     $-1234567.89                    0
+24-Jan-02 短い                               Expenses:한글계정                                      $1.00                $1.00
+                                             Assets:Bank                                           $-1.00                    0
+24-Jan-01 A really q.. ..:Th:Go:On $1234567.89 $1234567.89
+                       Assets:Bank $-1234567.89       0
+24-Jan-02 短い         Ex:한글계정   $1.00   $1.00
+                       Assets:Bank  $-1.00       0

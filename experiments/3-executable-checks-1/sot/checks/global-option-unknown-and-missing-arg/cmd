@@ -1,0 +1,7 @@
+# 알 수 없는 옵션과 인자 빠진 옵션의 오류 글자와 종료 코드를 틀리게 하는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A --nosuchopt accounts; echo "rc=$?"
+A -f; echo "rc=$?"
+A -f a.dat --depth; echo "rc=$?"
+A -f a.dat nosuchcmd; echo "rc=$?"
+A -f nonexist.dat accounts; echo "rc=$?"

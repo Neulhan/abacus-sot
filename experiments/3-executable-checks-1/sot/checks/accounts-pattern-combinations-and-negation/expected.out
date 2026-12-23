@@ -1,0 +1,62 @@
+== Assets
+Assets:Bank:Cash
+rc=0
+== assets
+Assets:Bank:Cash
+rc=0
+== ^Assets
+Assets:Bank:Cash
+rc=0
+== Cash$
+Assets:Bank:Cash
+rc=0
+== Assets or Income
+Assets:Bank:Cash
+Income:Salary
+rc=0
+== Assets and Bank
+Assets:Bank:Cash
+rc=0
+== not Assets
+Expenses:Food:Rent
+Expenses:Rent
+Income:Salary
+rc=0
+== Assets and not Bank
+rc=0
+== Expenses:Food
+Expenses:Food:Rent
+rc=0
+== /Food|Rent/
+rc=127
+== payee Shop
+Assets:Bank:Cash
+Expenses:Food:Rent
+Income:Salary
+rc=0
+== @Shop
+Assets:Bank:Cash
+Expenses:Food:Rent
+Income:Salary
+rc=0
+== note x
+rc=0
+== expr "amount > 5"
+Assets:Bank:Cash
+rc=0
+== (
+rc=2
+== [
+rc=1
+== *
+rc=0
+== a{2,}
+Assets:Bank:Cash
+Income:Salary
+rc=0
+== \\
+Assets:Bank:Cash
+Expenses:Food:Rent
+Expenses:Rent
+Income:Salary
+rc=0

@@ -1,0 +1,6 @@
+# 한글·결합 문자가 든 계정 이름과 아주 긴 이름의 출력을 깨뜨리는 구현을 잡는다.
+"$ABACUS" -f a.dat accounts
+"$ABACUS" -f a.dat accounts --tree
+"$ABACUS" -f a.dat accounts 은행
+"$ABACUS" -f a.dat bal
+"$ABACUS" -f a.dat bal --columns=40

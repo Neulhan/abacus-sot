@@ -1,0 +1,14 @@
+
+2024-01-05 * Salary
+    Assets:Bank:Checking     $3000.00
+    Income:Salary
+2024-01-10 Rent
+    Expenses:Housing:Rent     $1200.00
+    Assets:Bank:Checking
+2024-01-15 Lunch
+    Expenses:Food:Lunch   $12.50
+    Expenses:Food:Dinner   $30.25
+    Assets:Cash
+2024-02-01 Refund
+    Assets:Cash   $5
+    Expenses:Food:Lunch   $-5

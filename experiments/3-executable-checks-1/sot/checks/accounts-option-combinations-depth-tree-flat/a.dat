@@ -1,0 +1,11 @@
+account Declared:Only
+2024-01-01 A
+    Assets:Bank:Cash   $10
+    (Virtual:Thing)   $1
+    [Bracket:Bal]   $-10
+    [Bracket:Other]   $10
+    Income:Salary   $-10
+    Equity
+2024-01-02 B
+    Assets:Bank:Savings   $1
+    Income:Salary

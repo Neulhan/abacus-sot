@@ -1,0 +1,5 @@
+# 끝 개행 없는 입력과 공백만 있는 입력을 오류로 취급하는 구현을 잡는다.
+printf "2024-01-01 X\n  A  \$1\n  B" | "$ABACUS" -f - bal; echo "rc=$?"
+printf "\n\n   \n; only comment\n# hash\n" | "$ABACUS" -f - bal; echo "rc=$?"
+printf "2024-01-01 X\n  A  \$1\n  B\n  ; trailing" | "$ABACUS" -f - reg; echo "rc=$?"
+printf "2024-01-01 X\n" | "$ABACUS" -f - bal; echo "rc=$?"

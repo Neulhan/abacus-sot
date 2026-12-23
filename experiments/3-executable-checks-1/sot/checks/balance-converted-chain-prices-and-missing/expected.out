@@ -1,0 +1,68 @@
+== -V
+           15002 EUR
+            USD 13.0  Assets:Wallet
+          -15002 EUR
+           USD -13.0  Equity
+--------------------
+                   0
+rc=0
+== -X EUR
+           15013 EUR  Assets:Wallet
+          -15013 EUR  Equity
+--------------------
+                   0
+rc=0
+== -X USD
+         USD 18015.4  Assets:Wallet
+        USD -18015.4  Equity
+--------------------
+                   0
+rc=0
+== -X JPY
+         1801540 JPY  Assets:Wallet
+        -1801540 JPY  Equity
+--------------------
+                   0
+rc=0
+== -X BTC
+             0.5 BTC  Assets:Wallet
+            -0.5 BTC  Equity
+--------------------
+                   0
+rc=0
+== -B
+             0.5 BTC
+               2 EUR
+            1000 JPY
+             USD 3.0  Assets:Wallet
+            -0.5 BTC
+              -2 EUR
+           -1000 JPY
+            USD -3.0  Equity
+--------------------
+                   0
+rc=0
+== -H
+           15002 EUR
+            USD 13.0  Assets:Wallet
+          -15002 EUR
+           USD -13.0  Equity
+--------------------
+                   0
+rc=0
+== --market --flat
+           15002 EUR
+            USD 13.0  Assets:Wallet
+          -15002 EUR
+           USD -13.0  Equity
+--------------------
+                   0
+rc=0
+== -V -T --flat
+rc=1
+== --exchange=USD --depth 1
+         USD 18015.4  Assets
+        USD -18015.4  Equity
+--------------------
+                   0
+rc=0

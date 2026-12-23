@@ -1,0 +1,7 @@
+# alias 와 account/payee 지시어(하위 지시어 포함)의 적용 범위를 틀리게 하는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A -f a.dat accounts
+A -f a.dat bal
+A -f a.dat payees
+A -f a.dat --pedantic accounts; echo "rc=$?"
+A -f a.dat --strict accounts; echo "rc=$?"

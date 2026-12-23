@@ -1,0 +1,29 @@
+            $1762.25  Assets
+            $1800.00    Bank:Checking
+             $-37.75    Cash
+            $1237.75  Expenses
+              $37.75    Food
+              $30.25      Dinner
+               $7.50      Lunch
+            $1200.00    Housing:Rent
+           $-3000.00  Income:Salary
+--------------------
+                   0
+== pattern
+              $37.75  Expenses:Food
+              $30.25    Dinner
+               $7.50    Lunch
+--------------------
+              $37.75
+== pattern subtree
+               $7.50  Expenses:Food:Lunch
+== not
+            $1762.25  Assets
+            $1800.00    Bank:Checking
+             $-37.75    Cash
+            $1200.00  Expenses:Housing:Rent
+           $-3000.00  Income:Salary
+--------------------
+             $-37.75
+== empty result
+rc=0

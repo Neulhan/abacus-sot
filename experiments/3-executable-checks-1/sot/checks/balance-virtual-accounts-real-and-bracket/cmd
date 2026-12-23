@@ -1,0 +1,9 @@
+# 괄호·대괄호 가상 계정이 합계에 들어가는 규칙과 --real 의 제외 범위를 틀리게 하는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A -f a.dat bal
+echo "== real"
+A -f a.dat bal --real
+echo "== flat"
+A -f a.dat bal --flat
+echo "== unbalanced virtual"
+A -f b.dat bal; echo "rc=$?"

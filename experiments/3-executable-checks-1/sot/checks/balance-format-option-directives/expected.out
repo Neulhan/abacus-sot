@@ -1,0 +1,58 @@
+== %A\n
+Assets:Bank:Checking
+Assets:Cash
+Expenses:Food:Dinner
+Expenses:Food:Lunch
+Expenses:Housing:Rent
+Income:Salary
+
+rc=0
+== %-20A|%20T|\n
+Assets:Bank:Checking|            $1800.00|
+Assets:Cash         |             $-37.75|
+Expenses:Food:Dinner|              $30.25|
+Expenses:Food:Lunch |               $7.50|
+Expenses:Housing:Rent|            $1200.00|
+Income:Salary       |           $-3000.00|
+                    |                   0|
+rc=0
+== %(account)|%(total)\n
+Assets:Bank:Checking|$1800.00
+Assets:Cash|$-37.75
+Expenses:Food:Dinner|$30.25
+Expenses:Food:Lunch|$7.50
+Expenses:Housing:Rent|$1200.00
+Income:Salary|$-3000.00
+|0
+rc=0
+== %10.3A|\n
+A..|
+A..|
+E..|
+E..|
+E..|
+I..|
+ ..|
+rc=0
+== %t %T\n
+$1800.00 $1800.00
+$-37.75 $-37.75
+$30.25 $30.25
+$7.50 $7.50
+$1200.00 $1200.00
+$-3000.00 $-3000.00
+0 0
+rc=0
+== %(
+rc=1
+== %Z\n
+rc=1
+== %(1+1)\n
+2
+2
+2
+2
+2
+2
+2
+rc=0

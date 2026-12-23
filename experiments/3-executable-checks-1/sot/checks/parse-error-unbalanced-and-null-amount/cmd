@@ -1,0 +1,5 @@
+# 균형이 안 맞는 거래와 금액 없는 계정 둘의 오류 글자를 틀리게 하는 구현을 잡는다.
+A() { "$ABACUS" "$@" 2>err.tmp; r=$?; sed "s|$PWD|WORK|g" err.tmp >&2; rm -f err.tmp; return $r; }
+A -f a.dat bal; echo "rc=$?"
+A -f b.dat bal; echo "rc=$?"
+A -f c.dat bal; echo "rc=$?"

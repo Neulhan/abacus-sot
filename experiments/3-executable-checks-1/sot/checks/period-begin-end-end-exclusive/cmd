@@ -1,0 +1,8 @@
+# -b 는 포함, -e 는 제외 경계라는 점을 틀리게 하는 구현을 잡는다.
+"$ABACUS" -f a.dat reg -b 2024-02-01 -e 2024-02-29
+echo "== same"
+"$ABACUS" -f a.dat reg -b 2024-02-15 -e 2024-02-15
+echo "== reversed"
+"$ABACUS" -f a.dat reg -b 2024-03-01 -e 2024-02-01; echo "rc=$?"
+echo "== bal"
+"$ABACUS" -f a.dat bal -e 2024-02-01 --flat

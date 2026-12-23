@@ -1,0 +1,4 @@
+# -b/-e/-p 와 --related(-r)·--cleared 를 함께 쓸 때 집계 범위를 틀리게 하는 구현을 잡는다.
+for o in "-b 2024-01-10" "-e 2024-01-10" "-b 2024-01-10 -e 2024-02-01" "--cleared" "--uncleared" "--pending" "-r" "-r Rent" "--cleared -p 2024-01 --flat" "Lunch --related --flat"; do
+  echo "== $o"; eval "\"\$ABACUS\" -f a.dat bal $o"; echo "rc=$?"
+done

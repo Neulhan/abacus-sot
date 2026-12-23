@@ -1,0 +1,33 @@
+            $-150.00  Assets:Bank
+              $60.00  Assets:Brokerage
+             EUR 100  Assets:Cash
+--------------------
+             $-90.00
+             EUR 100
+            $-150.00  Assets:Bank
+              $70.00  Assets:Brokerage
+             EUR 100  Assets:Cash
+--------------------
+             $-80.00
+             EUR 100
+            $-150.00  Assets:Bank
+              5 AAPL  Assets:Brokerage
+             EUR 100  Assets:Cash
+--------------------
+            $-150.00
+              5 AAPL
+             EUR 100
+            EUR -135  Assets:Bank
+              EUR 63  Assets:Brokerage
+             EUR 100  Assets:Cash
+--------------------
+              EUR 28
+24-Jan-05 Buy                   Assets:Brokerage             $40.00       $40.00
+                                Assets:Bank                 $-40.00            0
+24-Feb-01 Commodities revalued  <Revalued>                   $20.00       $20.00
+24-Feb-10 Euro                  Assets:Cash                 EUR 100       $20.00
+                                                                         EUR 100
+                                Assets:Bank                $-110.00      $-90.00
+                                                                         EUR 100
+24-Mar-01 Commodities revalued  <Revalued>                   $10.00      $-80.00
+                                                                         EUR 100

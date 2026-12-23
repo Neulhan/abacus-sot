@@ -1,0 +1,12 @@
+P 2024-03-01 AAPL $13
+P 2024-01-01 AAPL $10
+P 2024-02-01 AAPL $12
+P 2024-03-01 AAPL $14
+P 2024-01-01 EUR $1.10
+P 2024-02-20 $ EUR 0.90
+2024-01-05 Buy
+    Assets:Brokerage   5 AAPL
+    Assets:Bank   $-40
+2024-02-10 Euro
+    Assets:Cash   EUR 100
+    Assets:Bank   $-110

@@ -1,0 +1,2 @@
+While parsing file "WORK/bad.dat", line 1:
+Error: File to include was not found: WORK/nothere.dat

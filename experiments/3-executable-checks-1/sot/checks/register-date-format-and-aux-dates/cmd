@@ -1,0 +1,4 @@
+# --date-format 과 --actual-dates·--effective 가 보조 날짜에 미치는 영향을 틀리게 하는 구현을 잡는다.
+for o in "--date-format %Y/%m/%d" "--date-format %d.%m.%y" "--date-format %b-%e" "--date-format %A" "--date-format %Q" "--actual" "--effective" "--aux-date" "--date-format %Y --effective" "-b 2024-01-07 --effective"; do
+  echo "== $o"; eval "\"\$ABACUS\" -f a.dat reg $o"; echo "rc=$?"
+done

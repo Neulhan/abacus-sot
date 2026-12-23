@@ -1,0 +1,16 @@
+              $17030  Assets:Bank
+             $-17030  Expenses:Rent
+--------------------
+                   0
+rc=0
+              $17030  Assets:Bank
+             $-17030  Expenses:Rent
+--------------------
+                   0
+rc=0
+24-Jan-05 Rent                  Expenses:Rent                  $450         $450
+24-Feb-05 Rent                  Expenses:Rent                  $520         $970
+24-Jan-01 Forecast transaction  Expenses:Rent                  $500        $1470
+24-Feb-01 Forecast transaction  Expenses:Rent                  $500        $1970
+24-Mar-01 Forecast transaction  Expenses:Rent                  $500        $2470
+rc=0

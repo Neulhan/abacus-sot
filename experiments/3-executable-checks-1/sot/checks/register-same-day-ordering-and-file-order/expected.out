@@ -1,0 +1,37 @@
+24-Jan-03 Zed                   A                                $3           $3
+                                B                               $-3            0
+24-Jan-01 Mid                   A                                $1           $1
+                                B                               $-1            0
+24-Jan-01 Alpha                 A                                $2           $2
+                                B                               $-2            0
+24-Jan-02 Beta                  A                                $4           $4
+                                B                               $-4            0
+== sort
+24-Jan-01 Mid                   A                                $1           $1
+                                B                               $-1            0
+24-Jan-01 Alpha                 A                                $2           $2
+                                B                               $-2            0
+24-Jan-02 Beta                  A                                $4           $4
+                                B                               $-4            0
+24-Jan-03 Zed                   A                                $3           $3
+                                B                               $-3            0
+== sort payee
+24-Jan-01 Alpha                 A                                $2           $2
+                                B                               $-2            0
+24-Jan-02 Beta                  A                                $4           $4
+                                B                               $-4            0
+24-Jan-01 Mid                   A                                $1           $1
+                                B                               $-1            0
+24-Jan-03 Zed                   A                                $3           $3
+                                B                               $-3            0
+== -f order
+24-Jan-03 Zed                   A                                $3           $3
+                                B                               $-3            0
+24-Jan-01 Mid                   A                                $1           $1
+                                B                               $-1            0
+24-Jan-01 Alpha                 A                                $2           $2
+                                B                               $-2            0
+24-Jan-02 Beta                  A                                $4           $4
+                                B                               $-4            0
+23-Dec-31 Early                 A                                $9           $9
+                                B                               $-9            0
